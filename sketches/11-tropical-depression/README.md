@@ -1,8 +1,8 @@
-# 11 · Mapping the extreme rain event in Dubai, April 2024
+# 11 · Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data
 
 Author: Alexander Walmsley · Started: 2026-11-02 · Status: sketch · Stack: static HTML + JS, CesiumJS
 
-On 15 and 16 April 2024 the UAE had its heaviest rain since records began, and Dubai flooded; some forecast models saw it coming and others missed it. This sketch compares their forecasts over a 3D model of the city and asks what each model saw, and when.
+On 15 and 16 April 2024 the UAE had its heaviest rain since records began, and Dubai experienced heavy flooding. In this sketch are presented two forms of reconstruction: as visualisation and as simulation.
 
 ## Run
 

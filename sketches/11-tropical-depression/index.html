@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11 · Mapping the extreme rain event in Dubai, April 2024 · Realtime Weather</title>
+<title>11 · Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data · Realtime Weather</title>
 <!-- CesiumJS, the 3D globe, at a fixed version. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Widgets/widgets.css">
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Cesium.js"></script>
@@ -136,7 +136,7 @@
        readings (js/weather.js, data/moments.json). The longer text is below the map. -->
   <section class="panel" aria-label="In Dubai at this moment">
     <details open>
-      <summary><h1>Mapping the extreme rain event in Dubai, April 2024</h1></summary>
+      <summary><h1>Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data</h1></summary>
       <p id="airflow-wind" class="airflow-note" hidden>Loading the simulation…</p>
       <div id="moment" aria-live="polite">
         <p id="moment-airport"></p>
@@ -171,7 +171,8 @@
 <main class="below" id="about">
 <h2>About this map</h2>
 <p>On 15 and 16 April 2024 a slow-moving storm brought the United Arab Emirates its heaviest rain since records began in 1949. The National Center of Meteorology measured 254.8 mm in under 24 hours at Khatm Al Shakla, near Al Ain: more than the country usually gets in a year. In Dubai, main roads such as Sheikh Zayed Road flooded, Dubai International Airport cancelled and diverted hundreds of flights, Metro stations closed, and some homes were cut off for days. People died in the UAE and in neighbouring Oman.</p>
-<p>In this web experiment, the storm is a case study of two ways of mapping weather: as visualisation and as simulation. Both are based on historical data from the ERA5 dataset, ECMWF's hour-by-hour reconstruction of the world's past weather (the visualisation adds the visibility and the weather in words from the reports of Dubai International Airport). These two modes of mapping reflect the dual nature of the ERA5 dataset itself: at once a product of observations using realtime sensors, with gaps filled in using a physics-based simulation. The result is a dataset – and a map – that stakes an epistemological claim via the combination of both empirical data and mathematical formulae.</p>
+<p>In this web experiment, the storm is used as a case study of two ways of reconstructing weather events: as visualisation and as simulation. Both are based on historical data from the ERA5 dataset, ECMWF's hour-by-hour reconstruction of the world's past weather (the visualisation adds the visibility and the weather in words from the reports of Dubai International Airport). Whereas visualisation seeks to map this data onto visual form via a set of more-or-less standardised design conventions, simulation takes the data as the starting condition for a speculative reconstruction based on physical-mathematical principles (e.g. fluid dynamics). If the former is history-as-it-was-observed, the latter could be thought of as history-as-it-should-have-been.</p>
+<p>These two modes of mapping reflect nonetheless the dual nature of the ERA5 dataset itself: at once a product of observations using realtime sensors, with gaps filled in using a physics-based simulation. The result is a dataset – and a reconstruction – that stakes an epistemological claim via a combination of empirical data and mathematical formulae.</p>
 <p><strong>Visualisation.</strong> The panel shows the wind, rain and cloud cover from ERA5 (reanalysed) and the visibility reported at Dubai International Airport (observed); the symbols over the city show the same weather in 3D, and the sun lights the buildings as it did at that hour.</p>
 <p><strong>Simulation.</strong> How the storm's wind moved between the buildings. Around each place, a circle of the city 800 m across holds a simulation of the air at street level, seen from straight above: the wind comes in from the direction ERA5 gives for that hour, and yellow streaks follow it round the buildings, squeezed and faster between towers, slow and turning behind them. Modelled, indicative only: the simulation is flat, with no building heights, and its air is slower and smoother than the storm's, so it shows the patterns of the flow, not real speeds or gusts. Every place gets the same ERA5 wind, from one grid cell about 28 km across, which smooths out the storm's gusts and squalls.</p>
 
@@ -186,7 +187,7 @@
 </ul>
 
 <footer class="site-footer">
-  <p>Mapping the extreme rain event in Dubai, April 2024 · Alexander Walmsley · Realtime Weather working group, Weather Commons</p>
+  <p>Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data · Alexander Walmsley · Realtime Weather working group, Weather Commons</p>
 </footer>
 </main>
 <script>
