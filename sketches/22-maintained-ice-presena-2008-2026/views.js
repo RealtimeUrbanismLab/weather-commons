@@ -80,7 +80,7 @@
       fig.appendChild(cap);
     }
     var note = document.createElement("p"); note.className = "small";
-    note.innerHTML = tag("Calculated") + "Visible fleece area (best estimate) in each Sentinel-2 scene with a clear view of the run, 1 June to 17 October, same scale for all years (0–" + fmt(max) + " m²). A dot is a clear view; the line breaks where there was none for more than 16 days. The ring marks the scene used for the yearly figure. Grey years failed the visual check (snow) and are not validated. Early-summer values may count old snow as fleece." + src("s8");
+    note.innerHTML = tag("Calculated") + "Visible fleece area (best estimate) in each Sentinel-2 scene with a clear view of the run, 1 June to 17 October, same scale for all years (0–" + fmt(max) + " m²). A dot is a clear view; the line breaks where there was none for more than 16 days. The ring marks the scene used for the yearly figure. Grey years failed the visual check (snow) or are under review, and are not validated. Early-summer values may count old snow as fleece." + src("s8");
     box.appendChild(note);
   };
 
@@ -109,7 +109,7 @@
       '<span><svg width="14" height="14"><rect x="2.5" y="2.5" width="9" height="9" fill="currentColor"/></svg>' + tag("Documented") + "AINEVA, 2008–2011" + src("s2") + "</span>" +
       '<span><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' + tag("Claimed (operator)") + "2014–2021" + src("s1") + "</span>" +
       '<span><svg width="14" height="14"><path d="M2 11 l5 -8 l5 8 z" fill="none" stroke="currentColor"/></svg>' + tag("Reported") + "“more than 100,000 m²”, 2020" + src("s10") + "</span>" +
-      '<span><svg width="22" height="14"><line x1="11" x2="11" y1="1" y2="13" stroke="currentColor" stroke-width="7" opacity=".35"/><line x1="5" x2="17" y1="7" y2="7" stroke="currentColor" stroke-width="2"/></svg>' + tag("Calculated") + "Sentinel-2, lowest–highest with best estimate; grey = visual check failed" + src("s8") + "</span>";
+      '<span><svg width="22" height="14"><line x1="11" x2="11" y1="1" y2="13" stroke="currentColor" stroke-width="7" opacity=".35"/><line x1="5" x2="17" y1="7" y2="7" stroke="currentColor" stroke-width="2"/></svg>' + tag("Calculated") + "Sentinel-2, lowest–highest with best estimate; grey = visual check failed or under review" + src("s8") + "</span>";
     box.appendChild(leg);
   };
 
@@ -310,7 +310,7 @@
     function draw() {
       list.innerHTML = '<table class="ledger"><thead><tr><th>Claim</th><th>Who</th><th>Status</th><th>Test so far</th></tr></thead><tbody>' +
         D.claims.claims.filter(function (c) { return state === "all" || c.status === state; }).map(function (c) {
-          return "<tr><td><b>" + c.id + "</b> " + esc(c.text) + src(c.source) + "</td><td>" + esc(c.who) + '</td><td><span class="chip ' + c.status + '">' + c.status + "</span></td><td>" + esc(c.test) + "</td></tr>";
+          return "<tr><td><b>" + c.id + "</b> " + esc(c.text) + src(c.source) + "</td><td>" + esc(c.who) + '</td><td><span class="chip ' + c.status + '">' + c.status + "</span></td><td>" + (c.note ? '<i class="reply">' + esc(c.note) + "</i><br>" : "") + esc(c.test) + "</td></tr>";
         }).join("") + "</tbody></table>";
     }
     draw();

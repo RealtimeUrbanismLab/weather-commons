@@ -6,7 +6,7 @@
 <title>22 · Do glaciers breathe? · Evidence stack · Realtime Weather</title>
 <meta name="description" content="Evidence stack: one plate per summer on the Presena glacier, 2008–2026, with what is documented, claimed, reported, observed, calculated and not known.">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="views.css">
+<link rel="stylesheet" href="views.css?v=0.4">
 </head>
 <body>
 <main>
@@ -21,15 +21,17 @@
   </nav>
 </header>
 
+<p class="note small wip" role="note"><b>Work in progress.</b> Figures are being revised; statements by others are pending their reply.</p>
+
 <h1>Do glaciers breathe?</h1>
 <p class="lede">The evidence stack: one plate per summer on the Presena glacier, 2008 at the bottom, 2026 on top. Each plate holds what is known about the covers that year, and how.</p>
-<p class="muted small">22 · Luca · prototype v0.3, 2026-11-23 · <a href="index.html">← overview</a></p>
+<p class="muted small">22 · Luca · prototype v0.4, 2026-12-02 · <a href="index.html">← overview</a></p>
 
 <h2 id="stack">The evidence stack</h2>
 <div class="legend small" aria-label="Legend">
   <span><svg width="30" height="12"><rect x="1" y="1" width="28" height="10" fill="currentColor" fill-opacity=".75"/></svg>minimum (core): at least 75% fleece</span>
   <span><svg width="30" height="12"><rect x="1" y="1" width="28" height="10" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg>maximum (outer): at least 15% fleece</span>
-  <span><svg width="30" height="12" opacity=".35"><rect x="1" y="1" width="28" height="10" fill="currentColor" fill-opacity=".75"/></svg>light grey: snow, shadow or cloud (visual check not passed)</span>
+  <span><svg width="30" height="12" opacity=".35"><rect x="1" y="1" width="28" height="10" fill="currentColor" fill-opacity=".75"/></svg>light grey: snow, shadow or cloud (visual check not passed), or scene under review</span>
   <span><svg width="30" height="12"><rect x="1" y="1" width="28" height="10" fill="none" stroke="currentColor" stroke-dasharray="1.5 3"/></svg>dotted: not known</span>
   <span><svg width="30" height="12"><line x1="2" x2="2" y1="2" y2="11" stroke="currentColor"/><line x1="9" x2="9" y1="2" y2="11" stroke="currentColor"/><line x1="13" x2="13" y1="2" y2="11" stroke="currentColor"/></svg>ticks: clear Sentinel-2 views, 1 Jun–17 Oct</span>
 </div>
@@ -69,7 +71,7 @@
 </footer>
 </main>
 <script>window.V22_SRC = "index.html";</script>
-<script src="views.js"></script>
+<script src="views.js?v=0.4"></script>
 <script>
 V22.load().then(function (D) {
   V22.stack(document.getElementById("v-stack"), document.getElementById("v-panel"), D);

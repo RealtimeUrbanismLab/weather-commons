@@ -7,7 +7,7 @@
 <meta name="description" content="Maintained ice, Presena 2008–2026. Every summer since 2008 white fleece is laid on the Presena glacier. What is documented, claimed, reported, observed and calculated about the covers, and what is not known.">
 <!-- style.css is the shared Realtime Weather look, copied into this folder. views.css styles the shared views. -->
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="views.css">
+<link rel="stylesheet" href="views.css?v=0.4">
 </head>
 <body>
 <main>
@@ -22,9 +22,11 @@
   </nav>
 </header>
 
+<p class="note small wip" role="note"><b>Work in progress.</b> Figures are being revised; statements by others are pending their reply.</p>
+
 <h1>Do glaciers breathe?</h1>
 <p class="lede">Maintained ice, Presena 2008–2026. What have nearly twenty summers of covers left on the Presena glacier, and how far does that match what the operator, the Province and the studies say? Who maintains a public glacier, who pays, and who decides?</p>
-<p class="muted small">22 · Luca · started 2026-11-02 · updated 2026-11-23</p>
+<p class="muted small">22 · Luca · started 2026-11-02 · v0.4, updated 2026-12-02</p>
 <p class="note small">Every element carries its kind: <span class="tag">Documented</span> in a study or record, <span class="tag soft">Claimed (operator)</span> by the operator, <span class="tag soft">Reported</span> by others, <span class="tag">Observed</span> in an image, <span class="tag calc">Calculated</span> by this sketch, <span class="tag calc">Reanalysed</span> weather, <span class="tag calc">Synthetic</span> placeholders and projections, <span class="tag">Cartographic</span> base maps, <span class="tag dot">Not known</span>. The explorable stack of summers is on <a href="explore.html">explore.html</a>.</p>
 
 <h2 id="where">Where, who, why</h2>
@@ -76,10 +78,10 @@
 <h2 id="narrate">Narrate</h2>
 <ol>
   <li>The cover is visible from orbit in every summer from 2016 to 2026, and the standard cloud mask mistakes it for cloud.</li>
-  <li>Documented covers grew from 28,000 m² in 2008 to 76,400 m² in 2010; for 2016–2026 the satellite gives a range, and the operator's figures sit inside it in 2016 and above it in 2017, 2019, 2020 and 2021.</li>
+  <li>Documented covers grew from 28,000 m² in 2008 to 76,400 m² in 2010; for 2016–2026 the satellite gives a range, and the operator's figure sits inside it in 2016 and above it in 2017. 2018, 2020 and 2021 had snow on the scene and failed the visual check; the 2019 scene is under review.</li>
   <li>One summer under the cover left a step of about 1.5–2 m in 2010; about 34 t of plastic are laid each year and 17 t burned, according to Betti and Fleck (2021).</li>
 </ol>
-<p>Statements by others, and how far they hold: <b id="v-counts">…</b>.</p>
+<p>Statements by others, and how far they hold: <b id="v-counts">…</b>. Four of them (C10, C11, C13, C18) are pending the reply of the parties, who will have about 14 days to answer before any assessment is published.</p>
 <details class="small"><summary>The claims ledger</summary><div id="v-ledger"></div></details>
 <p><a class="primary" href="explore.html"><strong>Open the evidence stack →</strong>One plate per summer, 2008–2026: outlines, areas, observations and the images behind them.</a></p>
 
@@ -99,7 +101,7 @@
 <ul class="small">
   <li>Data: <a href="data/years.json">years.json</a>, <a href="data/area_s2.json">area_s2.json</a>, <a href="data/observations_s2.json">observations_s2.json</a>, <a href="data/qa.csv">qa.csv</a> (visual check), <a href="data/claims.json">claims.json</a>, <a href="data/actors.json">actors.json</a>, <a href="data/parameters.json">parameters.json</a>, <a href="data/weather_summers.json">weather_summers.json</a> (ERA5 via Open-Meteo, CC BY 4.0, 28 June–14 September 2008–2026, fetched 2026-11-23); catalogue <a href="data/DATA_CATALOG.md">DATA_CATALOG.md</a>. Raw Earth Engine exports are archived with SHA-256 checksums.</li>
   <li><b>Method of the satellite count.</b> One late-summer scene per year (19 July–28 August, chosen by cloud on a ring, shadow and fresh snow on the run). Fleece fraction by linear unmixing of five surfaces. Lowest = pixels at least 75% fleece; highest = every pixel at least 15% fleece; best = sum of fractions; all inside a zone where fleece appears in at least 30% of fairly clear scenes 2016–2026 (130,587 m²). Fleece outside the zone is reported as an error measure; part of it is real fleece just past the zone edge.</li>
-  <li><b>Visual check.</b> Each yearly scene was checked by eye (qa.csv). 2018 (fresh snow), 2020, 2021 and 2024 (residual snow) did not pass and are drawn in grey.</li>
+  <li><b>Visual check.</b> Each yearly scene was checked by eye (qa.csv). 2018 (fresh snow), 2020, 2021 and 2024 (residual snow) did not pass and are drawn in grey. The 2019 scene is under review and is also drawn in grey.</li>
   <li><b>What this sketch cannot establish:</b> the true covered area in any year (visible area is not fabric area: sheets can lie under snow, in shadow or outside the zone), the money, the permits, the ownership, or any effect downstream.</li>
 </ul>
 
@@ -107,7 +109,7 @@
   <p>Do glaciers breathe? Maintained ice, Presena 2008–2026 · Luca · Realtime Weather working group, Weather Commons</p>
 </footer>
 </main>
-<script src="views.js"></script>
+<script src="views.js?v=0.4"></script>
 <script>
 V22.load().then(function (D) {
   V22.breaths(document.getElementById("v-breaths"), D);
