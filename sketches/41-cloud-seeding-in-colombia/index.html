@@ -122,7 +122,7 @@
   </div>
   <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: archival figure (cartographic), López and Howell 1961, laid straight down onto the terrain. Sky: ERA5 (reanalysed) at 5,000 m, 0.25° squares, not smoothed. Basemap: OpenStreetMap, grey.</p>
+<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: archival figure (cartographic), López and Howell 1961, laid straight down onto the terrain. Sky: ERA5 (reanalysed) at 5,000 m, 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 map (interpretive). Basemap: OpenStreetMap, grey.</p>
 <p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can't go far beyond the study zone or below the ground.</p>
 
 <!-- 3. Situate -->
@@ -139,6 +139,7 @@
   <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956: rain is the 6-hour total, gust the 6-hour maximum, the rest the value at that moment. Nothing is smoothed. Download date and details: <code>data/era5-1956.json</code> and <code>tools/fetch_era5.py</code>.</li>
   <li><strong>Basemap:</strong> © OpenStreetMap contributors (ODbL), standard tiles from tile.openstreetmap.org, turned grey and inverted here (grey and darkened in 3D).</li>
   <li><strong>Terrain (Simulate v2):</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale.</li>
+  <li><strong>Banana zone (Simulate v2):</strong> interpretive. Traced by Camilo in QGIS over the georeferenced 1961 study zone map, December 2026: two areas, the main zone on the plain west of the Sierra and a smaller one to the north. It follows the hatched “banana zone” of the 1961 map, not plantation records. <code>data/banana-zone.geojson</code>, WGS 84 longitude/latitude.</li>
   <li><strong>3D view:</strong> CesiumJS 1.146.0 (Apache-2.0), loaded from the jsDelivr CDN. The sky layer sits 5,000 m above the WGS 84 ellipsoid, within about 10 m of sea level here.</li>
 </ul>
 <p>What this sketch cannot show: where or when clouds were actually seeded, or whether seeding changed anything. ERA5 for 1956 rests on few observations (no weather satellites, few stations in this region), and its rainfall is the model's own calculation, not measured rain. One ERA5 square is wider than the banana zone, so storms, valleys and the slopes of the Sierra are averaged inside each square.</p>
@@ -499,6 +500,10 @@ async function startGlobe() {
   });
   viewer.imageryLayers.addImageryProvider(mapProvider);
 
+  // The banana zone, traced by Camilo over the 1961 map (data/banana-zone.geojson):
+  // a thin red outline and a very faint red fill, both draped on the terrain.
+  await addBananaZone();
+
   // Camera: start position, zoom limits, and a box you can't leave.
   viewer.camera.setView({
     destination: C.Cartesian3.fromDegrees(START.lon, START.lat, START.height),
@@ -560,6 +565,31 @@ async function startGlobe() {
   $('g-fwd').addEventListener('click', () => stepGlobe(1));
   if (!$('g-status').textContent.startsWith('The terrain')) gs('');
   drawGlobe();
+}
+
+const ZONE_LINE = '#ff3b30';      // thin red outline
+const ZONE_FILL_ALPHA = 0.12;     // very faint red fill
+async function addBananaZone() {
+  let zone;
+  try { zone = await (await fetch('data/banana-zone.geojson')).json(); }
+  catch (e) { console.error(e); return; }
+  const red = C.Color.fromCssColorString(ZONE_LINE);
+  for (const f of zone.features) {
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const rings of polys) {
+      const outer = C.Cartesian3.fromDegreesArray(rings[0].flat());
+      const holes = rings.slice(1).map((h) => new C.PolygonHierarchy(C.Cartesian3.fromDegreesArray(h.flat())));
+      // No height given: CesiumJS lays the polygon and the line on the terrain.
+      viewer.entities.add({ name: 'Banana zone', polygon: {
+        hierarchy: new C.PolygonHierarchy(outer, holes),
+        material: red.withAlpha(ZONE_FILL_ALPHA), classificationType: C.ClassificationType.TERRAIN } });
+      for (const ring of rings) {
+        viewer.entities.add({ name: 'Banana zone', polyline: {
+          positions: C.Cartesian3.fromDegreesArray(ring.flat()), width: 2, material: red,
+          clampToGround: true, classificationType: C.ClassificationType.TERRAIN } });
+      }
+    }
+  }
 }
 
 function keepInside() {
