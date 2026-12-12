@@ -32,3 +32,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-11-16: basemap switched from CARTO (now asks for an API key) to OpenStreetMap tiles, darkened with a CSS filter.
 - 2026-11-16: Simulate v2: 3D globe with the 1961 map on the terrain and ERA5 as a sky at 5,000 m.
 - 2026-11-16: five screenshots of the 1961 article at the top of the page, for discussion in the next session.
+- 2026-12-12: banana zone polygon (traced by Camilo) on the 3D view: thin red outline, very faint red fill, on the terrain.
