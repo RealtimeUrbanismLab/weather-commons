@@ -1,0 +1,14 @@
+{
+  "about": "Mapa preliminar del departamento del Magdalena, IGAC 1956, cropped and georeferenced by Camilo. Web map tiles (EPSG:3857, z/x/y), made by tools/make_tiles.py.",
+  "west": -74.943584,
+  "east": -72.931383,
+  "south": 9.603642,
+  "north": 11.462549,
+  "min_zoom": 8,
+  "max_zoom": 13,
+  "source_px": [
+    8960,
+    8420
+  ],
+  "source_pixel_m": 25.0
+}

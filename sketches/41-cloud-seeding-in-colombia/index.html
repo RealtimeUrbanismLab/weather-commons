@@ -96,9 +96,9 @@
 <p class="label">Map: archival figure (cartographic), López and Howell 1961, inverted. Squares: ERA5 (reanalysed), one per 0.25° cell, not smoothed. Basemap: OpenStreetMap, made grey and dark here.</p>
 <p class="small muted">Drag to move and scroll or pinch to zoom, within the study zone. Choose a variable and a time in the menu. Point at a square to read its value.</p>
 
-<!-- 2b. Simulate v2: the same map and data in 3D -->
+<!-- 2b. Simulate v2: the 1956 IGAC map and the same data in 3D -->
 <h2>Simulate v2</h2>
-<p>The same 1961 map, laid onto the terrain, with ERA5 as a sky at 5,000 metres. You start low over the Ciénaga Grande, west of the banana zone, looking east to the Sierra Nevada. The highest peaks, near 5,700 metres, rise through the sky layer.</p>
+<p>The 1956 IGAC map of Magdalena, laid onto the terrain in its own black and white, with ERA5 as a sky at 5,000 metres. A low light from the north-west shades the slopes. You start low over the Ciénaga Grande, west of the banana zone, looking east to the Sierra Nevada. The highest peaks, near 5,700 metres, rise through the sky layer.</p>
 <div class="map-wrap full" id="globe-wrap">
   <div id="globe" role="application" aria-label="3D view of the Santa Marta study zone with ERA5 weather for 1956 at 5,000 metres"></div>
   <div class="panel g-menu">
@@ -122,7 +122,7 @@
   </div>
   <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: archival figure (cartographic), López and Howell 1961, laid straight down onto the terrain. Sky: ERA5 (reanalysed) at 5,000 m, 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 map (interpretive). Basemap: OpenStreetMap, grey.</p>
+<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain. Shading: from a fixed light, not the real sun. Sky: ERA5 (reanalysed) at 5,000 m, 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 map (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
 <p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can't go far beyond the study zone or below the ground.</p>
 
 <!-- 3. Situate -->
@@ -136,9 +136,10 @@
 <h2>Sources and limits</h2>
 <ul>
   <li><strong>Study zone map:</strong> archival figure (cartographic) from Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265. © American Meteorological Society. Georeferenced by Camilo (Web Mercator). Colours inverted here: paper black, lines white. The page screenshots at the top are from the same article (pages 265–274). Permission to publish the map and the screenshots: to check with the AMS.</li>
+  <li><strong>Map in Simulate v2:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
   <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956: rain is the 6-hour total, gust the 6-hour maximum, the rest the value at that moment. Nothing is smoothed. Download date and details: <code>data/era5-1956.json</code> and <code>tools/fetch_era5.py</code>.</li>
   <li><strong>Basemap:</strong> © OpenStreetMap contributors (ODbL), standard tiles from tile.openstreetmap.org, turned grey and inverted here (grey and darkened in 3D).</li>
-  <li><strong>Terrain (Simulate v2):</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale.</li>
+  <li><strong>Terrain (Simulate v2):</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale. The relief shading comes from a fixed light from the north-west, about 35° high: slopes facing away from it are darker. It is a drawing aid, not the 1956 sun, and casts no shadows.</li>
   <li><strong>Banana zone (Simulate v2):</strong> interpretive. Traced by Camilo in QGIS over the georeferenced 1961 study zone map, December 2026: two areas, the main zone on the plain west of the Sierra and a smaller one to the north. It follows the hatched “banana zone” of the 1961 map, not plantation records. <code>data/banana-zone.geojson</code>, WGS 84 longitude/latitude.</li>
   <li><strong>3D view:</strong> CesiumJS 1.146.0 (Apache-2.0), loaded from the jsDelivr CDN. The sky layer sits 5,000 m above the WGS 84 ellipsoid, within about 10 m of sea level here.</li>
 </ul>
@@ -429,6 +430,9 @@ start().catch((e) => { console.error(e); say('Something went wrong loading the m
 // this section comes into view. It reuses the ERA5 data, colour scales and ranges from above.
 const CESIUM_BASE = 'https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/';
 const TERRAIN_URL = 'https://terrain.reearth.land/cesium-mesh/ellipsoid';   // reearth terrain, no key
+// Relief shading: light travels south-east (from the north-west) and down at about 35°.
+// intensity: overall brightness; contrast: how strongly the slope angle darkens or lightens.
+const RELIEF = { east: 0.707, north: -0.707, down: 0.70, intensity: 2.0, contrast: 1.6 };
 const SKY_HEIGHT = 5000;          // metres above the WGS 84 ellipsoid (about sea level here)
 const SKY_OPACITY = 0.62;
 // Start low over the Ciénaga Grande, west of the banana zone, looking east to the Sierra Nevada.
@@ -458,7 +462,7 @@ function loadCesium() {
 async function startGlobe() {
   gs('Loading the 3D view…');
   C = await loadCesium();
-  const corners = await (await fetch('data/map-1961.json')).json();
+  const tiles = await (await fetch('data/tiles-magdalena-1956/tiles.json')).json();
 
   viewer = new C.Viewer('globe', {
     baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
@@ -476,7 +480,9 @@ async function startGlobe() {
     gs('The terrain service did not answer, so the ground is flat for now.');
   }
 
-  // Dark look: no stars or blue sky; terrain shaded by a fixed light from the north-west.
+  // Dark look: no stars or blue sky. Relief shading: a fixed, low light from the north-west
+  // (about 35° above the horizon), so slopes facing away from it darken. This only shades each
+  // slope by its angle to the light; it casts no shadows, so it costs almost nothing to draw.
   scene.skyBox.show = false; scene.sun.show = false; scene.moon.show = false;
   scene.skyAtmosphere.show = false; globe.showGroundAtmosphere = false;
   scene.backgroundColor = C.Color.fromCssColorString('#161616');
@@ -484,23 +490,26 @@ async function startGlobe() {
   scene.fog.enabled = true; scene.fog.density = 0.00012;
   const centre = C.Cartesian3.fromDegrees(-74.0, 10.75);
   const enu = C.Transforms.eastNorthUpToFixedFrame(centre);
-  const lightDir = C.Matrix4.multiplyByPointAsVector(enu, new C.Cartesian3(0.55, -0.55, -0.65), new C.Cartesian3());
-  scene.light = new C.DirectionalLight({ direction: C.Cartesian3.normalize(lightDir, lightDir), intensity: 2.2 });
+  const lightDir = C.Matrix4.multiplyByPointAsVector(enu, new C.Cartesian3(RELIEF.east, RELIEF.north, -RELIEF.down), new C.Cartesian3());
+  scene.light = new C.DirectionalLight({ direction: C.Cartesian3.normalize(lightDir, lightDir), intensity: RELIEF.intensity });
   globe.enableLighting = true; globe.dynamicAtmosphereLighting = false;
+  globe.lambertDiffuseMultiplier = RELIEF.contrast;
 
   // Basemap: OpenStreetMap tiles, made grey and dark.
   const osm = viewer.imageryLayers.addImageryProvider(new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' }));
   osm.saturation = 0; osm.brightness = 0.38; osm.contrast = 1.1;
 
-  // The 1961 map, laid straight down onto the terrain at its georeferenced corners.
-  // map-1961-geo.png is map-1961.png re-mapped to even steps of latitude (tools/prepare_map.py).
-  const mapProvider = await C.SingleTileImageryProvider.fromUrl('data/map-1961-geo.png', {
-    rectangle: C.Rectangle.fromDegrees(corners.west, corners.south, corners.east, corners.north),
-    credit: 'Map: López & Howell 1961, BAMS',
-  });
-  viewer.imageryLayers.addImageryProvider(mapProvider);
+  // Basemap: the 1956 IGAC map of Magdalena, in its own black and white, laid straight down onto
+  // the terrain. It is cut into tiles (tools/make_tiles.py), so only the pieces in view load,
+  // at the detail the camera needs.
+  viewer.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
+    url: 'data/tiles-magdalena-1956/{z}/{x}/{y}.png',
+    rectangle: C.Rectangle.fromDegrees(tiles.west, tiles.south, tiles.east, tiles.north),
+    minimumLevel: tiles.min_zoom, maximumLevel: tiles.max_zoom,
+    credit: 'Map: IGAC 1956, Mapa preliminar del departamento del Magdalena',
+  }));
 
-  // The banana zone, traced by Camilo over the 1961 map (data/banana-zone.geojson):
+  // The banana zone, traced by Camilo over the 1961 article map (data/banana-zone.geojson):
   // a thin red outline and a very faint red fill, both draped on the terrain.
   await addBananaZone();
 

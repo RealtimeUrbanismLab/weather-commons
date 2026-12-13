@@ -5,7 +5,8 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 ## Next
 
 - Check with the AMS whether the 1961 figure and the page screenshots can be published on the public site.
-- Lab member: put the original GeoTIFF on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
+- Check with IGAC whether the 1956 Magdalena map can be published on the public site.
+- Lab member: put the original GeoTIFFs (1961 article map, 1956 IGAC map) on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
 
 ## Decisions
 
@@ -14,10 +15,12 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-11-16: ERA5 from Open-Meteo (cuts out just this area). Google's public ERA5 copy would mean about 50 GB of whole-globe downloads.
 - 2026-11-16: map inverted (paper black, lines white) over a dark grey basemap; scientific colour scales.
 - 2026-11-16: basemap from OpenStreetMap (no key), not CARTO.
+- 2026-12-13: Simulate v2 uses the 1956 IGAC map, not the 1961 article map; the 2D map keeps the 1961 map. Tiles (zooms 8–13, 16 greys, 12.7 MB in git) instead of one image, because one image tops out around 4,096 px in 3D. Relief from a low fixed light (cheap), not cast shadows or ambient occlusion (heavy).
 
 ## Questions
 
-- Simulate v2: the black map paper hides the terrain's light and shade. Let some relief show through?
+- Simulate v2: only the shaded slopes show, because the paper is white. Is the shading strong enough? (`RELIEF.contrast` in `index.html`.)
+- Add the 1956 IGAC map to the 2D map too?
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
 - Keep the sketch off the shared site until the AMS figure rights are checked. Merged only into Camilo's own copy for now.
 - The question on the page is a draft written by Claude from the title. Camilo to rewrite it in their own words.
@@ -33,3 +36,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-11-16: Simulate v2: 3D globe with the 1961 map on the terrain and ERA5 as a sky at 5,000 m.
 - 2026-11-16: five screenshots of the 1961 article at the top of the page, for discussion in the next session.
 - 2026-12-12: banana zone polygon (traced by Camilo) on the 3D view: thin red outline, very faint red fill, on the terrain.
+- 2026-12-13: Simulate v2 basemap is now the 1956 IGAC map of Magdalena (original black and white, tiled); relief shading from a low north-west light.
