@@ -41,11 +41,12 @@ Each ERA5 grid point is drawn as one 0.25° square (about 28 km), with no smooth
 
 ### Simulate v2: 3D
 
-The same map and data on a 3D globe (CesiumJS, loaded from the jsDelivr CDN when the section comes into view):
+The same ERA5 data over a different archival map, on a 3D globe (CesiumJS, loaded from the jsDelivr CDN when the section comes into view):
 
 - terrain from Re:Earth Terrain (no key needed), true scale;
-- the 1961 map laid straight down onto the terrain (`data/map-1961-geo.png`, re-mapped from Web Mercator to even steps of latitude so it sits exactly at its georeferenced place);
-- OpenStreetMap tiles, grey and darkened, around it;
+- the 1956 IGAC map of Magdalena laid straight down onto the terrain in its own black and white, cut into web map tiles (`data/tiles-magdalena-1956/`, zooms 8–13, 12.7 MB) so only the pieces in view load;
+- relief shading from a fixed, low light from the north-west (about 35° high, `RELIEF` in `index.html`): slopes facing away from it darken. No cast shadows, so it costs almost nothing to draw;
+- OpenStreetMap tiles, grey and darkened, beyond the edges of the 1956 map;
 - the banana zone (`data/banana-zone.geojson`, traced by Camilo over the 1961 map) as a thin red outline with a very faint red fill, laid on the terrain;
 - ERA5 as a sky of flat, see-through 0.25° squares at 5,000 m, with the same menu, time slider and colours as the 2D map;
 - the view starts at 700 m over the Ciénaga Grande, west of the banana zone, looking east to the Sierra Nevada; you can move within about 0.6° of the map and up to 60 km high, never below the ground.
@@ -62,7 +63,8 @@ The story in a few sentences. What can a viewer learn here, and what should they
 
 ## Sources and limits
 
-- **Study zone map** (cartographic, archival): Manuel E. López and Wallace E. Howell, "The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57", *Bulletin of the American Meteorological Society* 42, no. 4 (April 1961): 265. © American Meteorological Society. Georeferenced by Camilo in Web Mercator (EPSG:3857), 164.9 m pixels, corners 75.04–72.81°W, 9.94–11.55°N. `tools/prepare_map.py` inverts it to `data/map-1961.png` without resampling. The GeoTIFF itself is not in git. The top of the page also shows five screenshots of the article (pages 265–274: abstract, Fig. 2 and Table 2, Fig. 4, section 6 on the seeding programme, Fig. 5), in `img/`, for discussion. **Permission to publish the figure and the screenshots: to check with the AMS.**
+- **Study zone map** (cartographic, archival): Manuel E. López and Wallace E. Howell, "The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57", *Bulletin of the American Meteorological Society* 42, no. 4 (April 1961): 265. © American Meteorological Society. Georeferenced by Camilo in Web Mercator (EPSG:3857), 164.9 m pixels, corners 75.04–72.81°W, 9.94–11.55°N. `tools/prepare_map.py` inverts it to `data/map-1961.png` without resampling. Used in the 2D map. The GeoTIFF itself is not in git. The top of the page also shows five screenshots of the article (pages 265–274: abstract, Fig. 2 and Table 2, Fig. 4, section 6 on the seeding programme, Fig. 5), in `img/`, for discussion. **Permission to publish the figure and the screenshots: to check with the AMS.**
+- **Magdalena map, Simulate v2** (cartographic, archival): Instituto Geográfico Agustín Codazzi (IGAC), *Mapa preliminar del departamento del Magdalena*, 1956. Cropped and georeferenced by Camilo in Web Mercator (EPSG:3857), December 2026: 8,960 × 8,420 px, 25 m pixels, corners 74.94–72.93°W, 9.60–11.46°N, black and white. `tools/make_tiles.py` cuts it into 256-px web map tiles, zooms 8–13, with 16 grey levels (zoom 13 is slightly enlarged from 25 m to 19 m pixels). Original colours kept. The GeoTIFF (5.6 MB) is not in git. **Permission to publish: to check with IGAC.**
 - **ERA5** (reanalysed): ERA5 hourly reanalysis, ECMWF / Copernicus Climate Change Service, licence CC BY 4.0. Served by the Open-Meteo historical weather API (`models=era5`, `elevation=nan` so no terrain correction, nearest grid point). 0.25° grid, 9.0–12.5°N, 76.0–72.0°W, 1956, every 6 hours. Precipitation is the 6-hour total, gust the 6-hour maximum, the rest the value at that time. Downloaded 2026-11-16 with `tools/fetch_era5.py`; details in `data/era5-1956.json`. Stored as 16-bit numbers (0.01 precision), checked against a direct request.
 - **Basemap**: © OpenStreetMap contributors (ODbL), standard tiles from tile.openstreetmap.org, no key needed. Turned grey and inverted with a CSS filter. CARTO's dark tiles were used at first but now ask for a key.
 - **Banana zone** (interpretive): traced by Camilo in QGIS over the georeferenced 1961 map, December 2026. Two areas; it follows the hatched zone of the 1961 map, not plantation records. `data/banana-zone.geojson`, WGS 84 longitude/latitude (CRS84), rounded to 6 decimals.
