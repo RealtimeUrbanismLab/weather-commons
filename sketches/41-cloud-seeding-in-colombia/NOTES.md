@@ -4,12 +4,14 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Next
 
-- Check with the AMS whether the 1961 figure and the page screenshots can be published on the public site.
+- Smoke simulation from the 40 generators, moved by the ERA5 wind (direction, speed, gust) and washed out by rain. Not started.
+- Check with the AMS whether the page screenshots can be published on the public site.
 - Check with IGAC whether the 1956 Magdalena map can be published on the public site.
 - Lab member: put the original GeoTIFFs (1961 article map, 1956 IGAC map) on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
 
 ## Decisions
 
+- 2026-12-14: work only in 3D. Generators: the article's number (40 in 1956), places random and even inside the banana zone, because the real places are not known.
 - 2026-11-16: Simulate v2 in 3D with CesiumJS and Re:Earth Terrain (no key), not OpenTopography SRTM + three.js (needs a key and processing).
 - 2026-11-16: ERA5 every 6 hours for all of 1956, 0.25° squares, no smoothing. Rain = 6-hour total, gust = 6-hour max.
 - 2026-11-16: ERA5 from Open-Meteo (cuts out just this area). Google's public ERA5 copy would mean about 50 GB of whole-globe downloads.
@@ -19,12 +21,12 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Questions
 
-- Simulate v2: only the shaded slopes show, because the paper is white. Is the shading strong enough? (`RELIEF.contrast` in `index.html`.)
-- Add the 1956 IGAC map to the 2D map too?
+- Only the shaded slopes show, because the paper is white. Is the shading strong enough? (`RELIEF.contrast` in `index.html`.)
+- Smoke simulation: wind at 10 m only for now. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
+- Generators: 40 (1956). Show 50 for 1957 too, if the sketch extends to 1957?
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
-- Keep the sketch off the shared site until the AMS figure rights are checked. Merged only into Camilo's own copy for now.
+- Keep the sketch off the shared site until the AMS and IGAC rights are checked. Merged only into Camilo's own copy for now.
 - The question on the page is a draft written by Claude from the title. Camilo to rewrite it in their own words.
-- Per-square uncertainty: ERA5 ensemble spread is on the Copernicus Climate Data Store (needs a free account and the host allowed). Add it?
 
 ## Done
 
@@ -37,3 +39,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-11-16: five screenshots of the 1961 article at the top of the page, for discussion in the next session.
 - 2026-12-12: banana zone polygon (traced by Camilo) on the 3D view: thin red outline, very faint red fill, on the terrain.
 - 2026-12-13: Simulate v2 basemap is now the 1956 IGAC map of Magdalena (original black and white, tiled); relief shading from a low north-west light.
+- 2026-12-14: 3D only: removed the 2D map (Leaflet, the inverted 1961 map). ERA5 data note in the 3D menu, without the ensemble spread. Camera can rise to 400 km and go about 0.7° beyond the grid. Sky shows only cloud cover, at 10,000 m, in the mako scale. Ground grid in dark blue with wind direction, wind speed, gust and rain in each cell's corners. ERA5 downloaded again with wind direction at 10 m; temperature, water vapour and pressure dropped. 40 smoke generators as red crosses, random in the banana zone, with a Reshuffle button.
