@@ -1,4 +1,4 @@
-"""Download ERA5 for 1956 around the Sierra Nevada de Santa Marta and pack it for the page.
+"""Download ERA5 for 1956 and 1957 around the Sierra Nevada de Santa Marta and pack it for the page.
 
 Usage:
     python3 tools/fetch_era5.py
@@ -9,7 +9,7 @@ with models=era5. No account or key. Standard library only.
 
 What it does:
 - asks for every ERA5 grid point (0.25 degrees) from 9.0 to 12.5 N and 76.0 to 72.0 W,
-  hour by hour from 1955-12-31 to 1956-12-31 (UTC);
+  hour by hour from 1955-12-31 to 1957-12-31 (UTC);
 - sets elevation=nan, so Open-Meteo does not correct temperature for terrain height
   and returns the ERA5 grid cell's own value;
 - checks that each answer comes from the requested grid point;
@@ -19,8 +19,8 @@ What it does:
     all others      the value at the frame time
 - no spatial smoothing or interpolation: one value per ERA5 cell.
 
-Writes data/era5-1956.json (grid, times, units, scales) and one
-data/era5-1956-<variable>.bin per variable: little-endian int16,
+Writes data/era5-1956-57.json (grid, times, units, scales) and one
+data/era5-1956-57-<variable>.bin per variable: little-endian int16,
 value = stored * scale + offset, -32768 = missing, ordered [time][row][col],
 row 0 = northernmost.
 """
@@ -45,9 +45,10 @@ NORTH, SOUTH, WEST, EAST = 12.5, 9.0, -76.0, -72.0
 LATS = [round(NORTH - i * STEP, 2) for i in range(int(round((NORTH - SOUTH) / STEP)) + 1)]
 LONS = [round(WEST + j * STEP, 2) for j in range(int(round((EAST - WEST) / STEP)) + 1)]
 
-START, END = "1955-12-31", "1956-12-31"
+START, END = "1955-12-31", "1957-12-31"
+YEARS = (1956, 1957)
 FRAME_HOURS = 6
-BATCH = 15          # grid points per request
+BATCH = 10          # grid points per request
 PAUSE = 8           # seconds between requests, to stay inside the free API limits
 
 # key: (Open-Meteo name, label, unit, how a 6-hour frame is made, scale, offset)
@@ -127,7 +128,7 @@ def build(cells):
     t0 = datetime(1956, 1, 1, tzinfo=timezone.utc)
     frames = []
     t = t0
-    while t.year == 1956:
+    while t.year in YEARS:
         frames.append(t)
         t += timedelta(hours=FRAME_HOURS)
 
@@ -173,16 +174,16 @@ def build(cells):
         if missing == len(stored):
             print(f"skip {key}: no values", flush=True)
             continue
-        (OUT / f"era5-1956-{key}.bin").write_bytes(struct.pack(f"<{len(stored)}h", *stored))
+        (OUT / f"era5-1956-57-{key}.bin").write_bytes(struct.pack(f"<{len(stored)}h", *stored))
         meta["variables"][key] = {
-            "file": f"data/era5-1956-{key}.bin", "source_name": name, "label": label, "unit": unit,
+            "file": f"data/era5-1956-57-{key}.bin", "source_name": name, "label": label, "unit": unit,
             "frame": {"sum": "total of the 6 hours ending at the frame time",
                       "max": "highest hourly value in the 6 hours ending at the frame time",
                       "now": "value at the frame time"}[how],
             "scale": scale, "offset": offset, "min": lo_v, "max": hi_v, "missing": missing,
         }
         print(f"{key}: {lo_v:.2f} to {hi_v:.2f} {unit}, {missing} missing", flush=True)
-    (OUT / "era5-1956.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
+    (OUT / "era5-1956-57.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
