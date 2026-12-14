@@ -25,7 +25,9 @@
   .legend .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #bbb; margin-top: 6px; }
   .legend .readout { font-variant-numeric: tabular-nums; margin-top: 8px; min-height: 1.4em; color: #fff; font-size: 12px; }
   /* A sample of the label in the middle of each ground square. */
-  .cellkey { display: inline-block; margin-top: 6px; padding: 4px 8px; border: 2px dashed #2fbf6a; background: rgba(255,255,255,.85); color: #0b6b36; font: 600 12px/1.35 Helvetica, Arial, sans-serif; text-align: center; }
+  .gridkey { display: inline-block; width: 40px; border-top: 3px dashed #9df5c0; vertical-align: middle; margin-right: 6px; }
+  .smokekey { display: inline-block; width: 40px; height: 10px; vertical-align: middle; margin-right: 6px; background: radial-gradient(circle, rgba(255,59,48,.9) 0 2px, transparent 3px) 0 0 / 8px 10px; }
+  .legend .readout { white-space: pre-line; border-top: 1px solid #555; padding-top: 6px; }
   .status { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; }
   .status:empty, .status[hidden] { display: none; }
 
@@ -93,13 +95,14 @@
 
 <!-- 2. Simulate -->
 <h2>Simulate</h2>
-<p>The 1956 IGAC map of Magdalena, laid onto the terrain and lit by two lights, a main one from the north-west and a softer one from the north-east. On the ground, a dashed green grid marks each ERA5 square, with its wind, gust and rain written in the middle. Above, at 10,000 metres, the same squares show total cloud cover. The red crosses are the smoke generators, 40 in 1956 and 50 in 1957, placed at random inside the banana zone, because where they stood is not known. Play the timeline, or drag it, to move through 1956 and 1957 every 6 hours. You start low over the Ciénaga Grande, looking east to the Sierra Nevada; zoom out to see the whole zone from above.</p>
+<p>The 1956 IGAC map of Magdalena, laid onto the terrain and lit by two lights, a main one from the north-west and a softer one from the north-east. On the ground, a dashed green grid marks each ERA5 square; point at one, on the ground or in the sky, to read its wind, gust, rain and cloud cover in the key. Above, at 10,000 metres, the same squares show total cloud cover. The red crosses are the smoke generators, 40 in 1956 and 50 in 1957, placed at random inside the banana zone, because where they stood is not known. From each, a simulated plume of red smoke rises and drifts with the ERA5 wind of the time shown. Play the timeline, or drag it, to move through 1956 and 1957 every 6 hours. You start low over the Ciénaga Grande, looking east to the Sierra Nevada; zoom out to see the whole zone from above.</p>
 <div class="map-wrap full" id="globe-wrap">
   <div id="globe" role="application" aria-label="3D view of the Santa Marta study zone with ERA5 weather for 1956 and 1957"></div>
   <div class="panel g-menu">
     <h3>Layers</h3>
     <label class="check"><input id="g-sky" type="checkbox" checked> Cloud cover at 10,000 m</label>
     <label class="check"><input id="g-1961" type="checkbox"> 1961 article map, inverted</label>
+    <label class="check"><input id="g-smoke" type="checkbox" checked> Smoke plumes (simulated)</label>
     <h3 class="gap">Smoke generators</h3>
     <p id="g-gen-text">40 in 1956, 50 in 1957. Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.</p>
     <p><button id="g-shuffle" type="button">Reshuffle</button></p>
@@ -115,10 +118,12 @@
     <div class="bar" id="g-lg-bar"></div>
     <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
     <p>Squares at 10,000 m: cloud cover at the time shown. Clear sky (0 %) is left empty.</p>
-    <h3 class="gap">Ground grid</h3>
-    <div class="cellkey" aria-hidden="true">Wind from NE (45°)<br>Mean wind: 3.2 m/s<br>Peak gust, 6 h: 7.5 m/s<br>Rain, 6 h: 0.4 mm</div>
-    <p>One dashed square per ERA5 cell, with its values in the middle. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours. Shown within about 90 km of the camera.</p>
+    <h3 class="gap"><span class="gridkey"></span>Ground grid</h3>
+    <p>One dashed square per ERA5 cell. Point at a square, on the ground or in the sky, to read it below. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours.</p>
     <div class="kind">Reanalysed · ERA5 · 0.25° squares, not smoothed</div>
+    <h3 class="gap"><span class="smokekey"></span>Smoke plumes</h3>
+    <p>Red particles leave each generator all the time. They rise with the burner's heat, then slowly, and follow the ground up slopes. They drift with the ERA5 wind of the square they are in, a little faster higher up, spread more when gusts are well above the mean wind, and wash out sooner in rain. Sped up 60 times: one second here is one minute.</p>
+    <div class="kind">Interpretive · a simple drawing rule, not a smoke model</div>
     </details>
     <div class="readout" id="g-readout">Point at the ground or a square to read it.</div>
   </div>
@@ -134,7 +139,7 @@
   </div>
   <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, inverted (cartographic, archival). Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
+<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, inverted (cartographic, archival). Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
 <p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground. Play moves forward 6 hours every second.</p>
 
 <!-- 3. Situate -->
@@ -151,6 +156,7 @@
   <li><strong>Map:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours, drawn slightly see-through (85 %) so it darkens a little over the dark basemap. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
   <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956 and 1957: rain is the 6-hour total, gust the 6-hour maximum; wind speed, wind direction and cloud cover are the value at that moment, wind at 10 m above the ground. Nothing is smoothed. Download date and details: <code>data/era5-1956-57.json</code> and <code>tools/fetch_era5.py</code>.</li>
   <li><strong>Smoke generators:</strong> interpretive. The numbers, 40 in 1956 and 50 in 1957, are from López and Howell (1961, section 6), as is the kind: string-burning silver iodide smoke generators on the ground, used on the afternoons that looked dangerous in the rainy season. Where they stood and when they ran are not known. Here they are placed at random, evenly spread over the banana zone (about 643 km², close to the article's “less than 1000 km²” for a day's seeding). In 1957 the 40 places of 1956 are kept and 10 more are added. Each reshuffle is a different guess.</li>
+  <li><strong>Smoke plumes:</strong> interpretive, a simple drawing rule, not a dispersion model. Red particles leave each generator all the time (3 a second on screen) and live about 40 seconds. Each moment, a particle takes the ERA5 values of the square it is in, at the time shown: it drifts with the 10 m wind (direction and mean speed), made a little stronger with height (the usual one-seventh power rule, up to 1,000 m); it is stirred at random, more when the 6-hour peak gust is well above the mean wind; and it ages faster in rain. It rises with the burner's heat at first (1.2 m/s, fading over a few minutes), then slowly (0.25 m/s), and is lifted over rising ground, as the article says the terrain carried the smoke up. These rates are guesses, set in <code>SMOKE</code> in <code>index.html</code>. ERA5 has no wind at the scale of one plume, no sea breeze or valley winds, and nothing about how much silver iodide each generator burned or when. Sped up 60 times: one second on screen is one simulated minute, while the timeline steps 6 hours.</li>
   <li><strong>Banana zone:</strong> interpretive. Traced by Camilo in QGIS over the georeferenced study zone map of the 1961 article, December 2026: two areas, the main zone on the plain west of the Sierra and a smaller one to the north. It follows the hatched “banana zone” of that map, not plantation records. <code>data/banana-zone.geojson</code>, WGS 84 longitude/latitude.</li>
   <li><strong>Terrain:</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale. The relief shading comes from two fixed lights: a main one from the north-west, about 35° high, and a softer one from the north-east, about 25° high. Slopes facing away from them are darker. They are a drawing aid, not the 1956 sun, and cast no shadows.</li>
   <li><strong>Basemap:</strong> © OpenStreetMap contributors (ODbL), standard tiles from tile.openstreetmap.org, grey and darkened, beyond the edges of the 1956 map.</li>
@@ -186,10 +192,26 @@ const SKY_OPACITY = 0.62;
 // Scientific colour scale (mako-like, dark blue to pale teal), 0 to 100 %.
 const CLOUD_RAMP = ['#2a3f78', '#2f6496', '#348ca3', '#3fb5a6', '#7fd8a5', '#def5e5'];
 
-// Ground grid (dashed) and the values in the middle of each square, in green.
-const GRID_COLOUR = '#2fbf6a';
-const TEXT_COLOUR = '#0b6b36';
-const LABEL_FAR = 90000;          // labels hide beyond this distance from the camera, metres
+// Ground grid: dashed, light green.
+const GRID_COLOUR = '#9df5c0';
+
+// Smoke plumes (interpretive): a simple drawing rule driven by the ERA5 values of the time shown.
+// Times marked "sim" are simulated seconds; the rest are seconds on screen.
+const SMOKE = {
+  speedUp: 60,        // simulated seconds per second on screen
+  perSecond: 3,       // new particles per generator per second on screen
+  life: 40,           // seconds on screen a particle lasts in dry air
+  rise: 1.2,          // m/s (sim) upward at the start, from the heat of the burner
+  riseFade: 400,      // s (sim): how fast that first rise dies away
+  lift: 0.25,         // m/s (sim) steady slow rise afterwards
+  stir: 0.35,         // m/s (sim) random stirring, even in calm air
+  gustStir: 0.3,      // extra stirring per m/s that the peak gust is above the mean wind
+  stirTime: 60,       // s (sim): how long one stir keeps its direction
+  shear: 1 / 7,       // wind grows with height above the ground: w × (z / 10 m)^shear, up to 1,000 m
+  washout: 0.6,       // rain ages particles faster: × (1 + washout × mm per hour)
+  size: [4, 16],      // particle size at birth and at the end, pixels
+  alpha: 0.85,        // particle opacity at birth
+};
 
 // Smoke generators: 40 in 1956, 50 in 1957 (López and Howell 1961). Places unknown, so random
 // in the banana zone. 1957 keeps the 40 places of 1956 and adds 10.
@@ -211,7 +233,7 @@ const LAYERS = ['cloud', 'precipitation', 'wind', 'gust', 'direction'];
 const $ = (id) => document.getElementById(id);
 const gs = (text) => { const el = $('g-status'); el.textContent = text; el.hidden = !text; };
 const now = { frame: 0 };
-let viewer = null, sky = null, labels = null, crosses = null, zone = null, C = null, era5 = null;
+let viewer = null, sky = null, crosses = null, zone = null, C = null, era5 = null;
 let map1961 = null, playing = null, shownGenerators = 0;
 const vals = {};                  // layer key -> Float32Array [time][row][col], NaN = missing
 let pool = [];                    // 50 random places [{lon, lat}]; 1956 uses the first 40
@@ -252,6 +274,12 @@ async function loadEra5() {
   }));
 }
 const valueAt = (key, i) => vals[key][now.frame * era5.grid.rows * era5.grid.cols + i];
+// The ERA5 square a place falls in (row, col of the nearest grid point), or -1 outside the grid.
+function cellAt(lon, lat) {
+  const g = era5.grid;
+  const r = Math.round((g.north - lat) / g.step), c = Math.round((lon - g.west) / g.step);
+  return r >= 0 && r < g.rows && c >= 0 && c < g.cols ? r * g.cols + c : -1;
+}
 const yearOf = (frame) => +era5.frames[frame].slice(0, 4);
 
 async function startGlobe() {
@@ -348,8 +376,8 @@ async function startGlobe() {
   }
   shufflePool();
   addGroundGrid();
-  addCellLabels();
   await addSky();
+  startSmoke();
 
   // Pointing at the ground or a cloud square shows that cell's values.
   new C.ScreenSpaceEventHandler(scene.canvas).setInputAction((m) => showCell(m.endPosition), C.ScreenSpaceEventType.MOUSE_MOVE);
@@ -367,6 +395,7 @@ async function startGlobe() {
   $('g-fwd').addEventListener('click', () => step(1));
   $('g-play').addEventListener('click', () => (playing ? pause() : play()));
   $('g-sky').addEventListener('change', () => { sky.show = $('g-sky').checked; scene.requestRender(); });
+  $('g-smoke').addEventListener('change', () => { smoke.points.show = $('g-smoke').checked; if ($('g-smoke').checked) runSmoke(); scene.requestRender(); });
   $('g-lg-bar').style.background = `linear-gradient(to right, ${CLOUD_RAMP.join(',')})`;
   if (window.matchMedia('(max-width: 700px)').matches) $('g-key').open = false;   // small screens: key folded
   $('g-legend').hidden = false;
@@ -439,6 +468,7 @@ function updateGenerators() {
   if (count === shownGenerators) return;
   shownGenerators = count;
   generators = pool.slice(0, count);
+  smokeGeneratorsChanged();
   if (crosses) viewer.scene.groundPrimitives.remove(crosses);
   const instances = [];
   for (const g of generators) {
@@ -478,27 +508,6 @@ function addGroundGrid() {
   }));
 }
 
-// One label in the middle of each square, on the ground: wind direction, mean wind, peak gust, rain.
-const cellLabels = [];
-function addCellLabels() {
-  const g = era5.grid;
-  labels = viewer.scene.primitives.add(new C.LabelCollection({ scene: viewer.scene }));
-  for (let r = 0; r < g.rows; r++) {
-    for (let c = 0; c < g.cols; c++) {
-      cellLabels.push(labels.add({
-        position: C.Cartesian3.fromDegrees(g.west + c * g.step, g.north - r * g.step),
-        heightReference: C.HeightReference.CLAMP_TO_GROUND,
-        text: '', font: '600 15px Helvetica, Arial, sans-serif',
-        fillColor: C.Color.fromCssColorString(TEXT_COLOUR),
-        showBackground: true, backgroundColor: C.Color.WHITE.withAlpha(0.82), backgroundPadding: new C.Cartesian2(8, 5),
-        horizontalOrigin: C.HorizontalOrigin.CENTER, verticalOrigin: C.VerticalOrigin.CENTER,
-        distanceDisplayCondition: new C.DistanceDisplayCondition(0, LABEL_FAR),
-        scaleByDistance: new C.NearFarScalar(5000, 1.0, LABEL_FAR, 0.7),
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      }));
-    }
-  }
-}
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const fx = (x, d) => (Number.isNaN(x) ? '–' : x.toFixed(d));
 function windFrom(i) {
@@ -508,7 +517,8 @@ function windFrom(i) {
   return `Wind from ${COMPASS[Math.round(d / 45) % 8]} (${Math.round(d)}°)`;
 }
 function cellText(i) {
-  return `${windFrom(i)}\nMean wind: ${fx(valueAt('wind', i), 1)} m/s\nPeak gust, 6 h: ${fx(valueAt('gust', i), 1)} m/s\nRain, 6 h: ${fx(valueAt('precipitation', i), 1)} mm`;
+  const c = valueAt('cloud', i);
+  return `Cloud cover: ${fx(c, 0)} %\n${windFrom(i)}\nMean wind: ${fx(valueAt('wind', i), 1)} m/s\nPeak gust, 6 h: ${fx(valueAt('gust', i), 1)} m/s\nRain, 6 h: ${fx(valueAt('precipitation', i), 1)} mm`;
 }
 
 // ---------------------------------------------------------------------------
@@ -602,7 +612,6 @@ function draw() {
       : C.Color.fromCssColorString(rampColor(CLOUD_RAMP, x / 100)).withAlpha(SKY_OPACITY);
     const a = sky.getGeometryInstanceAttributes(skyId(i));
     if (a) a.color = C.ColorGeometryInstanceAttribute.toValue(colour, a.color);
-    cellLabels[i].text = cellText(i);
   }
   updateGenerators();
   viewer.scene.requestRender();
@@ -611,6 +620,151 @@ const idCache = [];
 function skyId(i) {
   if (!idCache.length) for (const inst of sky.geometryInstances) idCache[inst.id.index] = inst.id;
   return idCache[i];
+}
+
+// ---------------------------------------------------------------------------
+// Smoke plumes (interpretive). Each generator releases red particles all the time. Every frame,
+// each particle reads the ERA5 values of the square it is in, at the time shown on the timeline:
+//   - it drifts with the wind (direction and mean speed at 10 m), a little faster higher up;
+//   - it is stirred at random, more when the peak gust is well above the mean wind, so the
+//     plume spreads and mixes;
+//   - it rises with the burner's heat at first, then slowly, and follows the ground up slopes;
+//   - it fades as it ages, and ages faster in rain (washout).
+// Changing the time only changes these inputs; the plumes keep going. Reshuffling clears them.
+const smoke = { points: null, max: 0, acc: [], frames: [], last: 0, running: false, visible: true, lookups: 0 };
+let P = null;   // particle arrays
+
+function startSmoke() {
+  const most = Math.max(...Object.values(GENERATORS));
+  smoke.max = Math.ceil(most * SMOKE.perSecond * SMOKE.life * 1.1);
+  const m = smoke.max;
+  P = { gen: new Int16Array(m), e: new Float32Array(m), n: new Float32Array(m), h: new Float32Array(m),
+        te: new Float32Array(m), tn: new Float32Array(m), tu: new Float32Array(m),
+        age: new Float32Array(m), sim: new Float32Array(m), floor: new Float32Array(m), alive: new Uint8Array(m) };
+  smoke.points = viewer.scene.primitives.add(new C.PointPrimitiveCollection());
+  const red = C.Color.fromCssColorString(RED);
+  for (let i = 0; i < m; i++) {
+    smoke.points.add({ show: false, color: red.withAlpha(SMOKE.alpha), pixelSize: SMOKE.size[0],
+      scaleByDistance: new C.NearFarScalar(3000, 1.0, 150000, 0.35) });
+  }
+  smokeGeneratorsChanged();
+  // Pause when the 3D view is off screen or the tab is hidden, to save power.
+  new IntersectionObserver((en) => { smoke.visible = en.some((x) => x.isIntersecting); runSmoke(); }).observe($('globe-wrap'));
+  document.addEventListener('visibilitychange', runSmoke);
+  runSmoke();
+}
+
+// Each generator gets its own local frame (east, north, up in metres) at its place on the ground.
+function smokeGeneratorsChanged() {
+  if (!P) return;
+  const globe = viewer.scene.globe;
+  smoke.frames = generators.map((g) => {
+    const h = globe.getHeight(C.Cartographic.fromDegrees(g.lon, g.lat)) ?? 0;
+    return { h, m: C.Transforms.eastNorthUpToFixedFrame(C.Cartesian3.fromDegrees(g.lon, g.lat, h)), cos: Math.cos(C.Math.toRadians(g.lat)) };
+  });
+  smoke.acc = generators.map(() => Math.random());
+  // Particles of generators no longer shown (1957 back to 1956) are removed.
+  for (let i = 0; i < smoke.max; i++) if (P.alive[i] && P.gen[i] >= generators.length) kill(i);
+  // Ask for exact ground heights where the terrain is not loaded yet.
+  const cartos = generators.map((g) => C.Cartographic.fromDegrees(g.lon, g.lat));
+  const gens = generators;
+  C.sampleTerrainMostDetailed(viewer.terrainProvider, cartos).then((res) => {
+    if (gens !== generators) return;
+    res.forEach((c, k) => {
+      if (!Number.isFinite(c.height)) return;
+      const g = generators[k];
+      smoke.frames[k] = { h: c.height, m: C.Transforms.eastNorthUpToFixedFrame(C.Cartesian3.fromDegrees(g.lon, g.lat, c.height)), cos: Math.cos(C.Math.toRadians(g.lat)) };
+    });
+  }).catch(() => {});
+  runSmoke();
+}
+function clearSmoke() { if (P) for (let i = 0; i < smoke.max; i++) if (P.alive[i]) kill(i); }
+function kill(i) { P.alive[i] = 0; smoke.points.get(i).show = false; }
+
+function runSmoke() {
+  const go = smoke.visible && !document.hidden && $('g-smoke').checked && generators.length > 0;
+  if (go && !smoke.running) { smoke.running = true; smoke.last = performance.now(); requestAnimationFrame(tickSmoke); }
+  if (!go) smoke.running = false;
+}
+function tickSmoke(t) {
+  if (!smoke.running) return;
+  const dt = Math.min(0.1, (t - smoke.last) / 1000);
+  smoke.last = t;
+  stepSmoke(dt);
+  viewer.scene.requestRender();
+  requestAnimationFrame(tickSmoke);
+}
+
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2;   // roughly normal, sd 1
+let scratch, local, carto, tint;
+// Ground height under a particle, remembered on a grid of about 500 m squares: asking the
+// terrain is slow, and the particles of one plume sit over the same few squares.
+const groundCache = new Map();
+function groundAt(lon, lat, globe) {
+  const key = Math.round(lon * 200) * 100000 + Math.round(lat * 200);
+  let h = groundCache.get(key);
+  if (h === undefined && smoke.lookups < 25) {
+    smoke.lookups++;
+    h = globe.getHeight(C.Cartographic.fromDegrees(Math.round(lon * 200) / 200, Math.round(lat * 200) / 200, 0, carto));
+    if (h !== undefined) groundCache.set(key, h);
+  }
+  return h;
+}
+function stepSmoke(dt) {
+  if (!scratch) { scratch = new C.Cartesian3(); local = new C.Cartesian3(); carto = new C.Cartographic(); tint = new C.Color(); }
+  const sdt = dt * SMOKE.speedUp, globe = viewer.scene.globe, red = C.Color.fromCssColorString(RED);
+  // New particles.
+  for (let k = 0; k < generators.length; k++) {
+    smoke.acc[k] += SMOKE.perSecond * dt;
+    while (smoke.acc[k] >= 1) {
+      smoke.acc[k] -= 1;
+      const i = P.alive.indexOf(0);
+      if (i < 0) break;
+      P.alive[i] = 1; P.gen[i] = k; P.age[i] = 0; P.sim[i] = 0;
+      P.e[i] = gauss() * 20; P.n[i] = gauss() * 20; P.h[i] = smoke.frames[k].h + 3; P.floor[i] = smoke.frames[k].h;
+      P.te[i] = 0; P.tn[i] = 0; P.tu[i] = 0;
+      smoke.points.get(i).show = true;
+    }
+  }
+  smoke.lookups = 0;
+  const decay = Math.exp(-sdt / SMOKE.stirTime), kick = Math.sqrt(1 - decay * decay);
+  for (let i = 0; i < smoke.max; i++) {
+    if (!P.alive[i]) continue;
+    const k = P.gen[i], f = smoke.frames[k], g = generators[k];
+    const lon = g.lon + P.e[i] / (111320 * f.cos), lat = g.lat + P.n[i] / 111320;
+    const cell = cellAt(lon, lat);
+    const gh = groundAt(lon, lat, globe);
+    if (gh !== undefined) P.floor[i] = gh;
+    let w = 0, dir = 0, gust = 0, rain = 0;
+    if (cell >= 0) {
+      w = valueAt('wind', cell) || 0; dir = valueAt('direction', cell) || 0;
+      gust = valueAt('gust', cell) || 0; rain = valueAt('precipitation', cell) || 0;
+    }
+    // Age: faster in rain (mm in 6 hours -> mm per hour).
+    P.age[i] += dt * (1 + SMOKE.washout * rain / 6);
+    P.sim[i] += sdt;
+    if (P.age[i] >= SMOKE.life) { kill(i); continue; }
+    // Wind at the particle's height above the ground. Direction is where the wind comes FROM.
+    const above = Math.max(10, P.h[i] - P.floor[i]);
+    const wz = w * Math.pow(Math.min(above, 1000) / 10, SMOKE.shear);
+    const rad = dir * Math.PI / 180;
+    const ve = -wz * Math.sin(rad), vn = -wz * Math.cos(rad);
+    // Random stirring that keeps its direction for a while (spreads and mixes the plume).
+    const sd = SMOKE.stir + SMOKE.gustStir * Math.max(0, gust - w);
+    P.te[i] = P.te[i] * decay + sd * kick * gauss();
+    P.tn[i] = P.tn[i] * decay + sd * kick * gauss();
+    P.tu[i] = P.tu[i] * decay + 0.5 * sd * kick * gauss();
+    const vz = SMOKE.rise * Math.exp(-P.sim[i] / SMOKE.riseFade) + SMOKE.lift + P.tu[i];
+    P.e[i] += (ve + P.te[i]) * sdt;
+    P.n[i] += (vn + P.tn[i]) * sdt;
+    P.h[i] = Math.max(P.h[i] + vz * sdt, P.floor[i] + 5);   // never below the ground: slopes lift it
+    // Draw.
+    local.x = P.e[i]; local.y = P.n[i]; local.z = P.h[i] - f.h;
+    const pt = smoke.points.get(i), a = P.age[i] / SMOKE.life;
+    pt.position = C.Matrix4.multiplyByPoint(f.m, local, scratch);
+    pt.pixelSize = SMOKE.size[0] + (SMOKE.size[1] - SMOKE.size[0]) * a;
+    pt.color = red.withAlpha(SMOKE.alpha * (1 - a * a), tint);
+  }
 }
 
 // Which cell is under the pointer: a cloud square if one is picked, otherwise the ground.
@@ -631,10 +785,10 @@ function showCell(pos) {
   }
   if (index < 0) { out.textContent = 'Point at the ground or a square to read it.'; return; }
   const lat = g.north - Math.floor(index / g.cols) * g.step, lon = g.west + (index % g.cols) * g.step;
-  out.textContent = `${lat.toFixed(2)}°N ${Math.abs(lon).toFixed(2)}°W · cloud ${fx(valueAt('cloud', index), 0)} % · ${cellText(index).split('\n').join(' · ')}`;
+  out.textContent = `Square at ${lat.toFixed(2)}°N ${Math.abs(lon).toFixed(2)}°W\n${cellText(index)}`;
 }
 
-$('g-shuffle').addEventListener('click', () => { if (viewer && era5 && zone) { shufflePool(); updateGenerators(); } });
+$('g-shuffle').addEventListener('click', () => { if (viewer && era5 && zone) { shufflePool(); clearSmoke(); updateGenerators(); } });
 
 // Load the 3D view only when it comes near the screen.
 new IntersectionObserver((entries, obs) => {

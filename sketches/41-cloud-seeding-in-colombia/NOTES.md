@@ -4,13 +4,14 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Next
 
-- Smoke simulation from the 40 generators, moved by the ERA5 wind (direction, speed, gust) and washed out by rain. Not started.
+- Check the smoke rule's guesses (rise, stirring, washout in `SMOKE`) against the article and other sources on silver iodide generators.
 - Check with the AMS whether the page screenshots can be published on the public site.
 - Check with IGAC whether the 1956 Magdalena map can be published on the public site.
 - Lab member: put the original GeoTIFFs (1961 article map, 1956 IGAC map) on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
 
 ## Decisions
 
+- 2026-12-14: smoke as a simple particle rule (interpretive), sped up 60 times, not a dispersion model. Ground heights for the particles are remembered on a ~500 m grid to keep it fast.
 - 2026-12-14: second light added in the terrain's material (CesiumJS has one light). 1957 generators keep the 40 places of 1956 and add 10.
 - 2026-12-14: work only in 3D. Generators: the article's number (40 in 1956), places random and even inside the banana zone, because the real places are not known.
 - 2026-11-16: Simulate v2 in 3D with CesiumJS and Re:Earth Terrain (no key), not OpenTopography SRTM + three.js (needs a key and processing).
@@ -23,7 +24,7 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 ## Questions
 
 - Is the two-light shading right? Main light `RELIEF`, second light `FILL` (strength 0.3) in `index.html`.
-- Smoke simulation: wind at 10 m only for now. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
+- Smoke: wind at 10 m only, scaled with height by a rule of thumb. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
 - Keep the sketch off the shared site until the AMS and IGAC rights are checked. Merged only into Camilo's own copy for now.
 - The question on the page is a draft written by Claude from the title. Camilo to rewrite it in their own words.
@@ -42,3 +43,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-14: 3D only: removed the 2D map (Leaflet, the inverted 1961 map). ERA5 data note in the 3D menu, without the ensemble spread. Camera can rise to 400 km and go about 0.7° beyond the grid. Sky shows only cloud cover, at 10,000 m, in the mako scale. Ground grid in dark blue with wind direction, wind speed, gust and rain in each cell's corners. ERA5 downloaded again with wind direction at 10 m; temperature, water vapour and pressure dropped. 40 smoke generators as red crosses, random in the banana zone, with a Reshuffle button.
 - 2026-12-14: crosses 300 m and bolder; 40 generators in 1956, 50 in 1957 (ERA5 extended to 1957). 3D view full width, timeline with Play at the bottom, key folds on small screens. One label per square in the middle, dashed green grid, clearer names (mean wind, peak gust). Second light from the north-east, main light lowered, maps 85 % opaque. The inverted 1961 article map is back as a layer, off at the start.
 - 2026-12-14: fixed dragging and orbiting in the 3D view (the moved CesiumJS credit strip covered it). Clear sky (0 % cloud) is left empty.
+- 2026-12-14: removed the labels in the squares; values show in the key when pointing at a square (ground or sky). Grid lighter green. Smoke plumes: particles from each generator driven by the ERA5 wind, gust and rain of their square, lifted by slopes; restart on reshuffle, keep going when the time changes.
