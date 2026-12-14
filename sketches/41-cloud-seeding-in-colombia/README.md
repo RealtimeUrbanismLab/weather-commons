@@ -40,7 +40,7 @@ A 3D view, the full width of the browser window (CesiumJS, loaded from the jsDel
 - OpenStreetMap tiles, grey and darkened, beyond the edges of the 1956 map;
 - the banana zone (`data/banana-zone.geojson`, traced by Camilo over the 1961 article map) as a thin red outline with a very faint red fill, laid on the terrain;
 - a dashed green ground grid, one square per ERA5 cell (0.25°), with one label in the middle of each: where the wind comes from, mean wind speed, peak gust in the last 6 hours and rain in the last 6 hours. The labels show within about 90 km of the camera;
-- total cloud cover as see-through 0.25° squares at 10,000 m, coloured with a scientific scale from dark blue (0 %) to pale teal (100 %), which can be switched off;
+- total cloud cover as see-through 0.25° squares at 10,000 m, coloured with a scientific scale from dark blue (low) to pale teal (100 %), with clear sky (0 %) left empty, which can be switched off;
 - smoke generators as bold red crosses on the ground, 300 m across: 40 while the timeline is in 1956 and 50 in 1957, placed at random inside the banana zone at an even density (1957 keeps the 40 places and adds 10), with a button to reshuffle them. The ones shown are kept in `generators` in `index.html` for a smoke simulation later;
 - a timeline along the bottom through 1956 and 1957, every 6 hours (2,924 times), with month marks, back and forward buttons and Play, which moves forward one step per second;
 - the view starts at 700 m over the Ciénaga Grande, looking east to the Sierra Nevada; you can rise to 400 km, enough to see the whole study zone from above, and move about 0.7° beyond the ERA5 grid, never below the ground.

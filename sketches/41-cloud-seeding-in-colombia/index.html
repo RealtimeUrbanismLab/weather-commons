@@ -34,7 +34,10 @@
   #globe { height: 88vh; min-height: 520px; background: #111; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #globe-wrap .g-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }
   #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; }
-  #globe-wrap .cesium-viewer-bottom { opacity: .8; bottom: auto; top: 8px; left: 10px; }
+  /* CesiumJS credits, moved to the top left (the timeline is at the bottom). Only the links catch
+     the mouse, so the strip never blocks dragging the view. */
+  #globe-wrap .cesium-viewer-bottom { opacity: .8; top: 8px !important; bottom: auto !important; left: 10px !important; right: auto !important; height: auto !important; width: auto !important; pointer-events: none; }
+  #globe-wrap .cesium-viewer-bottom a, #globe-wrap .cesium-viewer-bottom button, #globe-wrap .cesium-credit-lightbox-overlay { pointer-events: auto; }
   #globe-wrap .cesium-widget-credits { font-size: 11px; }
 
   /* Timeline along the bottom of the 3D view. */
@@ -111,7 +114,7 @@
     <h3 class="gap">Total cloud cover (%)</h3>
     <div class="bar" id="g-lg-bar"></div>
     <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
-    <p>Squares at 10,000 m: cloud cover at the time shown.</p>
+    <p>Squares at 10,000 m: cloud cover at the time shown. Clear sky (0 %) is left empty.</p>
     <h3 class="gap">Ground grid</h3>
     <div class="cellkey" aria-hidden="true">Wind from NE (45°)<br>Mean wind: 3.2 m/s<br>Peak gust, 6 h: 7.5 m/s<br>Rain, 6 h: 0.4 mm</div>
     <p>One dashed square per ERA5 cell, with its values in the middle. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours. Shown within about 90 km of the camera.</p>
@@ -594,7 +597,8 @@ function draw() {
   const n = era5.grid.rows * era5.grid.cols;
   for (let i = 0; i < n; i++) {
     const x = valueAt('cloud', i);
-    const colour = Number.isNaN(x) ? C.Color.TRANSPARENT
+    // Clear sky (0 %) and missing values are left empty.
+    const colour = Number.isNaN(x) || x <= 0 ? C.Color.TRANSPARENT
       : C.Color.fromCssColorString(rampColor(CLOUD_RAMP, x / 100)).withAlpha(SKY_OPACITY);
     const a = sky.getGeometryInstanceAttributes(skyId(i));
     if (a) a.color = C.ColorGeometryInstanceAttribute.toValue(colour, a.color);

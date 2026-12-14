@@ -23,7 +23,6 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 ## Questions
 
 - Is the two-light shading right? Main light `RELIEF`, second light `FILL` (strength 0.3) in `index.html`.
-- Cloud squares are coloured even at 0 % (dark blue). Leave clear sky empty instead?
 - Smoke simulation: wind at 10 m only for now. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
 - Keep the sketch off the shared site until the AMS and IGAC rights are checked. Merged only into Camilo's own copy for now.
@@ -42,3 +41,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-13: Simulate v2 basemap is now the 1956 IGAC map of Magdalena (original black and white, tiled); relief shading from a low north-west light.
 - 2026-12-14: 3D only: removed the 2D map (Leaflet, the inverted 1961 map). ERA5 data note in the 3D menu, without the ensemble spread. Camera can rise to 400 km and go about 0.7° beyond the grid. Sky shows only cloud cover, at 10,000 m, in the mako scale. Ground grid in dark blue with wind direction, wind speed, gust and rain in each cell's corners. ERA5 downloaded again with wind direction at 10 m; temperature, water vapour and pressure dropped. 40 smoke generators as red crosses, random in the banana zone, with a Reshuffle button.
 - 2026-12-14: crosses 300 m and bolder; 40 generators in 1956, 50 in 1957 (ERA5 extended to 1957). 3D view full width, timeline with Play at the bottom, key folds on small screens. One label per square in the middle, dashed green grid, clearer names (mean wind, peak gust). Second light from the north-east, main light lowered, maps 85 % opaque. The inverted 1961 article map is back as a layer, off at the start.
+- 2026-12-14: fixed dragging and orbiting in the 3D view (the moved CesiumJS credit strip covered it). Clear sky (0 % cloud) is left empty.
