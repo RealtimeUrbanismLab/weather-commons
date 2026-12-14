@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laws · Two Ways to Touch a Cloud</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap">
+<style>
+/* Same printed black-on-white treatment as the archive. Deliberately single-theme. */
+:root{--paper:#ffffff;--ink:#000000;--soft:#3a3a3a;--tint:#f2f2f2;
+  --head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--head);font-size:16px;line-height:1.5;
+  padding:14px max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+main>section+section,main>.lede{margin-top:18px}
+a{color:var(--ink)}
+h1{font-size:clamp(1.4rem,2.6vw,2rem);font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1.05;text-wrap:balance}
+h2{font-size:1.25rem;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}
+h3{font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;margin:0}
+.sub{font-family:var(--mono);font-size:.78rem;color:var(--soft);margin:4px 0 0}
+.mono{font-family:var(--mono);font-size:.8rem;color:var(--soft)}
+p{margin:0}
+.lede{max-width:70ch;font-size:1.05rem}
+button{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sitenav{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;border-bottom:2px solid #000;padding-bottom:10px}.sitenav .home{font-weight:700;letter-spacing:.04em;text-decoration:none}.sitenav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.82rem}.sitenav a{display:inline-block;padding:6px 0}.sitenav a[aria-current=page]{font-weight:600;text-decoration-thickness:3px}
+section{display:flex;flex-direction:column;gap:14px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.secthead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:12px}
+
+/* reading: the sketch's interpretive argument, in the same box on every page */
+.reading{border:2px solid var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.reading .lab{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.reading p{max-width:80ch}
+
+/* kinds of node: border style says what kind of thing it is */
+.k{border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+.k.rule{border-style:solid}
+.k.proposal{border-style:dashed}
+.k.action{background:var(--ink);color:var(--paper)}
+.k.intl{border-style:double;border-width:5px}
+.k.reading{border-style:dotted;border-width:3px}
+.k.hub{border-width:3px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.k.center{border-width:4px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--mono);font-size:.72rem;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:13px}
+.legend i.line{height:0;border-top:2px solid var(--ink)}
+.legend i.line.rel{border-top-style:dashed}
+
+/* map: lines in an SVG underneath, boxes on top, placed in a 1200 x 860 frame that stretches
+   to fill the rest of the screen (height set by the script), so the whole map is seen at once */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:1000px){.mapgrid{grid-template-columns:minmax(0,1fr) 300px}}
+.mapwrap{overflow-x:auto;border:2px solid var(--ink)}
+.map{position:relative;min-width:640px;height:var(--maph,640px);container-type:size;background:var(--paper)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map line{stroke:var(--ink);stroke-width:1.4;opacity:.55}
+.map line.rel{stroke-dasharray:6 5}
+.map line.hubline{stroke-width:2.4;opacity:.8}
+.map line.on{stroke-width:3.4;opacity:1}
+.map.focus line:not(.on){opacity:.12}
+.node{position:absolute;transform:translate(-50%,-50%);width:15%;padding:.35em .45em;font-size:max(10px,min(1.12cqw,1.75cqh));line-height:1.18;text-align:center}
+.node small{display:block;font-family:var(--mono);font-size:.76em;font-weight:400;text-transform:none;letter-spacing:0;margin-top:2px;opacity:.85}
+.node.hub{width:14%;font-size:max(11px,min(1.28cqw,2cqh))}
+.node.center{width:19%;font-size:max(12px,min(1.4cqw,2.2cqh));padding:.6em}
+.node[aria-pressed="true"]{outline:4px solid var(--ink);outline-offset:3px}
+.map.focus .node:not(.near){opacity:.35}
+
+/* detail of the chosen item: beside the map on wide screens, under it otherwise */
+@media (min-width:1000px){.mapgrid .detail{grid-template-columns:1fr;align-content:start;max-height:calc(var(--maph,640px) + 4px);overflow-y:auto}
+  .mapgrid .detail>div+div{border-left:0;border-top:2px solid var(--ink)}}
+.detail{border:2px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media (max-width:860px){.detail{grid-template-columns:1fr}}
+.detail>div{padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.detail>div+div{border-left:2px solid var(--ink)}
+@media (max-width:860px){.detail>div+div{border-left:0;border-top:2px solid var(--ink)}}
+.detail .kind{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.detail ul{margin:0;padding-left:1.2em}
+.detail li{margin:2px 0}
+.detail .linkbtn{border:0;padding:0;background:none;text-decoration:underline;text-align:left;font:inherit;cursor:pointer}
+.src{font-family:var(--mono);font-size:.78rem;color:var(--soft);border-top:1px solid var(--ink);padding-top:12px}
+
+/* list version: every item, readable without the map */
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.group{border:2px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+details{border-top:1px solid var(--ink);padding-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center;gap:8px}
+summary .tag{font-family:var(--mono);font-size:.68rem;font-weight:400;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+details p{font-size:.94rem;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <nav class="sitenav" aria-label="Site"><a class="home" href="index.html">TWO WAYS TO TOUCH A CLOUD</a><ul><li><a href="index.html">Globe</a></li><li><a href="comparison.html">Comparison</a></li><li><a href="hail-cannon-2018.html">Hail cannon</a></li><li><a href="tiemperos-2025.html">Tiemperos</a></li><li><a href="archive.html">Archive</a></li><li><a href="laws.html" aria-current="page">Laws</a></li></ul></nav>
+
+  <header>
+    <h1>Laws and actions: who may modify the weather in Mexico</h1>
+    <p class="sub">A map of rules, proposals and actions on hail cannons, cloud seeding and solar geoengineering · press reports and official documents · checked December 2026</p>
+  </header>
+
+  <section aria-labelledby="map-h">
+    <h2 id="map-h" class="visually-hidden">The map</h2>
+    <div class="legend" aria-label="Key">
+      <span><i class="k rule"></i>rule in force</span>
+      <span><i class="k proposal"></i>proposal or announcement, not law</span>
+      <span><i class="k action"></i>action taken</span>
+      <span><i class="k intl"></i>international agreement</span>
+      <span><i class="k reading"></i>this sketch’s reading</span>
+      <span><i class="line"></i>led to, part of</span>
+      <span><i class="line rel"></i>related, claimed or would cover</span>
+      <span>· choose a box to see its sources</span>
+    </div>
+    <div class="mapgrid">
+      <div class="mapwrap"><div class="map" id="map"><svg id="lines" viewBox="0 0 1200 860" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <p class="lede">Mexico has no single national law on modifying the weather. Each technique is handled in its own way: the federal government runs cloud seeding itself, hail cannons are being restricted state by state, and solar geoengineering was turned away by an announcement, not a law. Choose any box to see what it is, where it comes from and what it connects to.</p>
+
+  <section class="reading" aria-label="How to read this map">
+    <span class="lab">Reading · interpretive</span>
+    <p>The state seeds clouds itself, limits cannons mostly after farmers protest, and rejects solar geoengineering when a foreign company tries it without asking. Who may modify the weather depends less on what a technique does to a cloud than on who owns the machine, who benefits and who bears the cost. None of these rules speaks to the tiemperos, who ask the cloud rather than command it.</p>
+  </section>
+
+  <section aria-labelledby="list-h">
+    <div class="secthead"><div><h2 id="list-h">Everything as a list</h2><p class="mono">The same items, grouped by technique, with their sources.</p></div></div>
+    <div class="groups" id="groups"></div>
+  </section>
+
+  <p class="src">This map collects press reports and official documents found in November and December 2026. It is not legal advice. Several dates and statuses are still to check, and each item says so. A rule “in force” means it was published or applied; a proposal or announcement has no legal force on its own. See <a href="https://github.com/daniellacamarena/weather-commons/blob/main/sketches/31-hail-daniella-camarena/README.md">the README</a> for all sources.</p>
+</main>
+
+<script>
+// kind: center | hub | rule | proposal | action | intl | reading
+// x, y in the 1200 x 860 map frame. src: [label, url]. page: a page of this sketch.
+const N = [
+  { id: 'mx', kind: 'center', x: 620, y: 420, t: 'Weather modification in Mexico', sub: 'no single national law',
+    d: 'Mexico has no national law written for modifying the weather. Hail cannons, cloud seeding and solar geoengineering are each handled by different bodies, in different ways.' },
+
+  // hubs
+  { id: 'hail', kind: 'hub', x: 350, y: 330, t: 'Hail cannons', sub: 'shock waves fired at storms',
+    d: 'Machines that fire loud shock waves at storm clouds to stop hail. Studies have found no measurable effect on hail or rain. They have been used by a car plant in Puebla and by berry growers in Jalisco.',
+    page: ['The hail cannon at VW Puebla', 'hail-cannon-2018.html'],
+    src: [['Ahuyentan la lluvia los cañones antigranizo de productores de berries, LET, IIEc UNAM', 'https://let.iiec.unam.mx/print/4356']] },
+  { id: 'seed', kind: 'hub', x: 880, y: 250, t: 'Cloud seeding', sub: 'silver iodide from planes',
+    d: 'Planes spray silver iodide into clouds that already exist, to help them rain. In Mexico it is run as a government programme. Its effect on rainfall has not been shown by independent studies.',
+    src: [['BBC Mundo, via El Diario NY, 3 Aug 2023', 'https://eldiariony.com/2023/08/03/es-realmente-efectivo-el-bombardeo-de-nubes-que-mexico-utiliza-contra-la-sequia/']] },
+  { id: 'solar', kind: 'hub', x: 880, y: 610, t: 'Solar geoengineering', sub: 'reflecting sunlight',
+    d: 'Releasing particles high in the atmosphere to reflect sunlight and cool the planet. Mexico said in January 2023 that it would not allow experiments.' },
+  { id: 'tiemp', kind: 'reading', x: 170, y: 700, t: 'Tiemperos', sub: 'asking, not commanding',
+    d: 'Ritual specialists in the villages on Popocatépetl and Iztaccíhuatl, who ask the volcanoes for rain and to turn the hail aside. They use no machine and no chemical. None of the rules on this map is about them. This sketch reads their practice as reciprocity, set against the cannon’s extractive view.',
+    page: ['Tiemperos: calling the rain at the volcanoes', 'tiemperos-2025.html'] },
+
+  // hail cannons
+  { id: 'vw', kind: 'action', x: 140, y: 170, t: 'VW hail cannons', sub: 'Puebla · May–Aug 2018',
+    d: 'Volkswagen ran three hail cannons in automatic mode at its plant in Cuautlancingo, Puebla, from May to 20 August 2018, to protect new cars parked in the open. Farmers nearby said the rain stopped.',
+    page: ['The hail cannon at VW Puebla', 'hail-cannon-2018.html'],
+    src: [['Expansión, 15 Aug 2018', 'https://expansion.mx/empresas/2018/08/15/esto-es-lo-que-sabemos-de-los-canones-antigranizo-de-volkswagen-mexico'], ['Mexico News Daily', 'https://mexiconewsdaily.com/news/farmers-protest-auto-makers-use-of-hail-cannons']] },
+  { id: 'pue', kind: 'action', x: 115, y: 330, t: 'Puebla agreement', sub: 'state government · 2018',
+    d: 'Puebla’s government had VW stop using the cannons in automatic mode, though manual firing was kept. It paid the farmers from its catastrophic-risk insurance, while saying it found no link between the cannons and the missing rain. An agreement, not a law.',
+    src: [['Expansión, 20 Aug 2018', 'https://expansion.mx/empresas/2018/08/20/vw-reducira-uso-de-canones-antigranizo'], ['Expansión, 17 Sep 2018', 'https://expansion.mx/empresas/2018/09/17/vw-canones-antigranizo-puebla-campesinos-afectados']] },
+  { id: 'conagua', kind: 'rule', x: 150, y: 480, t: 'Conagua permits', sub: 'reported power · 2018',
+    d: 'Press reports in 2018 said that no law regulates hail cannons specifically, but that Conagua, the national water commission, has the power to issue permits for them. Not yet checked against the law itself.',
+    src: [['Expansión, 15 Aug 2018', 'https://expansion.mx/empresas/2018/08/15/esto-es-lo-que-sabemos-de-los-canones-antigranizo-de-volkswagen-mexico']] },
+  { id: 'segob', kind: 'proposal', x: 340, y: 120, t: 'Interior Ministry asks for a report', sub: 'federal · 2018',
+    d: 'During the VW dispute, the Secretaría de Gobernación asked for a report on the cannons’ effect on the weather, in case a national ban was needed. No national ban has been issued.',
+    src: [['Expansión, 15 Aug 2018', 'https://expansion.mx/empresas/2018/08/15/esto-es-lo-que-sabemos-de-los-canones-antigranizo-de-volkswagen-mexico']] },
+  { id: 'senado', kind: 'proposal', x: 560, y: 140, t: 'Point of agreement in Congress', sub: 'federal · July 2020',
+    d: 'Deputy Iván Arturo Pérez Negrón Ruiz (Encuentro Social) asked for studies of the meteorological, environmental, health and social effects of hail cannons, as a basis for future rules. A request, not a law.',
+    src: [['Gaceta del Senado, 20 Jul 2020', 'https://infosen.senado.gob.mx/sgsp/gaceta/64/2/2020-07-20-1/assets/documentos/PA_PES_Dip_Negron_canones_antigranizo.pdf']] },
+  { id: 'nl16', kind: 'proposal', x: 560, y: 255, t: 'Nuevo León Congress', sub: 'state · April 2016',
+    d: 'Nuevo León’s state Congress asked for the use of hail cannons to be investigated. A request, not a law. Its outcome is still to check.',
+    src: [['H. Congreso de Nuevo León, April 2016', 'https://www.hcnl.gob.mx/sala_de_prensa/2016/04/piden_investigar_uso_de_canones_granifugos.php']] },
+  { id: 'col', kind: 'rule', x: 300, y: 560, t: 'Colima Decree 546', sub: 'state · c. 2018',
+    d: 'Reforms Colima’s law on climate change mitigation and adaptation to regulate the use of cannons and fireworks in the rainy season for purposes other than celebration, aimed at hail cannons. Passed by the 58th Legislature (2015–2018); its committee report is dated August 2018. Publication date still to check.',
+    src: [['Decree 546, Congreso de Colima', 'https://congresocol.gob.mx/web/Sistema/uploads/Decretos/DECRETO_546_58.pdf']] },
+  { id: 'jalm', kind: 'rule', x: 490, y: 560, t: 'Jalisco: municipal bans', sub: 'Sayula, Zapotlán el Grande',
+    d: 'The municipalities of Sayula and Zapotlán el Grande banned hail cannons, used there by berry growers. Jalisco’s government also ordered cannons suspended. Dates still to check.',
+    src: [['LET, IIEc UNAM', 'https://let.iiec.unam.mx/print/4356'], ['Expansión, 15 Aug 2018', 'https://expansion.mx/empresas/2018/08/15/esto-es-lo-que-sabemos-de-los-canones-antigranizo-de-volkswagen-mexico']] },
+  { id: 'jali', kind: 'proposal', x: 630, y: 690, t: 'Jalisco initiative', sub: 'state · 2024–2027 legislature',
+    d: 'Deputy Martín Franco Cuevas proposed adding to Jalisco’s environmental law a ban on hail cannons and on any mechanism of artificial weather modification that alters the water cycle, on the precautionary principle. Date and status still to check.',
+    src: [['Initiative, Congreso de Jalisco', 'https://infolej.congresojal.gob.mx/documentos/estados/163826.pdf']] },
+  { id: 'mex', kind: 'proposal', x: 410, y: 700, t: 'State of México initiative', sub: 'state · Jan 2025',
+    d: 'Governor Delfina Gómez proposed, in the state’s Biodiversity Code, fines of 1,255 to 5,000 times the daily UMA (the reference unit for fines) for using devices such as hail cannons to modify the atmosphere. Status still to check.',
+    src: [['Milenio', 'https://www.milenio.com/politica/delfina-propone-multas-mayores-500-dano-ambiente']] },
+
+  // cloud seeding
+  { id: 'prog', kind: 'action', x: 1065, y: 150, t: 'Federal rain stimulation programme', sub: 'Sader, Air Force · 2020–2024',
+    d: 'The Agriculture ministry (Sader), with the Air Force and Conagua, flew silver iodide over clouds in drought-hit states. The government called its four projects a success; researchers say the effect has not been shown.',
+    src: [['BBC Mundo, via El Diario NY, 3 Aug 2023', 'https://eldiariony.com/2023/08/03/es-realmente-efectivo-el-bombardeo-de-nubes-que-mexico-utiliza-contra-la-sequia/'], ['Xataka México', 'https://www.xataka.com.mx/ecologia-y-naturaleza/bombardear-nubes-no-resolvio-crisis-cutzamala-mexico-no-pierde-fe-ahora-bombardeara-norte-pais']] },
+  { id: 'cutz', kind: 'action', x: 1065, y: 340, t: 'Cutzamala flights', sub: '28 Mar – 7 May 2023',
+    d: 'Seeding flights over the State of México and part of Michoacán, to fill the Cutzamala reservoirs that supply Mexico City. The reservoirs stayed at critical levels.',
+    src: [['El Financiero, 28 Mar 2023', 'https://www.elfinanciero.com.mx/cdmx/2023/03/28/bombardeo-de-nubes-para-provocar-lluvias-en-sistema-cutzamala-cual-es-su-efectividad/'], ['Xataka México', 'https://www.xataka.com.mx/ecologia-y-naturaleza/bombardear-nubes-no-resolvio-crisis-cutzamala-mexico-no-pierde-fe-ahora-bombardeara-norte-pais']] },
+  { id: 'nl22', kind: 'action', x: 820, y: 100, t: 'Nuevo León seeding', sub: 'state · from April 2022',
+    d: 'During Monterrey’s water crisis, Governor Samuel García had clouds seeded, with Sedena and Conagua. The government credited later rains to it; meteorologists pointed to low-pressure systems instead.',
+    src: [['El Universal', 'https://www.eluniversal.com.mx/estados/intensifican-el-bombardeo-de-nubes-en-nuevo-leon/'], ['Milenio', 'https://www.milenio.com/sociedad/samuel-garcia-acompana-sedena-conagua-bombardeo-nubes'], ['Vanguardia', 'https://vanguardia.com.mx/noticias/no-fue-samuel-garcia-lluvia-en-monterrey-fue-por-canales-de-baja-presion-no-por-bombardeo-FK3387986']] },
+
+  // solar geoengineering
+  { id: 'ms', kind: 'action', x: 1065, y: 520, t: 'Make Sunsets balloons', sub: 'Baja California · 2022',
+    d: 'A US start-up released balloons carrying sulphur dioxide in Baja California, without telling the government or nearby communities. It did not track or recover the balloons.',
+    src: [['Infobae, 27 Mar 2023', 'https://www.infobae.com/america/agencias/2023/03/27/a-fondo-como-dos-globos-meteorologicos-llevaron-a-mexico-a-prohibir-la-geoingenieria-solar/'], ['Xataka México', 'https://www.xataka.com.mx/ecologia-y-naturaleza/alguien-arrojo-azufre-a-atmosfera-baja-california-para-detener-cambio-climatico-tecnica-dudosa-ahora-prohibida-mexico']] },
+  { id: 'sem', kind: 'proposal', x: 1065, y: 700, t: 'Semarnat and Conacyt announcement', sub: 'federal · 13 Jan 2023',
+    d: 'The environment ministry and the science council announced that solar geoengineering experiments would not be allowed in Mexico, on the precautionary principle. A ban was announced, but no regulation or date was published.',
+    src: [['Communiqué 344, 13 Jan 2023', 'https://secihti.mx/wp-content/uploads/comunicados/Comunicado_344_13012023.pdf'], ['Infobae, 27 Mar 2023', 'https://www.infobae.com/america/agencias/2023/03/27/a-fondo-como-dos-globos-meteorologicos-llevaron-a-mexico-a-prohibir-la-geoingenieria-solar/']] },
+  { id: 'cbd', kind: 'intl', x: 850, y: 790, t: 'UN biodiversity moratorium', sub: 'CBD decision X/33 · 2010',
+    d: 'Countries in the UN Convention on Biological Diversity, Mexico among them, agreed in 2010 that climate-related geoengineering should not take place until there is enough science and regulation. Not binding. Mexico’s 2023 announcement cites it.',
+    src: [['Infobae, 27 Mar 2023', 'https://www.infobae.com/america/agencias/2023/03/27/a-fondo-como-dos-globos-meteorologicos-llevaron-a-mexico-a-prohibir-la-geoingenieria-solar/']] },
+];
+
+// [from, to, kind, words]: lead = led to / part of; rel = related, claimed or would cover
+const E = [
+  ['mx', 'hail', 'hub'], ['mx', 'seed', 'hub'], ['mx', 'solar', 'hub'], ['mx', 'tiemp', 'rel', 'outside all these rules'],
+  ['hail', 'vw', 'lead', 'used at'], ['hail', 'conagua', 'lead', 'permits'], ['hail', 'segob', 'lead', 'report asked'], ['hail', 'senado', 'lead', 'studies asked'],
+  ['hail', 'nl16', 'lead', 'investigation asked'], ['hail', 'col', 'lead', 'regulated'], ['hail', 'jalm', 'lead', 'banned locally'],
+  ['hail', 'jali', 'lead', 'ban proposed'], ['hail', 'mex', 'lead', 'fines proposed'],
+  ['vw', 'pue', 'lead', 'led to'], ['vw', 'segob', 'lead', 'prompted'], ['segob', 'senado', 'rel', 'same call for studies'],
+  ['jali', 'seed', 'rel', 'would also cover any artificial weather modification'],
+  ['seed', 'prog', 'lead', 'run as'], ['seed', 'nl22', 'lead', 'used in'], ['prog', 'cutz', 'lead', 'part of'],
+  ['nl22', 'prog', 'rel', 'García said six states copied it (2023)'],
+  ['solar', 'ms', 'lead', 'tried by'], ['solar', 'sem', 'lead', 'rejected by'], ['solar', 'cbd', 'lead', 'paused by'],
+  ['ms', 'sem', 'lead', 'prompted'], ['cbd', 'sem', 'lead', 'cited by'],
+  ['tiemp', 'vw', 'rel', 'same storms, another relationship'],
+];
+const KIND = { center: 'overview', hub: 'technique', rule: 'rule in force', proposal: 'proposal or announcement, not law', action: 'action taken', intl: 'international agreement', reading: 'this sketch’s reading · interpretive' };
+const byId = Object.fromEntries(N.map(n => [n.id, n]));
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const map = document.getElementById('map'), svg = document.getElementById('lines'), detail = document.getElementById('detail');
+E.forEach(([a, b, k]) => {
+  const A = byId[a], B = byId[b], l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('x1', A.x); l.setAttribute('y1', A.y); l.setAttribute('x2', B.x); l.setAttribute('y2', B.y);
+  l.setAttribute('class', k === 'rel' ? 'rel' : k === 'hub' ? 'hubline' : '');
+  l.dataset.a = a; l.dataset.b = b;
+  svg.appendChild(l);
+});
+N.forEach(n => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = `node k ${n.kind}`; b.dataset.id = n.id;
+  b.style.left = `${n.x / 12}%`; b.style.top = `${n.y / 8.6}%`;
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `${n.t}<small>${n.sub}</small>`;
+  b.addEventListener('click', () => select(sel === n.id ? null : n.id));
+  map.appendChild(b);
+});
+
+const links = id => E.filter(e => e[0] === id || e[1] === id).map(([a, b, k, w]) => ({ other: a === id ? b : a, k, w }));
+const srcList = n => n.src ? `<ul>${n.src.map(([l, u]) => `<li><a href="${u}">${l}</a></li>`).join('')}</ul>` : '<p class="mono">No source needed: a heading for the items around it.</p>';
+
+let sel = null;
+function select(id) {
+  sel = id;
+  map.classList.toggle('focus', !!id);
+  const near = id ? new Set([id, ...links(id).map(l => l.other)]) : new Set();
+  map.querySelectorAll('.node').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.id === id)); b.classList.toggle('near', near.has(b.dataset.id)); });
+  svg.querySelectorAll('line').forEach(l => l.classList.toggle('on', !!id && (l.dataset.a === id || l.dataset.b === id)));
+  const n = byId[id || 'mx'];
+  detail.innerHTML = `<div><span class="kind">${KIND[n.kind]}</span><h3>${n.t}</h3><p class="mono">${n.sub}</p><p>${n.d}</p>${n.page ? `<p><a href="${n.page[1]}">${n.page[0]} →</a></p>` : ''}</div>
+    <div><span class="kind">Connected to</span><ul>${links(n.id).map(l => `<li><button type="button" class="linkbtn" data-go="${l.other}">${byId[l.other].t}</button>${l.w ? ` <span class="mono">· ${esc(l.w)}${l.k === 'rel' ? ' (related)' : ''}</span>` : ''}</li>`).join('')}</ul>
+    <span class="kind">Sources</span>${srcList(n)}</div>`;
+  detail.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => select(b.dataset.go)));
+}
+select(null);
+
+// fit the map to the screen: from its top edge (page scrolled to the top) to the bottom of the window
+function fit() {
+  const top = map.getBoundingClientRect().top + window.scrollY;
+  const h = Math.max(480, Math.round(window.innerHeight - top - 14));
+  document.documentElement.style.setProperty('--maph', h + 'px');
+}
+fit();
+addEventListener('resize', fit);
+if (document.fonts) document.fonts.ready.then(fit);
+
+// list version, grouped by technique
+const GROUPS = [['Overview', ['mx']], ['Hail cannons', ['hail', 'vw', 'pue', 'conagua', 'segob', 'senado', 'nl16', 'col', 'jalm', 'jali', 'mex']],
+  ['Cloud seeding', ['seed', 'prog', 'cutz', 'nl22']], ['Solar geoengineering', ['solar', 'ms', 'sem', 'cbd']], ['Outside the rules', ['tiemp']]];
+document.getElementById('groups').innerHTML = GROUPS.map(([g, ids]) => `<div class="group"><h3>${g}</h3>${ids.map(id => { const n = byId[id];
+  return `<details><summary>${n.t} <span class="tag">${KIND[n.kind]}</span></summary><p class="mono">${n.sub}</p><p>${n.d}</p>${n.page ? `<p><a href="${n.page[1]}">${n.page[0]} →</a></p>` : ''}${n.src ? srcList(n) : ''}</details>`; }).join('')}</div>`).join('');
+</script>
+<script>
+// links to other websites open in a new tab; links between this sketch’s pages stay in the same tab
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (a && /^https?:$/.test(a.protocol) && a.host !== location.host) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+}, true);
+</script>
+</body>
+</html>
