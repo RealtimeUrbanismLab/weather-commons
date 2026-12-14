@@ -4,7 +4,7 @@ Realtime Weather is a working group in *Weather Commons*, TBA21–Academy's UNI 
 
 We look at how weather is monitored, modelled, managed and shown in real time. We try to understand these practices on their own terms and to place them in their social, political and global context. We model an event and also its effects, through scientific, geographic, historical, humanities and critical approaches. Behind it all is the program's question: if the atmosphere is a commons, who has the right to change the weather?
 
-There are 17 participants, and each works on their own project: a sketch, which is a small web page that models and explains one event, practice or intervention. Many of you bring research you're already doing. Use the workshop to take it further, and we'll support you. Together the sketches form a shared atlas of how weather becomes visible, governable and contested. Each covers one bounded case. None tries to model the whole planet.
+There are 18 participants, and each works on their own project: a sketch, which is a small web page that models and explains one event, practice or intervention. Many of you bring research you're already doing. Use the workshop to take it further, and we'll support you. Together the sketches form a shared atlas of how weather becomes visible, governable and contested. Each covers one bounded case. None tries to model the whole planet.
 
 In each session, breakout rooms of four or five are for peer feedback, not group work.
 
@@ -90,6 +90,8 @@ Claude writes most of the code. You decide what the sketch says and check that i
 - Plausible numbers that Claude invents are never data.
 
 Two shortcuts are built in. Ask Claude to **start a sketch** (the `start-sketch` skill), and to **publish** it (the `publish` skill).
+
+You don't have to install anything or give Claude access to your computer. The setup guide explains [what Claude can reach](https://realtimeurbanismlab.github.io/weather-commons/guide/#access) on each route. Facilitators: see [claude-access.md](claude-access.md).
 
 ## The pilot
 

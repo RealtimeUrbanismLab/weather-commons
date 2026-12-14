@@ -20,25 +20,28 @@ How the four sessions work (Event, Simulate, Situate, Narrate): [docs/workshop/R
 ## Sketches
 
 <!-- sketches:start -->
-
-| No. | Sketch                                                                                                      | Author                         | Status       | Stack                                                | What it is                                                                                                                                                           |
-| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [Realtime Weather pilot](sketches/01-realtime-weather-pilot/)                                               | Farzin Lotfi-Jam               | pilot        | vinext (Next on Vite) + React + three.js, Cloudflare | An evidence-led technical pilot for the Realtime Weather working group.                                                                                              |
-| 02  | [Haida witness composite](sketches/02-haida-witness-composite/)                                             | Boone Mercado (with Claude)    | sketch, v0.2 | static HTML + JS, no build step                      | A layered model of the 2012 Haida Gwaii iron dump.                                                                                                                   |
-| 03  | [Operation Popeye, Laos 1966–1972](sketches/03-operation-popeye-laos-1966-1972/)                            | Farzin Lotfi-Jam (with Claude) | sketch       | static HTML + JS, no build step                      | The US military's secret cloud seeding over Laos, told in four parts: what happened, where the weather went, who and what it touched, and what we can and can't say. |
-| 05  | [Asymmetric Atmosphere: Downstream Effects of Marine Cloud Brightening](sketches/05-asymmetric-atmosphere/) | Ellie Madsen                   | sketch       | static HTML + JS, Python for data                    | In a climate model, brightening low clouds over ocean regions has unpredictable consequences on precipitation, temperature, and tipping elements far away.           |
-
+| No. | Sketch | Author | Status | Stack | What it is |
+| --- | --- | --- | --- | --- | --- |
+| 01 | [Realtime Weather pilot](sketches/01-realtime-weather-pilot/) | Farzin Lotfi-Jam | pilot | vinext (Next on Vite) + React + three.js, Cloudflare | An evidence-led technical pilot for the Realtime Weather working group. |
+| 02 | [Haida witness composite](sketches/02-haida-witness-composite/) | Boone Mercado (with Claude) | sketch, v0.2 | static HTML + JS, no build step | A layered model of the 2012 Haida Gwaii iron dump. |
+| 03 | [Operation Popeye, Laos 1966–1972](sketches/03-operation-popeye-laos-1966-1972/) | Farzin Lotfi-Jam (with Claude) | sketch | static HTML + JS, no build step | The US military's secret cloud seeding over Laos, told in four parts: what happened, where the weather went, who and what it touched, and what we can and can't say. |
+| 04 | [Haida Gwaii iron dump v3](sketches/04-haida-gwaii-iron-dump-v2/) | Boone Mercado (with Claude) | v3 | static HTML + JS, WebGL 2, no build step | The 2012 Haida Gwaii iron release told in eight steps over a 3D model you can turn: the real shape of the land, the chlorophyll that satellites measured on the sea, and a simulated plankton bloom standing on the water. |
+| 05 | [Asymmetric Atmosphere: Downstream Effects of Marine Cloud Brightening](sketches/05-asymmetric-atmosphere/) | Ellie Madsen | sketch | static HTML + JS, Python for data | In a climate model, brightening low clouds over ocean regions affects precipitation, temperature, and tipping elements far away. |
+| 10 | [The Ship as Instrument: Storms in Logbooks](sketches/10-the-ship-as-instrument-storms-in-logbooks/) | Christos Montsenigos | prototype | static HTML and three.js, no build step | Before wind gauges, sailors judged the wind by how much sail their ship could carry and wrote it down in words every day at noon. |
+| 11 | [Tropical Depression](sketches/11-tropical-depression/) | Alexander Walmsley | sketch | static HTML + JS | What has to be measured, by whom, before a patch of cloud over warm sea is declared a tropical depression? |
+| 22 | [Do glaciers breathe?](sketches/22-maintained-ice-presena-2008-2026/) | Luca | v0.3 | static HTML + JS (SVG), no build step | Maintained ice, Presena 2008–2026. |
+| 33 | [Island Water](sketches/33-island-water/) | Jacob Moe | sketch | static HTML + JS | Sifnos ran short of water in June 2024, after two winters of 66% and 74% of its usual rain and the breakdown of a desalination unit; this sketch sets that summer against daily rain since 1991, a rooftop cistern model, and 105 other Aegean islands. |
 <!-- sketches:end -->
 
 Maintainers refresh this table with `node scripts/index-sketches.mjs` after merging. The site's front page updates on its own.
 
 ## Where things live
 
-| What                                                                                                 | Where                                                                      |
-| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Code and small data a sketch needs to run (each file under 10 MB)                                    | here, in the sketch's folder `sketches/NN-name/`                           |
-| Raw downloads, research dossiers, renders, video, working files, licensed fonts, anything over 10 MB | the lab's Box folder **2026 Realtime Weather** (lab members only)          |
-| Talk, questions, work in progress                                                                    | the [community space](https://community.ocean-archive.org/spaces/25478985) |
+| What | Where |
+| --- | --- |
+| Code and small data a sketch needs to run (each file under 10 MB) | here, in the sketch's folder `sketches/NN-name/` |
+| Raw downloads, research dossiers, renders, video, working files, licensed fonts, anything over 10 MB | the lab's Box folder **2026 Realtime Weather** (lab members only) |
+| Talk, questions, work in progress | the [community space](https://community.ocean-archive.org/spaces/25478985) |
 
 Every sketch runs from the files in this repository, so you don't need Box to run, change or publish one. Box is for lab members who rebuild data from raw downloads, or use the licensed fonts (pages fall back to system fonts without them).
 
