@@ -53,13 +53,10 @@ PAUSE = 8           # seconds between requests, to stay inside the free API limi
 # key: (Open-Meteo name, label, unit, how a 6-hour frame is made, scale, offset)
 VARIABLES = {
     "precipitation": ("precipitation", "Precipitation, 6-hour total", "mm", "sum", 0.01, 0.0),
-    "temperature": ("temperature_2m", "Temperature at 2 m", "°C", "now", 0.01, 0.0),
     "wind": ("wind_speed_10m", "Wind speed at 10 m", "m/s", "now", 0.01, 0.0),
+    "direction": ("wind_direction_10m", "Wind direction at 10 m (where it blows from)", "°", "now", 1.0, 0.0),
     "gust": ("wind_gusts_10m", "Wind gust at 10 m, 6-hour maximum", "m/s", "max", 0.01, 0.0),
     "cloud": ("cloud_cover", "Total cloud cover", "%", "now", 0.01, 0.0),
-    "vapour": ("total_column_integrated_water_vapour", "Water vapour in the air column", "kg/m²", "now", 0.01, 0.0),
-    "cape": ("cape", "Convective available potential energy (CAPE)", "J/kg", "now", 1.0, 0.0),
-    "pressure": ("pressure_msl", "Pressure at sea level", "hPa", "now", 0.01, 1000.0),
 }
 
 

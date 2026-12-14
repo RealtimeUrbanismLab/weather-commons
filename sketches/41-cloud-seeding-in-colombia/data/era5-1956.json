@@ -1,5 +1,5 @@
 {
- "about": "ERA5 hourly reanalysis (ECMWF / Copernicus Climate Change Service), via the Open-Meteo historical weather API (models=era5, elevation=nan), downloaded 2026-11-16. Made by tools/fetch_era5.py.",
+ "about": "ERA5 hourly reanalysis (ECMWF / Copernicus Climate Change Service), via the Open-Meteo historical weather API (models=era5, elevation=nan), downloaded 2026-12-14. Made by tools/fetch_era5.py.",
  "kind": "reanalysed",
  "grid": {
   "north": 12.5,
@@ -1778,18 +1778,6 @@
    "max": 136.2,
    "missing": 0
   },
-  "temperature": {
-   "file": "data/era5-1956-temperature.bin",
-   "source_name": "temperature_2m",
-   "label": "Temperature at 2 m",
-   "unit": "°C",
-   "frame": "value at the frame time",
-   "scale": 0.01,
-   "offset": 0.0,
-   "min": 4.2,
-   "max": 35.8,
-   "missing": 0
-  },
   "wind": {
    "file": "data/era5-1956-wind.bin",
    "source_name": "wind_speed_10m",
@@ -1800,6 +1788,18 @@
    "offset": 0.0,
    "min": 0.0,
    "max": 15.57,
+   "missing": 0
+  },
+  "direction": {
+   "file": "data/era5-1956-direction.bin",
+   "source_name": "wind_direction_10m",
+   "label": "Wind direction at 10 m (where it blows from)",
+   "unit": "°",
+   "frame": "value at the frame time",
+   "scale": 1.0,
+   "offset": 0.0,
+   "min": 1,
+   "max": 360,
    "missing": 0
   },
   "gust": {
@@ -1824,30 +1824,6 @@
    "offset": 0.0,
    "min": 0,
    "max": 100,
-   "missing": 0
-  },
-  "vapour": {
-   "file": "data/era5-1956-vapour.bin",
-   "source_name": "total_column_integrated_water_vapour",
-   "label": "Water vapour in the air column",
-   "unit": "kg/m²",
-   "frame": "value at the frame time",
-   "scale": 0.01,
-   "offset": 0.0,
-   "min": 4.2,
-   "max": 65.7,
-   "missing": 0
-  },
-  "pressure": {
-   "file": "data/era5-1956-pressure.bin",
-   "source_name": "pressure_msl",
-   "label": "Pressure at sea level",
-   "unit": "hPa",
-   "frame": "value at the frame time",
-   "scale": 0.01,
-   "offset": 1000.0,
-   "min": 1004.1,
-   "max": 1024.1,
    "missing": 0
   }
  }
