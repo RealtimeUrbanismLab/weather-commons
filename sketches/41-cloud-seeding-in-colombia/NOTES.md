@@ -47,3 +47,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-14: removed the labels in the squares; values show in the key when pointing at a square (ground or sky). Grid lighter green. Smoke plumes: particles from each generator driven by the ERA5 wind, gust and rain of their square, lifted by slopes; restart on reshuffle, keep going when the time changes.
 - 2026-12-14: smoke reaches about 5–8 km (cloud level), runs 3× faster, more particles, less sideways drift.
 - 2026-12-14: smoke tuned with Camilo: burner rise 2.4 m/s, steady rise 0.6 m/s (tops about 4–6 km), more stirring again so plumes mix.
+- 2026-12-14: cloud squares more see-through (35 %); the view starts about 5 km up, south-west of the banana zone, looking north-east.
