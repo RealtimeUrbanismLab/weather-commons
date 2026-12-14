@@ -11,6 +11,7 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Decisions
 
+- 2026-12-14: smoke made lighter and faster at Camilo's request: 180× speed, 5 particles a second, rise 3 m/s then 1 m/s, ceiling 9,500 m, no extra wind with height, less stirring. Matches the article's "ascent of the smoke to cloud level was almost certain"; leaves out its strong east winds at 3,000–5,000 ft.
 - 2026-12-14: smoke as a simple particle rule (interpretive), sped up 60 times, not a dispersion model. Ground heights for the particles are remembered on a ~500 m grid to keep it fast.
 - 2026-12-14: second light added in the terrain's material (CesiumJS has one light). 1957 generators keep the 40 places of 1956 and add 10.
 - 2026-12-14: work only in 3D. Generators: the article's number (40 in 1956), places random and even inside the banana zone, because the real places are not known.
@@ -44,3 +45,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-14: crosses 300 m and bolder; 40 generators in 1956, 50 in 1957 (ERA5 extended to 1957). 3D view full width, timeline with Play at the bottom, key folds on small screens. One label per square in the middle, dashed green grid, clearer names (mean wind, peak gust). Second light from the north-east, main light lowered, maps 85 % opaque. The inverted 1961 article map is back as a layer, off at the start.
 - 2026-12-14: fixed dragging and orbiting in the 3D view (the moved CesiumJS credit strip covered it). Clear sky (0 % cloud) is left empty.
 - 2026-12-14: removed the labels in the squares; values show in the key when pointing at a square (ground or sky). Grid lighter green. Smoke plumes: particles from each generator driven by the ERA5 wind, gust and rain of their square, lifted by slopes; restart on reshuffle, keep going when the time changes.
+- 2026-12-14: smoke reaches about 5–8 km (cloud level), runs 3× faster, more particles, less sideways drift.
