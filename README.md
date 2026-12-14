@@ -20,22 +20,25 @@ How the four sessions work (Event, Simulate, Situate, Narrate): [docs/workshop/R
 ## Sketches
 
 <!-- sketches:start -->
-| No. | Sketch | Author | Status | Stack | What it is |
-| --- | --- | --- | --- | --- | --- |
-| 01 | [Realtime Weather pilot](sketches/01-realtime-weather-pilot/) | Farzin Lotfi-Jam | pilot | vinext (Next on Vite) + React + three.js, Cloudflare | An evidence-led technical pilot for the Realtime Weather working group. |
-| 02 | [Haida witness composite](sketches/02-haida-witness-composite/) | Boone Mercado (with Claude) | sketch, v0.2 | static HTML + JS, no build step | A layered model of the 2012 Haida Gwaii iron dump. |
-| 03 | [Operation Popeye, Laos 1966–1972](sketches/03-operation-popeye-laos-1966-1972/) | Farzin Lotfi-Jam (with Claude) | sketch | static HTML + JS, no build step | The US military's secret cloud seeding over Laos, told in four parts: what happened, where the weather went, who and what it touched, and what we can and can't say. |
+
+| No. | Sketch                                                                                                      | Author                         | Status       | Stack                                                | What it is                                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | [Realtime Weather pilot](sketches/01-realtime-weather-pilot/)                                               | Farzin Lotfi-Jam               | pilot        | vinext (Next on Vite) + React + three.js, Cloudflare | An evidence-led technical pilot for the Realtime Weather working group.                                                                                              |
+| 02  | [Haida witness composite](sketches/02-haida-witness-composite/)                                             | Boone Mercado (with Claude)    | sketch, v0.2 | static HTML + JS, no build step                      | A layered model of the 2012 Haida Gwaii iron dump.                                                                                                                   |
+| 03  | [Operation Popeye, Laos 1966–1972](sketches/03-operation-popeye-laos-1966-1972/)                            | Farzin Lotfi-Jam (with Claude) | sketch       | static HTML + JS, no build step                      | The US military's secret cloud seeding over Laos, told in four parts: what happened, where the weather went, who and what it touched, and what we can and can't say. |
+| 05  | [Asymmetric Atmosphere: Downstream Effects of Marine Cloud Brightening](sketches/05-asymmetric-atmosphere/) | Ellie Madsen                   | sketch       | static HTML + JS, Python for data                    | In a climate model, brightening low clouds over ocean regions has unpredictable consequences on precipitation, temperature, and tipping elements far away.           |
+
 <!-- sketches:end -->
 
 Maintainers refresh this table with `node scripts/index-sketches.mjs` after merging. The site's front page updates on its own.
 
 ## Where things live
 
-| What | Where |
-| --- | --- |
-| Code and small data a sketch needs to run (each file under 10 MB) | here, in the sketch's folder `sketches/NN-name/` |
-| Raw downloads, research dossiers, renders, video, working files, licensed fonts, anything over 10 MB | the lab's Box folder **2026 Realtime Weather** (lab members only) |
-| Talk, questions, work in progress | the [community space](https://community.ocean-archive.org/spaces/25478985) |
+| What                                                                                                 | Where                                                                      |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Code and small data a sketch needs to run (each file under 10 MB)                                    | here, in the sketch's folder `sketches/NN-name/`                           |
+| Raw downloads, research dossiers, renders, video, working files, licensed fonts, anything over 10 MB | the lab's Box folder **2026 Realtime Weather** (lab members only)          |
+| Talk, questions, work in progress                                                                    | the [community space](https://community.ocean-archive.org/spaces/25478985) |
 
 Every sketch runs from the files in this repository, so you don't need Box to run, change or publish one. Box is for lab members who rebuild data from raw downloads, or use the licensed fonts (pages fall back to system fonts without them).
 
