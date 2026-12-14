@@ -11,6 +11,7 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Decisions
 
+- 2026-12-14: second light added in the terrain's material (CesiumJS has one light). 1957 generators keep the 40 places of 1956 and add 10.
 - 2026-12-14: work only in 3D. Generators: the article's number (40 in 1956), places random and even inside the banana zone, because the real places are not known.
 - 2026-11-16: Simulate v2 in 3D with CesiumJS and Re:Earth Terrain (no key), not OpenTopography SRTM + three.js (needs a key and processing).
 - 2026-11-16: ERA5 every 6 hours for all of 1956, 0.25° squares, no smoothing. Rain = 6-hour total, gust = 6-hour max.
@@ -21,9 +22,9 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Questions
 
-- Only the shaded slopes show, because the paper is white. Is the shading strong enough? (`RELIEF.contrast` in `index.html`.)
+- Is the two-light shading right? Main light `RELIEF`, second light `FILL` (strength 0.3) in `index.html`.
+- Cloud squares are coloured even at 0 % (dark blue). Leave clear sky empty instead?
 - Smoke simulation: wind at 10 m only for now. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
-- Generators: 40 (1956). Show 50 for 1957 too, if the sketch extends to 1957?
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
 - Keep the sketch off the shared site until the AMS and IGAC rights are checked. Merged only into Camilo's own copy for now.
 - The question on the page is a draft written by Claude from the title. Camilo to rewrite it in their own words.
@@ -40,3 +41,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-12: banana zone polygon (traced by Camilo) on the 3D view: thin red outline, very faint red fill, on the terrain.
 - 2026-12-13: Simulate v2 basemap is now the 1956 IGAC map of Magdalena (original black and white, tiled); relief shading from a low north-west light.
 - 2026-12-14: 3D only: removed the 2D map (Leaflet, the inverted 1961 map). ERA5 data note in the 3D menu, without the ensemble spread. Camera can rise to 400 km and go about 0.7° beyond the grid. Sky shows only cloud cover, at 10,000 m, in the mako scale. Ground grid in dark blue with wind direction, wind speed, gust and rain in each cell's corners. ERA5 downloaded again with wind direction at 10 m; temperature, water vapour and pressure dropped. 40 smoke generators as red crosses, random in the banana zone, with a Reshuffle button.
+- 2026-12-14: crosses 300 m and bolder; 40 generators in 1956, 50 in 1957 (ERA5 extended to 1957). 3D view full width, timeline with Play at the bottom, key folds on small screens. One label per square in the middle, dashed green grid, clearer names (mean wind, peak gust). Second light from the north-east, main light lowered, maps 85 % opaque. The inverted 1961 article map is back as a layer, off at the start.

@@ -8,40 +8,50 @@
 <link rel="stylesheet" href="style.css">
 <style>
   /* The 3D view's panels are always dark, whatever the page's light or dark mode. */
-  .map-wrap { position: relative; margin: 16px 0 8px; }
-  .panel { background: rgba(0,0,0,.86); color: #fff; border: 1px solid #fff; padding: 10px 12px; max-width: 290px; }
+  html, body { overflow-x: clip; }
+  .panel { background: rgba(0,0,0,.86); color: #fff; border: 1px solid #fff; padding: 10px 12px; max-width: 300px; }
   .panel h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-  .panel h3 + h3, .panel .gap { margin-top: 12px; }
+  .panel .gap { margin-top: 12px; }
   .panel p { margin: 6px 0 0; color: #ccc; font-size: 12px; }
   .panel button { font: 13px var(--font); background: #000; color: #fff; border: 1px solid #fff; border-radius: 0; padding: 3px 6px; cursor: pointer; min-width: 34px; }
   .panel button:disabled { opacity: .4; cursor: default; }
   .panel label.check { display: flex; gap: 6px; align-items: center; font-size: 13px; margin-top: 4px; cursor: pointer; }
-  .panel input[type=range] { width: 100%; accent-color: #fff; margin: 8px 0 4px; }
-  .when { font-variant-numeric: tabular-nums; font-size: 14px; }
-  .when small { color: #bbb; font-size: 12px; display: block; }
-  .stepper { display: flex; gap: 6px; align-items: center; }
-  .stepper .when { flex: 1; text-align: center; }
   details.about { margin-top: 12px; border-top: 1px solid #555; padding-top: 6px; }
+  details.key summary { cursor: pointer; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
   details.about summary { cursor: pointer; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 
   .legend .bar { height: 12px; width: 220px; border: 1px solid #fff; }
   .legend .ticks { display: flex; justify-content: space-between; width: 220px; font-variant-numeric: tabular-nums; font-size: 12px; color: #ddd; }
   .legend .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #bbb; margin-top: 6px; }
   .legend .readout { font-variant-numeric: tabular-nums; margin-top: 8px; min-height: 1.4em; color: #fff; font-size: 12px; }
-  /* A small drawing of one ground square and what its four corners show. */
-  .cellkey { display: grid; grid-template-columns: 1fr 1fr; width: 220px; height: 64px; border: 2px solid #4a64b0; margin-top: 6px; font-size: 11px; color: #fff; }
-  .cellkey span { padding: 2px 4px; }
-  .cellkey .ne, .cellkey .se { text-align: right; }
-  .cellkey .sw, .cellkey .se { align-self: end; }
+  /* A sample of the label in the middle of each ground square. */
+  .cellkey { display: inline-block; margin-top: 6px; padding: 4px 8px; border: 2px dashed #2fbf6a; background: rgba(255,255,255,.85); color: #0b6b36; font: 600 12px/1.35 Helvetica, Arial, sans-serif; text-align: center; }
   .status { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; }
   .status:empty, .status[hidden] { display: none; }
 
-  #globe { height: min(84vh, 820px); min-height: 460px; background: #111; border: 1px solid var(--line); }
+  /* The 3D view runs the full width of the browser window. */
+  #globe-wrap { position: relative; width: 100vw; margin: 16px 0 8px calc(50% - 50vw); max-width: none; }
+  #globe { height: 88vh; min-height: 520px; background: #111; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #globe-wrap .g-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }
-  #globe-wrap .g-legend { position: absolute; bottom: 34px; left: 10px; z-index: 2; }
-  #globe-wrap .cesium-viewer-bottom { opacity: .8; }
+  #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; }
+  #globe-wrap .cesium-viewer-bottom { opacity: .8; bottom: auto; top: 8px; left: 10px; }
   #globe-wrap .cesium-widget-credits { font-size: 11px; }
-  @media (max-width: 560px) { .panel { max-width: 220px; } .legend .bar, .legend .ticks, .cellkey { width: 170px; } }
+
+  /* Timeline along the bottom of the 3D view. */
+  .timeline { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; max-width: none; display: flex; gap: 10px; align-items: center; padding: 8px 12px; }
+  .timeline .track { flex: 1; position: relative; padding-bottom: 16px; }
+  .timeline input[type=range] { width: 100%; accent-color: #fff; margin: 4px 0 0; }
+  .timeline .months { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; font-size: 10px; color: #aaa; }
+  .timeline .months span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .timeline .months span.year { color: #fff; font-weight: 600; }
+  .timeline .when { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 170px; text-align: right; }
+  .timeline .when small { color: #bbb; font-size: 11px; display: block; }
+  #g-play { min-width: 64px; }
+  @media (max-width: 700px) {
+    .panel { max-width: 220px; } .legend .bar, .legend .ticks { width: 170px; }
+    .timeline { flex-wrap: wrap; } .timeline .track { flex-basis: 100%; order: 5; } .timeline .when { min-width: 0; }
+    #globe-wrap .g-legend { bottom: 130px; }
+  }
 
   /* Pages from the 1961 article */
   .paper { margin: 24px 0 0; }
@@ -67,7 +77,7 @@
 <!-- 1. Event -->
 <p class="lede">Who decides when and where clouds are seeded in Colombia, and who lives with the rain that falls, or doesn't fall, as a result?</p>
 <p class="muted small">41 · Camilo · started 2026-11-09</p>
-<p>In 1956 and 1957, W. E. Howell Associates ran a campaign against windstorms in the banana plantations near Santa Marta, on the Caribbean coast of Colombia (López and Howell, 1961). They burned silver iodide in 40 smoke generators on the ground in 1956, and 50 in 1957, on the afternoons that looked dangerous. The 3D view below lays the weather of 1956, as ERA5 reconstructs it, over a 1956 map of the zone.</p>
+<p>In 1956 and 1957, W. E. Howell Associates ran a campaign against windstorms in the banana plantations near Santa Marta, on the Caribbean coast of Colombia (López and Howell, 1961). They burned silver iodide in 40 smoke generators on the ground in 1956, and 50 in 1957, on the afternoons that looked dangerous. The 3D view below lays the weather of 1956 and 1957, as ERA5 reconstructs it, over a 1956 map of the zone.</p>
 
 <figure class="paper">
   <img src="img/lopez-howell-1961-p267-fig2-table2.webp" width="1407" height="862" loading="lazy" alt="Page 267: Fig. 2, average monthly windstorm damage and rainfall, March to November, in the Santa Marta banana zone; Table 2, cumulative frequency of storms and damages.">
@@ -80,42 +90,49 @@
 
 <!-- 2. Simulate -->
 <h2>Simulate</h2>
-<p>The 1956 IGAC map of Magdalena, laid onto the terrain, shaded by a low light from the north-west. On the ground, a blue grid marks each ERA5 square, with its wind direction, wind speed, gust and rain written in the corners. Above, at 10,000 metres, the same squares show total cloud cover. The red crosses are the 40 smoke generators of 1956, placed at random inside the banana zone, because where they stood is not known. You start low over the Ciénaga Grande, looking east to the Sierra Nevada; zoom out to see the whole zone from above.</p>
+<p>The 1956 IGAC map of Magdalena, laid onto the terrain and lit by two lights, a main one from the north-west and a softer one from the north-east. On the ground, a dashed green grid marks each ERA5 square, with its wind, gust and rain written in the middle. Above, at 10,000 metres, the same squares show total cloud cover. The red crosses are the smoke generators, 40 in 1956 and 50 in 1957, placed at random inside the banana zone, because where they stood is not known. Play the timeline, or drag it, to move through 1956 and 1957 every 6 hours. You start low over the Ciénaga Grande, looking east to the Sierra Nevada; zoom out to see the whole zone from above.</p>
 <div class="map-wrap full" id="globe-wrap">
-  <div id="globe" role="application" aria-label="3D view of the Santa Marta study zone with ERA5 weather for 1956"></div>
+  <div id="globe" role="application" aria-label="3D view of the Santa Marta study zone with ERA5 weather for 1956 and 1957"></div>
   <div class="panel g-menu">
-    <h3><label for="g-time">Time, 1956</label></h3>
-    <input id="g-time" type="range" min="0" max="0" value="0" step="1">
-    <div class="stepper">
-      <button id="g-back" type="button" aria-label="Previous time, 6 hours earlier">&larr;</button>
-      <div class="when" id="g-when" aria-live="polite">–</div>
-      <button id="g-fwd" type="button" aria-label="Next time, 6 hours later">&rarr;</button>
-    </div>
+    <h3>Layers</h3>
     <label class="check"><input id="g-sky" type="checkbox" checked> Cloud cover at 10,000 m</label>
+    <label class="check"><input id="g-1961" type="checkbox"> 1961 article map, inverted</label>
     <h3 class="gap">Smoke generators</h3>
-    <p>40 in 1956. Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.</p>
+    <p id="g-gen-text">40 in 1956, 50 in 1957. Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.</p>
     <p><button id="g-shuffle" type="button">Reshuffle</button></p>
     <details class="about">
       <summary>ERA5 data</summary>
-      <p>ERA5 is a reanalysis: a weather model run again, decades later, over the past, and nudged towards whatever observations survive. For 1956 those were very few here: no weather satellites, and only a handful of stations and weather balloons in northern Colombia. So most of these values were simulated backwards by the model, not measured.</p>
+      <p>ERA5 is a reanalysis: a weather model run again, decades later, over the past, and nudged towards whatever observations survive. For 1956 and 1957 those were very few here: no weather satellites, and only a handful of stations and weather balloons in northern Colombia. So most of these values were simulated backwards by the model, not measured.</p>
       <p>Each square is one value for an area about 28 km wide. Storms, valleys and mountain slopes inside it are averaged away. Rain and gusts are the model's own estimates, and it tends to give too much rain over steep mountains like the Sierra. Patterns over days and weeks are more reliable than one square at one time.</p>
     </details>
   </div>
   <div class="panel legend g-legend" id="g-legend" hidden>
-    <h3>Total cloud cover (%)</h3>
+    <details class="key" id="g-key" open><summary>Key</summary>
+    <h3 class="gap">Total cloud cover (%)</h3>
     <div class="bar" id="g-lg-bar"></div>
     <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
     <p>Squares at 10,000 m: cloud cover at the time shown.</p>
     <h3 class="gap">Ground grid</h3>
-    <div class="cellkey" aria-hidden="true"><span>&swarr; 45°</span><span class="ne">wind 3.2 m/s</span><span class="sw">gust 7.5 m/s</span><span class="se">rain 0.4 mm</span></div>
-    <p>One square per ERA5 cell. North-west corner: wind direction at 10 m (the arrow shows where it blows to, the number where it comes from, in degrees from north). North-east: wind speed at 10 m. South-west: highest gust in the last 6 hours. South-east: rain in the last 6 hours. Shown within about 90 km of the camera.</p>
+    <div class="cellkey" aria-hidden="true">Wind from NE (45°)<br>Mean wind: 3.2 m/s<br>Peak gust, 6 h: 7.5 m/s<br>Rain, 6 h: 0.4 mm</div>
+    <p>One dashed square per ERA5 cell, with its values in the middle. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours. Shown within about 90 km of the camera.</p>
     <div class="kind">Reanalysed · ERA5 · 0.25° squares, not smoothed</div>
+    </details>
     <div class="readout" id="g-readout">Point at the ground or a square to read it.</div>
+  </div>
+  <div class="panel timeline">
+    <button id="g-play" type="button" aria-label="Play: move forward 6 hours every second">&#9654; Play</button>
+    <button id="g-back" type="button" aria-label="Previous time, 6 hours earlier">&larr;</button>
+    <div class="track">
+      <input id="g-time" type="range" min="0" max="0" value="0" step="1" aria-label="Time, 1956 to 1957, every 6 hours">
+      <div class="months" id="g-months" aria-hidden="true"></div>
+    </div>
+    <button id="g-fwd" type="button" aria-label="Next time, 6 hours later">&rarr;</button>
+    <div class="when" id="g-when" aria-live="polite">–</div>
   </div>
   <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain. Shading: from a fixed light, not the real sun. Grid, corner values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the number from López and Howell 1961, the places random (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
-<p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground.</p>
+<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, inverted (cartographic, archival). Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
+<p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground. Play moves forward 6 hours every second.</p>
 
 <!-- 3. Situate -->
 <h2>Situate</h2>
@@ -127,16 +144,16 @@
 
 <h2>Sources and limits</h2>
 <ul>
-  <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The screenshots at the top are from it. Permission to publish the screenshots: to check with the AMS.</li>
-  <li><strong>Map:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
-  <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956: rain is the 6-hour total, gust the 6-hour maximum; wind speed, wind direction and cloud cover are the value at that moment, wind at 10 m above the ground. Nothing is smoothed. Download date and details: <code>data/era5-1956.json</code> and <code>tools/fetch_era5.py</code>.</li>
-  <li><strong>Smoke generators:</strong> interpretive. The number, 40 in 1956, is from López and Howell (1961, section 6), as is the kind: string-burning silver iodide smoke generators on the ground, used on the afternoons that looked dangerous in the rainy season. Where they stood and when they ran are not known. Here they are placed at random, evenly spread over the banana zone (about 643 km², close to the article's “less than 1000 km²” for a day's seeding). Each reshuffle is a different guess.</li>
+  <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The screenshots at the top are from it, and so is the optional inverted study zone map in the 3D view (georeferenced by Camilo in Web Mercator, 164.9 m pixels, 75.04–72.81°W, 9.94–11.55°N; inverted and re-mapped to even steps of latitude by <code>tools/prepare_map.py</code>). Permission to publish the screenshots and the map: to check with the AMS.</li>
+  <li><strong>Map:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours, drawn slightly see-through (85 %) so it darkens a little over the dark basemap. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
+  <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956 and 1957: rain is the 6-hour total, gust the 6-hour maximum; wind speed, wind direction and cloud cover are the value at that moment, wind at 10 m above the ground. Nothing is smoothed. Download date and details: <code>data/era5-1956-57.json</code> and <code>tools/fetch_era5.py</code>.</li>
+  <li><strong>Smoke generators:</strong> interpretive. The numbers, 40 in 1956 and 50 in 1957, are from López and Howell (1961, section 6), as is the kind: string-burning silver iodide smoke generators on the ground, used on the afternoons that looked dangerous in the rainy season. Where they stood and when they ran are not known. Here they are placed at random, evenly spread over the banana zone (about 643 km², close to the article's “less than 1000 km²” for a day's seeding). In 1957 the 40 places of 1956 are kept and 10 more are added. Each reshuffle is a different guess.</li>
   <li><strong>Banana zone:</strong> interpretive. Traced by Camilo in QGIS over the georeferenced study zone map of the 1961 article, December 2026: two areas, the main zone on the plain west of the Sierra and a smaller one to the north. It follows the hatched “banana zone” of that map, not plantation records. <code>data/banana-zone.geojson</code>, WGS 84 longitude/latitude.</li>
-  <li><strong>Terrain:</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale. The relief shading comes from a fixed light from the north-west, about 35° high: slopes facing away from it are darker. It is a drawing aid, not the 1956 sun, and casts no shadows.</li>
+  <li><strong>Terrain:</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale. The relief shading comes from two fixed lights: a main one from the north-west, about 35° high, and a softer one from the north-east, about 25° high. Slopes facing away from them are darker. They are a drawing aid, not the 1956 sun, and cast no shadows.</li>
   <li><strong>Basemap:</strong> © OpenStreetMap contributors (ODbL), standard tiles from tile.openstreetmap.org, grey and darkened, beyond the edges of the 1956 map.</li>
   <li><strong>3D view:</strong> CesiumJS 1.146.0 (Apache-2.0), loaded from the jsDelivr CDN. The cloud layer sits 10,000 m above the WGS 84 ellipsoid, within about 10 m of sea level here.</li>
 </ul>
-<p>What this sketch cannot show: where or when clouds were actually seeded, or whether seeding changed anything. ERA5 for 1956 rests on few observations (no weather satellites, few stations in this region), and its rain and gusts are the model's own calculation, not measurements. One ERA5 square is wider than the banana zone, so storms, valleys and the slopes of the Sierra are averaged inside each square, and the wind in a square is not the wind at any one generator.</p>
+<p>What this sketch cannot show: where or when clouds were actually seeded, or whether seeding changed anything. ERA5 for 1956–57 rests on few observations (no weather satellites, few stations in this region), and its rain and gusts are the model's own calculation, not measurements. One ERA5 square is wider than the banana zone, so storms, valleys and the slopes of the Sierra are averaged inside each square, and the wind in a square is not the wind at any one generator.</p>
 
 <footer class="site-footer">
   <p>Cloud seeding in Colombia · Camilo · Realtime Weather working group, Weather Commons</p>
@@ -149,9 +166,16 @@
 // comes into view.
 const CESIUM_BASE = 'https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/';
 const TERRAIN_URL = 'https://terrain.reearth.land/cesium-mesh/ellipsoid';   // reearth terrain, no key
-// Relief shading: light travels south-east (from the north-west) and down at about 35°.
+
+// Relief shading, from two fixed lights.
+// Main light: travels south-east (from the north-west) and down at about 35°.
 // intensity: overall brightness; contrast: how strongly the slope angle darkens or lightens.
-const RELIEF = { east: 0.707, north: -0.707, down: 0.70, intensity: 2.0, contrast: 1.6 };
+const RELIEF = { east: 0.707, north: -0.707, down: 0.70, intensity: 1.3, contrast: 1.05 };
+// Second, softer light from the north-east, about 25° above the horizon. CesiumJS lights the
+// terrain with one light only, so this one is added in the terrain's own material: slopes
+// facing away from it are darkened by up to `strength`.
+const FILL = { east: 0.64, north: 0.64, up: 0.42, strength: 0.3 };
+const MAP_ALPHA = 0.85;           // the maps are slightly see-through, so they darken over the basemap
 
 // Cloud cover: one see-through square per ERA5 cell, high in the sky.
 const SKY_HEIGHT = 10000;         // metres above the WGS 84 ellipsoid (about sea level here)
@@ -159,16 +183,20 @@ const SKY_OPACITY = 0.62;
 // Scientific colour scale (mako-like, dark blue to pale teal), 0 to 100 %.
 const CLOUD_RAMP = ['#2a3f78', '#2f6496', '#348ca3', '#3fb5a6', '#7fd8a5', '#def5e5'];
 
-// Ground grid and corner values, in the dark blue that starts the cloud colour scale.
-const GRID_COLOUR = CLOUD_RAMP[0];
-const LABEL_INSET = 0.04;         // degrees in from each corner (about 4 km)
+// Ground grid (dashed) and the values in the middle of each square, in green.
+const GRID_COLOUR = '#2fbf6a';
+const TEXT_COLOUR = '#0b6b36';
 const LABEL_FAR = 90000;          // labels hide beyond this distance from the camera, metres
 
-// Smoke generators: 40 in 1956 (López and Howell 1961). Places unknown, so random in the banana zone.
-const GENERATORS = 40;
-const X_ARM = 350;                // metres from the centre of each red cross to the end of an arm
+// Smoke generators: 40 in 1956, 50 in 1957 (López and Howell 1961). Places unknown, so random
+// in the banana zone. 1957 keeps the 40 places of 1956 and adds 10.
+const GENERATORS = { 1956: 40, 1957: 50 };
+const X_ARM = 150;                // metres from the centre of a red cross to its side: 300 m across
+const X_WIDTH = 5;                // line width of the crosses, pixels
 const RED = '#ff3b30';
 const ZONE_FILL_ALPHA = 0.12;     // very faint red fill of the banana zone
+
+const PLAY_MS = 1000;             // Play: one 6-hour step per second
 
 // Start low over the Ciénaga Grande, west of the banana zone, looking east to the Sierra Nevada.
 const START = { lon: -74.40, lat: 10.70, height: 700, heading: 78, pitch: 12 };
@@ -181,8 +209,10 @@ const $ = (id) => document.getElementById(id);
 const gs = (text) => { const el = $('g-status'); el.textContent = text; el.hidden = !text; };
 const now = { frame: 0 };
 let viewer = null, sky = null, labels = null, crosses = null, zone = null, C = null, era5 = null;
+let map1961 = null, playing = null, shownGenerators = 0;
 const vals = {};                  // layer key -> Float32Array [time][row][col], NaN = missing
-let generators = [];              // [{lon, lat}], kept for the smoke simulation later
+let pool = [];                    // 50 random places [{lon, lat}]; 1956 uses the first 40
+let generators = [];              // the generators shown now, kept for the smoke simulation later
 
 function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function rampColor(stops, t) {
@@ -207,9 +237,9 @@ function loadCesium() {
   });
 }
 
-// ERA5: the grid and times (era5-1956.json) and one binary file per layer (tools/fetch_era5.py).
+// ERA5: the grid and times (era5-1956-57.json) and one binary file per layer (tools/fetch_era5.py).
 async function loadEra5() {
-  era5 = await (await fetch('data/era5-1956.json')).json();
+  era5 = await (await fetch('data/era5-1956-57.json')).json();
   await Promise.all(LAYERS.map(async (key) => {
     const v = era5.variables[key];
     const raw = new Int16Array(await (await fetch(v.file)).arrayBuffer());
@@ -219,6 +249,7 @@ async function loadEra5() {
   }));
 }
 const valueAt = (key, i) => vals[key][now.frame * era5.grid.rows * era5.grid.cols + i];
+const yearOf = (frame) => +era5.frames[frame].slice(0, 4);
 
 async function startGlobe() {
   gs('Loading the 3D view…');
@@ -242,20 +273,33 @@ async function startGlobe() {
     gs('The terrain service did not answer, so the ground is flat for now.');
   }
 
-  // Dark look: no stars or blue sky. Relief shading: a fixed, low light from the north-west
-  // (about 35° above the horizon), so slopes facing away from it darken. This only shades each
-  // slope by its angle to the light; it casts no shadows, so it costs almost nothing to draw.
+  // Dark look: no stars or blue sky. Relief shading from the two lights described at the top.
+  // Neither casts shadows, so they cost almost nothing to draw.
   scene.skyBox.show = false; scene.sun.show = false; scene.moon.show = false;
   scene.skyAtmosphere.show = false; globe.showGroundAtmosphere = false;
   scene.backgroundColor = C.Color.fromCssColorString('#161616');
   globe.baseColor = C.Color.fromCssColorString('#2e2e2e');
   scene.fog.enabled = true; scene.fog.density = 0.00012;
-  const centre = C.Cartesian3.fromDegrees(-74.0, 10.75);
-  const enu = C.Transforms.eastNorthUpToFixedFrame(centre);
-  const lightDir = C.Matrix4.multiplyByPointAsVector(enu, new C.Cartesian3(RELIEF.east, RELIEF.north, -RELIEF.down), new C.Cartesian3());
-  scene.light = new C.DirectionalLight({ direction: C.Cartesian3.normalize(lightDir, lightDir), intensity: RELIEF.intensity });
+  const enu = C.Transforms.eastNorthUpToFixedFrame(C.Cartesian3.fromDegrees(-74.0, 10.75));
+  const toWorld = (e, n, u) => C.Cartesian3.normalize(C.Matrix4.multiplyByPointAsVector(enu, new C.Cartesian3(e, n, u), new C.Cartesian3()), new C.Cartesian3());
+  scene.light = new C.DirectionalLight({ direction: toWorld(RELIEF.east, RELIEF.north, -RELIEF.down), intensity: RELIEF.intensity });
   globe.enableLighting = true; globe.dynamicAtmosphereLighting = false;
   globe.lambertDiffuseMultiplier = RELIEF.contrast;
+  globe.material = new C.Material({
+    fabric: {
+      type: 'FillLight',
+      uniforms: { fillDir: toWorld(FILL.east, FILL.north, FILL.up), strength: FILL.strength },
+      source: `czm_material czm_getMaterial(czm_materialInput materialInput) {
+        czm_material m = czm_getDefaultMaterial(materialInput);
+        vec3 l = normalize(czm_viewRotation * fillDir);
+        float lit = max(dot(normalize(materialInput.normalEC), l), 0.0);
+        m.diffuse = vec3(0.0);
+        m.alpha = strength * (1.0 - lit);
+        return m;
+      }`,
+    },
+    translucent: true,
+  });
 
   // Basemap beyond the 1956 map: OpenStreetMap tiles, made grey and dark.
   const osm = viewer.imageryLayers.addImageryProvider(new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' }));
@@ -263,12 +307,26 @@ async function startGlobe() {
 
   // The 1956 IGAC map of Magdalena, in its own black and white, laid straight down onto the
   // terrain. It is cut into tiles (tools/make_tiles.py), so only the pieces in view load.
-  viewer.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
+  const igac = viewer.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
     url: 'data/tiles-magdalena-1956/{z}/{x}/{y}.png',
     rectangle: C.Rectangle.fromDegrees(tiles.west, tiles.south, tiles.east, tiles.north),
     minimumLevel: tiles.min_zoom, maximumLevel: tiles.max_zoom,
     credit: 'Map: IGAC 1956, Mapa preliminar del departamento del Magdalena',
   }));
+  igac.alpha = MAP_ALPHA;
+
+  // The 1961 article's study zone map, inverted (paper black, lines white). Off at the start.
+  // map-1961-geo.png is re-mapped to even steps of latitude (tools/prepare_map.py).
+  try {
+    const corners = await (await fetch('data/map-1961.json')).json();
+    map1961 = viewer.imageryLayers.addImageryProvider(await C.SingleTileImageryProvider.fromUrl('data/map-1961-geo.png', {
+      rectangle: C.Rectangle.fromDegrees(corners.west, corners.south, corners.east, corners.north),
+      credit: 'Map: López & Howell 1961, BAMS',
+    }));
+    map1961.alpha = MAP_ALPHA;
+    map1961.show = $('g-1961').checked;
+    $('g-1961').addEventListener('change', () => { map1961.show = $('g-1961').checked; scene.requestRender(); });
+  } catch (e) { console.error(e); $('g-1961').disabled = true; }
 
   // Camera: start position, zoom limits, and a box you can't leave.
   viewer.camera.setView({
@@ -279,23 +337,24 @@ async function startGlobe() {
   ssc.minimumZoomDistance = LIMIT.low; ssc.maximumZoomDistance = LIMIT.high; ssc.enableCollisionDetection = true;
   scene.preRender.addEventListener(keepInside);
 
-  // The banana zone (data/banana-zone.geojson) and the generators inside it.
+  // The banana zone (data/banana-zone.geojson).
   await addBananaZone();
-  placeGenerators();
 
   try { await era5Ready; } catch (e) {
     console.error(e); gs('ERA5 data did not load. The map works without it.'); return;
   }
+  shufflePool();
   addGroundGrid();
-  addCornerLabels();
+  addCellLabels();
   await addSky();
 
   // Pointing at the ground or a cloud square shows that cell's values.
   new C.ScreenSpaceEventHandler(scene.canvas).setInputAction((m) => showCell(m.endPosition), C.ScreenSpaceEventType.MOUSE_MOVE);
 
-  // Menu
+  // Timeline
   const time = $('g-time');
   time.max = era5.frames.length - 1;
+  addMonthMarks();
   // Start on the first frame of April 1956 (the article's campaign ran in 1956–57).
   const april = era5.frames.findIndex((f) => f.startsWith('1956-04-01'));
   now.frame = april >= 0 ? april : 0;
@@ -303,8 +362,10 @@ async function startGlobe() {
   time.addEventListener('input', () => { now.frame = +time.value; draw(); });
   $('g-back').addEventListener('click', () => step(-1));
   $('g-fwd').addEventListener('click', () => step(1));
+  $('g-play').addEventListener('click', () => (playing ? pause() : play()));
   $('g-sky').addEventListener('change', () => { sky.show = $('g-sky').checked; scene.requestRender(); });
   $('g-lg-bar').style.background = `linear-gradient(to right, ${CLOUD_RAMP.join(',')})`;
+  if (window.matchMedia('(max-width: 700px)').matches) $('g-key').open = false;   // small screens: key folded
   $('g-legend').hidden = false;
   if (!$('g-status').textContent.startsWith('The terrain')) gs('');
   draw();
@@ -348,25 +409,33 @@ function inRing(lon, lat, ring) {
 const inZone = (lon, lat) => zonePolygons().some((r) => inRing(lon, lat, r[0]) && !r.slice(1).some((h) => inRing(lon, lat, h)));
 
 // ---------------------------------------------------------------------------
-// Smoke generators: random points inside the banana zone, at an even density. Points are drawn
+// Smoke generators: random places inside the banana zone, at an even density. Places are drawn
 // in the zone's bounding box and kept only if they fall inside; a degree of longitude is a little
 // narrower further north, which the second test corrects for.
-function placeGenerators() {
+function shufflePool() {
   const polys = zonePolygons();
   if (!polys.length) return;
   const all = polys.flatMap((r) => r[0]);
   const w = Math.min(...all.map((p) => p[0])), e = Math.max(...all.map((p) => p[0]));
   const s = Math.min(...all.map((p) => p[1])), n = Math.max(...all.map((p) => p[1]));
   const cosMax = Math.cos(C.Math.toRadians(Math.min(Math.abs(s), Math.abs(n))));
-  generators = [];
-  while (generators.length < GENERATORS) {
+  const most = Math.max(...Object.values(GENERATORS));
+  pool = [];
+  while (pool.length < most) {
     const lon = w + Math.random() * (e - w), lat = s + Math.random() * (n - s);
     if (Math.random() > Math.cos(C.Math.toRadians(lat)) / cosMax) continue;
-    if (inZone(lon, lat)) generators.push({ lon, lat });
+    if (inZone(lon, lat)) pool.push({ lon, lat });
   }
-  drawGenerators();
+  shownGenerators = 0;   // forces a redraw
 }
-function drawGenerators() {
+// Show as many generators as the year of the current time calls for.
+function updateGenerators() {
+  const count = GENERATORS[yearOf(now.frame)] || 0;
+  const yr = yearOf(now.frame), other = yr === 1956 ? '50 in 1957' : '40 in 1956';
+  $('g-gen-text').textContent = `${count} in ${yr} (${other}). Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.`;
+  if (count === shownGenerators) return;
+  shownGenerators = count;
+  generators = pool.slice(0, count);
   if (crosses) viewer.scene.groundPrimitives.remove(crosses);
   const instances = [];
   for (const g of generators) {
@@ -375,7 +444,7 @@ function drawGenerators() {
       instances.push(new C.GeometryInstance({
         geometry: new C.GroundPolylineGeometry({
           positions: C.Cartesian3.fromDegreesArray([g.lon - dLon, g.lat - sgn * dLat, g.lon + dLon, g.lat + sgn * dLat]),
-          width: 3,
+          width: X_WIDTH,
         }),
       }));
     }
@@ -388,7 +457,7 @@ function drawGenerators() {
 }
 
 // ---------------------------------------------------------------------------
-// Ground grid: the edges of the ERA5 squares, laid on the terrain.
+// Ground grid: the edges of the ERA5 squares as dashed lines, laid on the terrain.
 function addGroundGrid() {
   const g = era5.grid, h = g.step / 2;
   const w = g.west - h, e = g.east + h, n = g.north + h, s = g.south - h;
@@ -400,52 +469,43 @@ function addGroundGrid() {
       geometry: new C.GroundPolylineGeometry({ positions: C.Cartesian3.fromDegreesArray(l), width: 3 }),
     })),
     classificationType: C.ClassificationType.TERRAIN,
-    appearance: new C.PolylineMaterialAppearance({ material: C.Material.fromType('Color', { color: C.Color.fromCssColorString(GRID_COLOUR) }) }),
+    appearance: new C.PolylineMaterialAppearance({
+      material: C.Material.fromType('PolylineDash', { color: C.Color.fromCssColorString(GRID_COLOUR), dashLength: 18 }),
+    }),
   }));
 }
 
-// Corner values: four labels per square, on the ground, a little inside each corner.
-// NW: wind direction; NE: wind speed; SW: gust; SE: rain.
-const CORNERS = [
-  { key: 'direction', dLat: 1, dLon: -1 },
-  { key: 'wind', dLat: 1, dLon: 1 },
-  { key: 'gust', dLat: -1, dLon: -1 },
-  { key: 'precipitation', dLat: -1, dLon: 1 },
-];
-const cornerLabels = [];   // [{ label, key, index }]
-function addCornerLabels() {
-  const g = era5.grid, h = g.step / 2 - LABEL_INSET;
+// One label in the middle of each square, on the ground: wind direction, mean wind, peak gust, rain.
+const cellLabels = [];
+function addCellLabels() {
+  const g = era5.grid;
   labels = viewer.scene.primitives.add(new C.LabelCollection({ scene: viewer.scene }));
-  const fill = C.Color.fromCssColorString(GRID_COLOUR);
   for (let r = 0; r < g.rows; r++) {
     for (let c = 0; c < g.cols; c++) {
-      const lat = g.north - r * g.step, lon = g.west + c * g.step, index = r * g.cols + c;
-      for (const k of CORNERS) {
-        const label = labels.add({
-          position: C.Cartesian3.fromDegrees(lon + k.dLon * h, lat + k.dLat * h),
-          heightReference: C.HeightReference.CLAMP_TO_GROUND,
-          text: '', font: '600 16px Helvetica, Arial, sans-serif',
-          fillColor: fill, outlineColor: C.Color.WHITE, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE,
-          horizontalOrigin: C.HorizontalOrigin.CENTER, verticalOrigin: C.VerticalOrigin.CENTER,
-          distanceDisplayCondition: new C.DistanceDisplayCondition(0, LABEL_FAR),
-          scaleByDistance: new C.NearFarScalar(5000, 1.0, LABEL_FAR, 0.75),
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        });
-        cornerLabels.push({ label, key: k.key, index });
-      }
+      cellLabels.push(labels.add({
+        position: C.Cartesian3.fromDegrees(g.west + c * g.step, g.north - r * g.step),
+        heightReference: C.HeightReference.CLAMP_TO_GROUND,
+        text: '', font: '600 15px Helvetica, Arial, sans-serif',
+        fillColor: C.Color.fromCssColorString(TEXT_COLOUR),
+        showBackground: true, backgroundColor: C.Color.WHITE.withAlpha(0.82), backgroundPadding: new C.Cartesian2(8, 5),
+        horizontalOrigin: C.HorizontalOrigin.CENTER, verticalOrigin: C.VerticalOrigin.CENTER,
+        distanceDisplayCondition: new C.DistanceDisplayCondition(0, LABEL_FAR),
+        scaleByDistance: new C.NearFarScalar(5000, 1.0, LABEL_FAR, 0.7),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      }));
     }
   }
 }
-const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];   // where the wind blows to: N, NE, E, ...
-function cornerText(key, x, i) {
-  if (Number.isNaN(x)) return '–';
-  if (key === 'direction') {
-    if (valueAt('wind', i) < 0.5) return 'calm';
-    return `${ARROWS[Math.round(((x + 180) % 360) / 45) % 8]} ${Math.round(x)}°`;
-  }
-  if (key === 'wind') return `wind ${x.toFixed(1)} m/s`;
-  if (key === 'gust') return `gust ${x.toFixed(1)} m/s`;
-  return `rain ${x.toFixed(1)} mm`;
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const fx = (x, d) => (Number.isNaN(x) ? '–' : x.toFixed(d));
+function windFrom(i) {
+  const d = valueAt('direction', i);
+  if (Number.isNaN(d)) return 'Wind from: –';
+  if (valueAt('wind', i) < 0.5) return 'Wind: calm';
+  return `Wind from ${COMPASS[Math.round(d / 45) % 8]} (${Math.round(d)}°)`;
+}
+function cellText(i) {
+  return `${windFrom(i)}\nMean wind: ${fx(valueAt('wind', i), 1)} m/s\nPeak gust, 6 h: ${fx(valueAt('gust', i), 1)} m/s\nRain, 6 h: ${fx(valueAt('precipitation', i), 1)} mm`;
 }
 
 // ---------------------------------------------------------------------------
@@ -489,11 +549,37 @@ function keepInside() {
   }
 }
 
+// Timeline: month marks under the slider, with the year at each January.
+function addMonthMarks() {
+  const box = $('g-months'), last = era5.frames.length - 1;
+  era5.frames.forEach((f, i) => {
+    if (!f.endsWith('-01T00:00Z')) return;
+    const m = +f.slice(5, 7), span = document.createElement('span');
+    span.style.left = `${(i / last) * 100}%`;
+    if (m === 1) { span.textContent = f.slice(0, 4); span.className = 'year'; }
+    else span.textContent = 'JFMAMJJASOND'[m - 1];
+    box.appendChild(span);
+  });
+}
+
 function step(d) {
   const t = $('g-time');
   now.frame = Math.min(+t.max, Math.max(0, now.frame + d));
   t.value = now.frame;
   draw();
+}
+function play() {
+  if (now.frame >= era5.frames.length - 1) now.frame = 0;
+  $('g-play').innerHTML = '&#10074;&#10074; Pause'; $('g-play').setAttribute('aria-label', 'Pause');
+  playing = setInterval(() => {
+    if (now.frame >= era5.frames.length - 1) return pause();
+    step(1);
+  }, PLAY_MS);
+  step(0);
+}
+function pause() {
+  clearInterval(playing); playing = null;
+  $('g-play').innerHTML = '&#9654; Play'; $('g-play').setAttribute('aria-label', 'Play: move forward 6 hours every second');
 }
 
 function draw() {
@@ -512,8 +598,9 @@ function draw() {
       : C.Color.fromCssColorString(rampColor(CLOUD_RAMP, x / 100)).withAlpha(SKY_OPACITY);
     const a = sky.getGeometryInstanceAttributes(skyId(i));
     if (a) a.color = C.ColorGeometryInstanceAttribute.toValue(colour, a.color);
+    cellLabels[i].text = cellText(i);
   }
-  for (const cl of cornerLabels) cl.label.text = cornerText(cl.key, valueAt(cl.key, cl.index), cl.index);
+  updateGenerators();
   viewer.scene.requestRender();
 }
 const idCache = [];
@@ -540,12 +627,10 @@ function showCell(pos) {
   }
   if (index < 0) { out.textContent = 'Point at the ground or a square to read it.'; return; }
   const lat = g.north - Math.floor(index / g.cols) * g.step, lon = g.west + (index % g.cols) * g.step;
-  const f = (k, d) => { const x = valueAt(k, index); return Number.isNaN(x) ? '–' : x.toFixed(d); };
-  const dir = valueAt('wind', index) < 0.5 ? 'calm' : `from ${f('direction', 0)}°`;
-  out.textContent = `${lat.toFixed(2)}°N ${Math.abs(lon).toFixed(2)}°W · cloud ${f('cloud', 0)} % · wind ${dir}, ${f('wind', 1)} m/s · gust ${f('gust', 1)} m/s · rain ${f('precipitation', 1)} mm`;
+  out.textContent = `${lat.toFixed(2)}°N ${Math.abs(lon).toFixed(2)}°W · cloud ${fx(valueAt('cloud', index), 0)} % · ${cellText(index).split('\n').join(' · ')}`;
 }
 
-$('g-shuffle').addEventListener('click', () => { if (viewer && zone) placeGenerators(); });
+$('g-shuffle').addEventListener('click', () => { if (viewer && era5 && zone) { shufflePool(); updateGenerators(); } });
 
 // Load the 3D view only when it comes near the screen.
 new IntersectionObserver((entries, obs) => {
