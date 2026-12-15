@@ -3,85 +3,206 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11 · Tropical Depression · Realtime Weather</title>
+<title>11 · Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data · Realtime Weather</title>
+<!-- CesiumJS, the 3D globe, at a fixed version. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Widgets/widgets.css">
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/Cesium.js"></script>
 <!-- style.css is the shared Realtime Weather look, copied into this folder. Add your own styles below it. -->
 <link rel="stylesheet" href="style.css">
+<style>
+  /* The globe fills the window; the header and one small panel, at the right, sit on top of it. */
+  .stage { position: relative; height: 100vh; height: 100dvh; }
+  #globe { position: absolute; inset: 0; }
+  /* The map fills the screen. The site header is hidden above the top edge and slides down over the map
+     when the cursor touches the top of the page (the ::after strip) or a link in it gets keyboard focus. */
+  :root { --header: 0px; }
+  .stage-top {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: var(--bg);
+    transform: translateY(-100%); transition: transform .25s ease;
+  }
+  .stage-top::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+  .stage-top:hover, .stage-top:focus-within { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .stage-top { transition: none; } }
+  .stage-top .site-header { max-width: var(--wide); margin: 0 auto; padding: 14px 16px 10px; }
+  .panel {
+    /* --header is the header's height, measured by the script at the end of the page. */
+    position: absolute; z-index: 1; top: calc(var(--header, 96px) + 12px); right: 12px; width: 20rem; max-width: calc(100% - 24px);
+    max-height: calc(100% - var(--header, 96px) - var(--timeline, 110px) - 60px); overflow-y: auto;  /* clear of the timeline */
+    background: var(--panel-bg); border: 1px solid var(--line); padding: 16px 18px; font-size: 13px; line-height: 1.45;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); /* keeps text readable over the map */
+  }
+  :root { --panel-bg: rgba(255, 255, 255, 0.75); }
+  @media (prefers-color-scheme: dark) { :root { --panel-bg: rgba(0, 0, 0, 0.7); } }
+  /* Clicking the title folds the panel away. */
+  .panel summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: baseline; }
+  .panel summary::-webkit-details-marker { display: none; }
+  .panel summary::after { content: "–"; margin-left: auto; font-size: 16px; }
+  .panel details:not([open]) summary::after { content: "+"; }
+  .panel h1 { font-size: 16px; line-height: 1.3; margin: 0; }
+  .panel #moment { margin-top: 12px; }
+  .panel p { margin: 0 0 8px; }
+  .panel .bar { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 8px 0 6px; }
+  .panel button { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 2px 8px; cursor: pointer; }
+  .panel .label { margin: 0 0 4px; font-size: 12px; }
+  .key { list-style: none; padding: 0; margin: 0; }
+  .key li { display: flex; gap: 8px; align-items: baseline; margin-bottom: 2px; }
+  .key span { flex: none; width: 16px; height: 3px; background: var(--c); transform: translateY(-3px); }
+  .key em { font-style: normal; font-size: 11px; }
+  /* The panel at each moment: the place, what happened, the airport's weather, then the readings with the key. */
+  .panel .headline { font-size: 15px; font-weight: 600; line-height: 1.3; margin: 0 0 6px; }
+  .panel #readings { margin: 14px 0 0; }
+  .panel #readings li { gap: 10px; margin-bottom: 8px; }
+  .panel #readings li:last-child { margin-bottom: 0; }
+  .panel #readings li { align-items: center; }
+  .key-icon { flex: none; width: 24px; height: 16px; }
+  /* The camera buttons: top left of the map, under the site header. */
+  .view-buttons { position: absolute; z-index: 1; top: calc(var(--header, 96px) + 12px); left: 12px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+  .view-buttons button { text-align: center; font: inherit; font-size: 13px; color: var(--fg); background: var(--panel-bg); border: 1px solid var(--line); padding: 3px 10px; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .view-buttons button:hover { background: var(--bg); }
+  .panel #news { border-top: 1px solid var(--line); padding-top: 8px; }
+  .panel #news[hidden] { display: none; }
+  /* The timeline: along the bottom of the map, above Cesium's credits. */
+  .timeline {
+    position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 34px;
+    background: var(--panel-bg); border: 1px solid var(--line); padding: 8px 12px 6px; font-size: 13px; line-height: 1.4;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .tl-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 6px; }
+  .tl-top button { font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 1px 8px; cursor: pointer; }
+  #tl-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tl-track { position: relative; height: 54px; cursor: ew-resize; touch-action: none; }
+  #tl-track:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+  #tl-chart { display: block; width: 100%; height: 100%; }
+  .tl-bar { fill: #4a6fa5; }
+  .tl-tick { stroke: var(--muted); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .tl-tick.rain { stroke: var(--fg); opacity: 1; }
+  #tl-cursor { stroke: var(--fg); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  /* The slider is for the keyboard and screen readers; the chart above takes the mouse. */
+  #tl-slider { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #tl-labels { position: relative; height: 16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #tl-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  #tl-labels span:first-child { transform: none; }
+  #tl-labels span:last-child { transform: translateX(-100%); }
+  .tl-legend { font-size: 11px; margin: 0; }
+  main.below { padding-top: 40px; }
+  /* The two tabs, top centre of the map (js/modes.js). */
+  .mode-tabs { position: absolute; z-index: 1; top: 12px; left: 50%; transform: translateX(-50%); display: flex; border: 1px solid var(--line); background: var(--panel-bg); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .mode-tabs button { font: inherit; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--fg); background: transparent; border: 0; padding: 6px 16px; cursor: pointer; }
+  .mode-tabs button + button { border-left: 1px solid var(--line); }
+  .mode-tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+  .mode-tabs button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .panel .airflow-note { margin: 10px 0 0; font-size: 13px; }
+  .panel .airflow-note[hidden] { display: none; }
+  @media (max-width: 600px) {
+    .mode-tabs { left: 12px; transform: none; }
+    .view-buttons { top: calc(var(--header, 96px) + 56px); }  /* under the tabs */
+    .panel { width: auto; left: 12px; top: calc(var(--header, 96px) + 256px); }  /* under the tabs and camera buttons */
+  }
+</style>
 </head>
 <body>
-<main>
-<header class="site-header">
-  <div class="brand"><a class="wordmark" href="../">Realtime Weather</a><span class="tagline">Part of <a href="https://tba21.org/uni_weathercommons">Weather Commons</a>, TBA21–Academy UNI</span></div>
-  <nav aria-label="Site">
-    <a href="../">Sketches</a>
-    <a href="../guide/">Guide</a>
-    <a href="../catalog/">Catalog</a>
-    <a href="https://github.com/RealtimeUrbanismLab/weather-commons/blob/main/CONTRIBUTING.md">Contribute</a>
-    <a href="https://community.ocean-archive.org/spaces/25478985">Community</a>
-  </nav>
-</header>
+<div class="stage">
+  <div id="globe"></div>
+  <div class="stage-top">
+    <header class="site-header">
+      <div class="brand"><a class="wordmark" href="../">Realtime Weather</a><span class="tagline">Part of <a href="https://tba21.org/uni_weathercommons">Weather Commons</a>, TBA21–Academy UNI</span></div>
+      <nav aria-label="Site">
+        <a href="../">Sketches</a>
+        <a href="../guide/">Guide</a>
+        <a href="../catalog/">Catalog</a>
+        <a href="https://github.com/RealtimeUrbanismLab/weather-commons/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://community.ocean-archive.org/spaces/25478985">Community</a>
+      </nav>
+    </header>
+  </div>
 
-<h1>Tropical Depression</h1>
+  <!-- The camera views (js/viewer.js). -->
+  <!-- The two tabs (js/modes.js): the weather symbols, or the airflow simulation seen from above. -->
+  <div class="mode-tabs" role="tablist" aria-label="What the map shows">
+    <button id="tab-visualisation" type="button" role="tab" aria-selected="true">Visualisation</button>
+    <button id="tab-simulation" type="button" role="tab" aria-selected="false" tabindex="-1">Simulation</button>
+  </div>
 
-<!-- 1. Event: what are you looking at, and what do you want to find out? -->
-<p class="lede">A tropical depression is the first stage of a storm that forecasters officially track and number: a low-pressure system over warm sea with a closed circulation and winds below 34 knots (about 63 km/h). What has to be measured, by whom, before a patch of cloud is declared a tropical depression?</p>
-<p class="muted small">11 · Alexander Walmsley · started 2026-11-02</p>
+  <div class="view-buttons" role="group" aria-label="Camera views">
+    <button id="all-dubai" type="button">All of Dubai</button>
+    <button id="home" type="button">Airport</button>
+    <button id="burj" type="button">Burj Khalifa</button>
+    <button id="burj-al-arab" type="button">Jumeirah Burj Al Arab</button>
+    <button id="atlantis" type="button">Atlantis The Palm</button>
+    <button id="sharjah" type="button">Sharjah</button>
+  </div>
 
-<!-- 2. Simulate: a first model. This placeholder shows dots turning around one centre. -->
-<h2>Simulate</h2>
-<canvas id="view" width="1200" height="600"></canvas>
-<p class="label">Synthetic: a made-up swirl turning anticlockwise, as winds do around a low in the northern hemisphere. Not observed data, and not to scale.</p>
+  <!-- 1. Event, 2. Simulate and 4. Narrate: the 3D city, and at each moment the place, what happened and the
+       readings (js/weather.js, data/moments.json). The longer text is below the map. -->
+  <section class="panel" aria-label="In Dubai at this moment">
+    <details open>
+      <summary><h1>Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data</h1></summary>
+      <p id="airflow-wind" class="airflow-note" hidden>Loading the simulation…</p>
+      <div id="moment" aria-live="polite">
+        <p id="moment-airport"></p>
+        <ul class="key" id="readings" aria-label="The storm at this moment, and the key"></ul>
+        <div id="news" hidden>
+          <p class="headline" id="news-headline"></p>
+          <p id="news-text"></p>
+          <p class="muted" id="news-source"></p>
+        </div>
+      </div>
+      <p id="globe-status" class="muted">Loading the globe…</p>
+    </details>
+  </section>
 
-<!-- 3. Situate: where, when, who. Add a map, places, institutions, dates. -->
-<h2>Situate</h2>
-<p>Where and when does this happen? Who runs it, who is affected, and who decides?</p>
+  <!-- The timeline: 15 April 00:00 to 17 April 00:00, Dubai time. Built by js/weather.js. -->
+  <section class="timeline" aria-label="Timeline">
+    <div class="tl-top">
+      <button id="tl-prev" type="button" aria-label="Previous airport report">◀</button>
+      <button id="tl-play" type="button">Play</button>
+      <button id="tl-next" type="button" aria-label="Next airport report">▶</button>
+      <span><span id="tl-time">…</span> <span class="muted">Dubai time</span></span>
+    </div>
+    <div id="tl-track">
+      <svg id="tl-chart" preserveAspectRatio="none" aria-hidden="true"><line id="tl-cursor" y1="0" y2="100"/></svg>
+      <input id="tl-slider" type="range" min="0" step="1" aria-label="Time">
+    </div>
+    <div id="tl-labels" aria-hidden="true"></div>
+    <p class="tl-legend muted">Bars: rain in each hour, ERA5 (reanalysed). Ticks: ten key airport reports, chosen by hand (observed), highlighted where they report rain.</p>
+  </section>
+</div>
 
-<!-- 4. Narrate: the story in a few sentences, and what the model cannot show. -->
-<h2>Narrate</h2>
-<p>Tell the story in a few sentences.</p>
+<main class="below" id="about">
+<h2>About this map</h2>
+<p>On 15 and 16 April 2024 a slow-moving storm brought the United Arab Emirates its heaviest rain since records began in 1949. The National Center of Meteorology measured 254.8 mm in under 24 hours at Khatm Al Shakla, near Al Ain: more than the country usually gets in a year. In Dubai, main roads such as Sheikh Zayed Road flooded, Dubai International Airport cancelled and diverted hundreds of flights, Metro stations closed, and some homes were cut off for days. People died in the UAE and in neighbouring Oman.</p>
+<p>In this web experiment, the storm is used as a case study of two ways of reconstructing weather events: as visualisation and as simulation. Both are based on historical data from the ERA5 dataset, ECMWF's hour-by-hour reconstruction of the world's past weather (the visualisation adds the visibility and the weather in words from the reports of Dubai International Airport). Whereas visualisation seeks to map this data onto visual form via a set of more-or-less standardised design conventions, simulation takes the data as the starting condition for a speculative reconstruction based on physical-mathematical principles (e.g. fluid dynamics). If the former is history-as-it-was-observed, the latter could be thought of as history-as-it-should-have-been.</p>
+<p>These two modes of mapping reflect nonetheless the dual nature of the ERA5 dataset itself: at once a product of observations using realtime sensors, with gaps filled in using a physics-based simulation. The result is a dataset – and a reconstruction – that stakes an epistemological claim via a combination of empirical data and mathematical formulae.</p>
+<p><strong>Visualisation.</strong> The panel shows the wind, rain and cloud cover from ERA5 (reanalysed) and the visibility reported at Dubai International Airport (observed); the symbols over the city show the same weather in 3D, and the sun lights the buildings as it did at that hour.</p>
+<p><strong>Simulation.</strong> How the storm's wind moved between the buildings. Around each place, a circle of the city 800 m across holds a simulation of the air at street level, seen from straight above: the wind comes in from the direction ERA5 gives for that hour, and yellow streaks follow it round the buildings, squeezed and faster between towers, slow and turning behind them. Modelled, indicative only: the simulation is flat, with no building heights, and its air is slower and smoother than the storm's, so it shows the patterns of the flow, not real speeds or gusts. Every place gets the same ERA5 wind, from one grid cell about 28 km across, which smooths out the storm's gusts and squalls.</p>
 
 <h2>Sources and limits</h2>
 <ul>
-  <li>Swirl in the Simulate section: synthetic, made up for this first page. It is not a model of any real storm.</li>
-  <li>Wind threshold (below 34 knots): the usual definition used by forecast centres such as the US National Hurricane Center and the World Meteorological Organization. Source to be added.</li>
-  <li>No observed, reanalysed or modelled data yet. Each dataset added here will list who made it, when, its licence, and what kind of material it is.</li>
+  <li>Buildings: Cesium OSM Buildings, made by Cesium from OpenStreetMap data, © OpenStreetMap contributors, ODbL. Streamed from Cesium ion, not stored here. Building heights in OpenStreetMap are incomplete and partly estimated, and some buildings are plain blocks (the Burj Al Arab has no sail). Cartographic.</li>
+  <li>Satellite imagery: the default imagery from Cesium ion (credited on the globe), in its own colours. Cartographic.</li>
+  <li>Visibility and the weather in words ("heavy thunderstorm with rain"): the 100 METAR reports from Dubai International Airport (OMDB, 25.25° N, 55.36° E) between 15 April 00:00 and 17 April 00:00 2024, Dubai time, from the Iowa Environmental Mesonet ASOS/METAR archive, Iowa State University (mesonet.agron.iastate.edu), downloaded 2026-11-16. Observed. The reports also give the wind, which the map does not use (it uses ERA5's, below), and no rain amounts. One report is used for the whole map.</li>
+  <li>Rain (mm in the hour), cloud cover (low, mid, high, %) and wind 10 m above the ground (km/h and direction, at the top of each hour; each moment takes the nearest hour), for the symbols, the panel and the simulation: ERA5 hourly reanalysis by ECMWF for the Copernicus Climate Change Service, through the Open-Meteo historical weather API (CC BY 4.0), at the ERA5 grid cell at 25.25° N, 55.25° E (about 28 km across), downloaded 2026-11-16; wind added 2026-11-27. Reanalysed: an estimate, not a rain-gauge reading. Contains modified Copernicus Climate Change Service information 2024. ERA5 smooths storms like this one over its grid, and its heaviest rain comes later than the airport's. Its wind has no gusts and is often weaker than the airport's measured wind, and from another direction (at 15:11 on 16 April the airport reported 44 km/h from the north-west; ERA5 has 29 km/h from the east-north-east).</li>
+  <li>Building outlines for the simulation: OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0, downloaded through the Overpass API by tools/fetch_footprints.mjs (data/footprints.json): a square 800 m across around each place, outlines only, no heights. Cartographic. Buildings missing from OpenStreetMap are missing from the simulation.</li>
+  <li>Airflow: simulated in the page by js/airflow.js, a lattice Boltzmann model (D2Q9, BGK) on a 200 × 200 grid of 4 m cells, with the buildings as solid walls and the ERA5 wind 10 m above the ground at the nearest hour to each moment (reanalysed) as the incoming flow. Modelled, indicative: a flat slice with no heights, a much slower and smoother flow than the storm (low Reynolds number), and one wind for every place. Speeds are scaled only to show stronger and weaker wind; they are not real speeds.</li>
 </ul>
-<p>What this sketch cannot show yet: any real storm, place or date. The question is a first draft.</p>
 
 <footer class="site-footer">
-  <p>Tropical Depression · Alexander Walmsley · Realtime Weather working group, Weather Commons</p>
+  <p>Reconstructing the extreme rain event in April 2024 in Dubai using ERA5 data · Alexander Walmsley · Realtime Weather working group, Weather Commons</p>
 </footer>
 </main>
 <script>
-  // A tiny simulation: dots turning around one centre, with a little random spread. Synthetic, not a real storm.
-  // Replace it with your own model. Load your own files with relative paths, e.g. fetch('data/my-file.json').
-  const canvas = document.getElementById('view');
-  const ctx = canvas.getContext('2d');
-  const ink = getComputedStyle(document.body).color;           // black, or white in dark mode
-  const paper = getComputedStyle(document.body).backgroundColor;
-  const centre = { x: canvas.width / 2, y: canvas.height / 2 };
-  const spin = 0.004;                      // radians per frame, anticlockwise (synthetic)
-  const inflow = 0.998;                    // dots drift slowly towards the centre
-  const spread = 0.6;                      // random wobble per frame
-  const dots = Array.from({ length: 1500 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height }));
-
-  function step() {
-    ctx.globalAlpha = 0.15;                // fade old positions into trails
-    ctx.fillStyle = paper;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = ink;
-    for (const d of dots) {
-      const dx = d.x - centre.x, dy = d.y - centre.y;
-      const r = Math.hypot(dx, dy) * inflow;
-      const a = Math.atan2(dy, dx) - spin * (300 / (r + 50)); // faster near the centre; minus is anticlockwise on screen
-      d.x = centre.x + r * Math.cos(a) + (Math.random() - 0.5) * spread;
-      d.y = centre.y + r * Math.sin(a) + (Math.random() - 0.5) * spread;
-      if (r < 20) { d.x = Math.random() * canvas.width; d.y = Math.random() * canvas.height; } // start again at the edge
-      ctx.fillRect(d.x, d.y, 2, 2);
-    }
-    requestAnimationFrame(step);
-  }
-  step();
+  // Keep the panel clear of the timeline, however many lines it wraps onto. (The header is hidden, so --header stays 0.)
+  const measure = (selector, name) => {
+    const el = document.querySelector(selector);
+    new ResizeObserver(() => document.documentElement.style.setProperty(name, el.offsetHeight + 'px')).observe(el);
+  };
+  measure('.timeline', '--timeline');
 </script>
+<script src="js/config.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/airflow.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/modes.js"></script>
 </body>
 </html>
