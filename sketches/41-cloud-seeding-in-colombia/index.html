@@ -28,6 +28,11 @@
   .gridkey { display: inline-block; width: 40px; border-top: 3px dashed #9df5c0; vertical-align: middle; margin-right: 6px; }
   .smokekey { display: inline-block; width: 40px; height: 10px; vertical-align: middle; margin-right: 6px; background: radial-gradient(circle, rgba(255,59,48,.9) 0 2px, transparent 3px) 0 0 / 8px 10px; }
   .legend .readout { white-space: pre-line; border-top: 1px solid #555; padding-top: 6px; }
+  /* A selected square: its readings stay in the key, in green. */
+  .legend .readout.selected { color: #3dff7a; }
+  /* Scale bar, bottom right, measured across the middle of the view. */
+  #globe-wrap .scalebar { position: absolute; right: 10px; bottom: 96px; z-index: 2; padding: 6px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .scalebar .bar { height: 6px; border: 2px solid #fff; border-top: 0; margin-top: 3px; transition: width .15s; }
   .status { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; }
   .status:empty, .status[hidden] { display: none; }
 
@@ -35,7 +40,7 @@
   #globe-wrap { position: relative; width: 100vw; margin: 16px 0 8px calc(50% - 50vw); max-width: none; }
   #globe { height: 88vh; min-height: 520px; background: #111; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #globe-wrap .g-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }
-  #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; }
+  #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; max-height: calc(100% - 130px); overflow-y: auto; }
   /* CesiumJS credits, moved to the top left (the timeline is at the bottom). Only the links catch
      the mouse, so the strip never blocks dragging the view. */
   #globe-wrap .cesium-viewer-bottom { opacity: .8; top: 8px !important; bottom: auto !important; left: 10px !important; right: auto !important; height: auto !important; width: auto !important; pointer-events: none; }
@@ -44,18 +49,22 @@
 
   /* Timeline along the bottom of the 3D view. */
   .timeline { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; max-width: none; display: flex; gap: 10px; align-items: center; padding: 8px 12px; }
-  .timeline .track { flex: 1; position: relative; padding-bottom: 16px; }
+  .timeline .track { flex: 1; position: relative; padding-bottom: 22px; }
   .timeline input[type=range] { width: 100%; accent-color: #fff; margin: 4px 0 0; }
   .timeline .months { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; font-size: 10px; color: #aaa; }
   .timeline .months span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .timeline .months span.year { color: #fff; font-weight: 600; }
+  /* Rainy season, late April to mid-December in the article; marked April to December. */
+  .timeline .season { position: absolute; left: 0; right: 0; bottom: 16px; height: 3px; }
+  .timeline .season span { position: absolute; top: 0; height: 3px; background: #ff3b30; }
+  .seasonkey { display: inline-block; width: 40px; height: 3px; background: #ff3b30; vertical-align: middle; margin-right: 6px; }
   .timeline .when { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 170px; text-align: right; }
   .timeline .when small { color: #bbb; font-size: 11px; display: block; }
   #g-play { min-width: 64px; }
   @media (max-width: 700px) {
     .panel { max-width: 220px; } .legend .bar, .legend .ticks { width: 170px; }
     .timeline { flex-wrap: wrap; } .timeline .track { flex-basis: 100%; order: 5; } .timeline .when { min-width: 0; }
-    #globe-wrap .g-legend { bottom: 130px; }
+    #globe-wrap .g-legend, #globe-wrap .scalebar { bottom: 130px; }
   }
 
   /* Pages from the 1961 article */
@@ -101,7 +110,7 @@
   <div class="panel g-menu">
     <h3>Layers</h3>
     <label class="check"><input id="g-sky" type="checkbox" checked> Cloud cover at 10,000 m</label>
-    <label class="check"><input id="g-1961" type="checkbox"> 1961 article map, inverted</label>
+    <label class="check"><input id="g-1961" type="checkbox"> 1961 article map</label>
     <label class="check"><input id="g-smoke" type="checkbox" checked> Smoke plumes (simulated)</label>
     <h3 class="gap">Smoke generators</h3>
     <p id="g-gen-text">40 in 1956, 50 in 1957. Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.</p>
@@ -119,27 +128,31 @@
     <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
     <p>Squares at 10,000 m: cloud cover at the time shown. Clear sky (0 %) is left empty.</p>
     <h3 class="gap"><span class="gridkey"></span>Ground grid</h3>
-    <p>One dashed square per ERA5 cell. Point at a square, on the ground or in the sky, to read it below. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours.</p>
+    <p>One dashed square per ERA5 cell. Point at a square, on the ground or in the sky, to read it below. Click a square to keep its readings here, in green, with a pulsing green outline on the ground and in the sky; click it again, or outside the grid, to let it go. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours.</p>
     <div class="kind">Reanalysed · ERA5 · 0.25° squares, not smoothed</div>
     <h3 class="gap"><span class="smokekey"></span>Smoke plumes</h3>
     <p>Red particles leave each generator all the time. They rise quickly with the burner's heat, then steadily with the rising air of the afternoon and the slopes, up to just under the cloud layer. They drift with the ERA5 wind of the square they are in, spread more when gusts are well above the mean wind, and wash out sooner in rain. Sped up 180 times: one second here is three minutes.</p>
     <div class="kind">Interpretive · a simple drawing rule, not a smoke model</div>
+    <h3 class="gap"><span class="seasonkey"></span>Rainy season</h3>
+    <p>The red line on the timeline marks April to December of each year. The article puts the rainy season “from late April into the first half of December”, the months of the thunderstorms and windstorms the seeding aimed at.</p>
     </details>
-    <div class="readout" id="g-readout">Point at the ground or a square to read it.</div>
+    <div class="readout" id="g-readout">Point at the ground or a square to read it. Click to keep it.</div>
   </div>
   <div class="panel timeline">
     <button id="g-play" type="button" aria-label="Play: move forward 6 hours every second">&#9654; Play</button>
     <button id="g-back" type="button" aria-label="Previous time, 6 hours earlier">&larr;</button>
     <div class="track">
       <input id="g-time" type="range" min="0" max="0" value="0" step="1" aria-label="Time, 1956 to 1957, every 6 hours">
+      <div class="season" id="g-season" title="Rainy season: April to December (the article: late April to the first half of December)"></div>
       <div class="months" id="g-months" aria-hidden="true"></div>
     </div>
     <button id="g-fwd" type="button" aria-label="Next time, 6 hours later">&rarr;</button>
     <div class="when" id="g-when" aria-live="polite">–</div>
   </div>
+  <div class="panel scalebar" id="g-scale" hidden title="Measured across the middle of the view. When the view is tilted, nearer ground looks bigger and farther ground smaller."><span id="g-scale-text"></span><div class="bar" id="g-scale-bar"></div></div>
   <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, inverted (cartographic, archival). Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
+<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, as printed (cartographic, archival). Red line on the timeline: the rainy season, April to December, after the article (interpretive). Scale bar: measured across the middle of the view. Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
 <p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground. Play moves forward 6 hours every second.</p>
 
 <!-- 3. Situate -->
@@ -152,7 +165,7 @@
 
 <h2>Sources and limits</h2>
 <ul>
-  <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The screenshots at the top are from it, and so is the optional inverted study zone map in the 3D view (georeferenced by Camilo in Web Mercator, 164.9 m pixels, 75.04–72.81°W, 9.94–11.55°N; inverted and re-mapped to even steps of latitude by <code>tools/prepare_map.py</code>). Permission to publish the screenshots and the map: to check with the AMS.</li>
+  <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The screenshots at the top are from it, and so is the optional study zone map in the 3D view (georeferenced by Camilo in Web Mercator, 164.9 m pixels, 75.04–72.81°W, 9.94–11.55°N; cleaned of its faint paper tone and re-mapped to even steps of latitude by <code>tools/prepare_map.py</code>). Permission to publish the screenshots and the map: to check with the AMS.</li>
   <li><strong>Map:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours, drawn slightly see-through (85 %) so it darkens a little over the dark basemap. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
   <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956 and 1957: rain is the 6-hour total, gust the 6-hour maximum; wind speed, wind direction and cloud cover are the value at that moment, wind at 10 m above the ground. Nothing is smoothed. Download date and details: <code>data/era5-1956-57.json</code> and <code>tools/fetch_era5.py</code>.</li>
   <li><strong>Smoke generators:</strong> interpretive. The numbers, 40 in 1956 and 50 in 1957, are from López and Howell (1961, section 6), as is the kind: string-burning silver iodide smoke generators on the ground, used on the afternoons that looked dangerous in the rainy season. Where they stood and when they ran are not known. Here they are placed at random, evenly spread over the banana zone (about 643 km², close to the article's “less than 1000 km²” for a day's seeding). In 1957 the 40 places of 1956 are kept and 10 more are added. Each reshuffle is a different guess.</li>
@@ -220,6 +233,9 @@ const GENERATORS = { 1956: 40, 1957: 50 };
 const X_ARM = 150;                // metres from the centre of a red cross to its side: 300 m across
 const X_WIDTH = 5;                // line width of the crosses, pixels
 const RED = '#ff3b30';
+const SELECT_COLOUR = '#3dff7a';  // a selected square: pulsing outline and readings in the key
+const PULSE_MS = 1200;            // one pulse of the outline
+const SCALE_PX = 140;             // the scale bar is at most this wide, pixels
 const ZONE_FILL_ALPHA = 0.12;     // very faint red fill of the banana zone
 
 const PLAY_MS = 1000;             // Play: one 6-hour step per second
@@ -237,6 +253,7 @@ const gs = (text) => { const el = $('g-status'); el.textContent = text; el.hidde
 const now = { frame: 0 };
 let viewer = null, sky = null, crosses = null, zone = null, C = null, era5 = null;
 let map1961 = null, playing = null, shownGenerators = 0;
+let hovered = -1, selected = -1, outline = null;   // squares under the pointer and clicked
 const vals = {};                  // layer key -> Float32Array [time][row][col], NaN = missing
 let pool = [];                    // 50 random places [{lon, lat}]; 1956 uses the first 40
 let generators = [];              // the generators shown now, kept for the smoke simulation later
@@ -348,7 +365,7 @@ async function startGlobe() {
   }));
   igac.alpha = MAP_ALPHA;
 
-  // The 1961 article's study zone map, inverted (paper black, lines white). Off at the start.
+  // The 1961 article's study zone map, as printed (paper white, lines black). Off at the start.
   // map-1961-geo.png is re-mapped to even steps of latitude (tools/prepare_map.py).
   try {
     const corners = await (await fetch('data/map-1961.json')).json();
@@ -382,12 +399,20 @@ async function startGlobe() {
   startSmoke();
 
   // Pointing at the ground or a cloud square shows that cell's values.
-  new C.ScreenSpaceEventHandler(scene.canvas).setInputAction((m) => showCell(m.endPosition), C.ScreenSpaceEventType.MOUSE_MOVE);
+  // Clicking one keeps it selected, with a pulsing outline, until it is clicked again.
+  const mouse = new C.ScreenSpaceEventHandler(scene.canvas);
+  mouse.setInputAction((m) => { hovered = cellIndexAt(m.endPosition); showReadout(); }, C.ScreenSpaceEventType.MOUSE_MOVE);
+  mouse.setInputAction((m) => selectCell(cellIndexAt(m.position)), C.ScreenSpaceEventType.LEFT_CLICK);
+
+  // Scale bar, measured again shortly after the view changes.
+  let scaleTimer = null;
+  scene.postRender.addEventListener(() => { if (!scaleTimer) scaleTimer = setTimeout(() => { scaleTimer = null; updateScale(); }, 150); });
 
   // Timeline
   const time = $('g-time');
   time.max = era5.frames.length - 1;
   addMonthMarks();
+  addRainySeason();
   // Start on the first frame of April 1956 (the article's campaign ran in 1956–57).
   const april = era5.frames.findIndex((f) => f.startsWith('1956-04-01'));
   now.frame = april >= 0 ? april : 0;
@@ -577,6 +602,20 @@ function addMonthMarks() {
   });
 }
 
+// Rainy season: a red line under the slider from 1 April to 31 December of each year.
+function addRainySeason() {
+  const box = $('g-season'), f = era5.frames, last = f.length - 1;
+  for (const y of new Set(f.map((x) => x.slice(0, 4)))) {
+    const a = f.findIndex((x) => x >= `${y}-04-01`);
+    let b = f.findIndex((x) => x >= `${+y + 1}-01-01`);
+    if (a < 0) continue;
+    if (b < 0) b = last;
+    const span = document.createElement('span');
+    span.style.left = `${(a / last) * 100}%`; span.style.width = `${((b - a) / last) * 100}%`;
+    box.appendChild(span);
+  }
+}
+
 function step(d) {
   const t = $('g-time');
   now.frame = Math.min(+t.max, Math.max(0, now.frame + d));
@@ -616,6 +655,7 @@ function draw() {
     if (a) a.color = C.ColorGeometryInstanceAttribute.toValue(colour, a.color);
   }
   updateGenerators();
+  showReadout();
   viewer.scene.requestRender();
 }
 const idCache = [];
@@ -770,25 +810,90 @@ function stepSmoke(dt) {
   }
 }
 
-// Which cell is under the pointer: a cloud square if one is picked, otherwise the ground.
-function showCell(pos) {
-  const out = $('g-readout'), g = era5.grid;
-  let index = -1;
+// Which cell is under the pointer: a cloud square if one is picked, otherwise the ground. -1 if none.
+function cellIndexAt(pos) {
+  const g = era5.grid;
   const picked = sky.show ? viewer.scene.pick(pos) : null;
-  if (picked && picked.id && picked.id.index !== undefined) index = picked.id.index;
-  else {
-    const ray = viewer.camera.getPickRay(pos);
-    const hit = ray && viewer.scene.globe.pick(ray, viewer.scene);
-    if (hit) {
-      const p = C.Cartographic.fromCartesian(hit);
-      const r = Math.round((g.north - C.Math.toDegrees(p.latitude)) / g.step);
-      const c = Math.round((C.Math.toDegrees(p.longitude) - g.west) / g.step);
-      if (r >= 0 && r < g.rows && c >= 0 && c < g.cols) index = r * g.cols + c;
-    }
+  if (picked && picked.id && picked.id.index !== undefined) return picked.id.index;
+  const ray = viewer.camera.getPickRay(pos);
+  const hit = ray && viewer.scene.globe.pick(ray, viewer.scene);
+  if (!hit) return -1;
+  const p = C.Cartographic.fromCartesian(hit);
+  const r = Math.round((g.north - C.Math.toDegrees(p.latitude)) / g.step);
+  const c = Math.round((C.Math.toDegrees(p.longitude) - g.west) / g.step);
+  return r >= 0 && r < g.rows && c >= 0 && c < g.cols ? r * g.cols + c : -1;
+}
+function cellCentre(i) {
+  const g = era5.grid;
+  return { lat: g.north - Math.floor(i / g.cols) * g.step, lon: g.west + (i % g.cols) * g.step };
+}
+
+// The key shows the selected square if there is one (in green), otherwise the one under the pointer.
+// It is written again at every time step, so the values follow the timeline.
+function showReadout() {
+  const out = $('g-readout'), i = selected >= 0 ? selected : hovered;
+  out.classList.toggle('selected', selected >= 0);
+  if (i < 0) { out.textContent = 'Point at the ground or a square to read it. Click to keep it.'; return; }
+  const { lat, lon } = cellCentre(i);
+  const head = selected >= 0 ? 'Selected square' : 'Square';
+  out.textContent = `${head} at ${lat.toFixed(2)}°N ${Math.abs(lon).toFixed(2)}°W\n${cellText(i)}`
+    + (selected >= 0 ? '\nClick it again to let it go.' : '');
+}
+
+// Click a square to select it; click it again, or outside the grid, to let it go.
+function selectCell(i) {
+  selected = i < 0 || i === selected ? -1 : i;
+  const scene = viewer.scene;
+  if (outline) { scene.groundPrimitives.remove(outline.ground); scene.primitives.remove(outline.sky); outline = null; }
+  if (selected >= 0) {
+    const { lat, lon } = cellCentre(selected), h = era5.grid.step / 2;
+    const ring = [lon - h, lat + h, lon + h, lat + h, lon + h, lat - h, lon - h, lat - h, lon - h, lat + h];
+    const material = () => C.Material.fromType('Color', { color: C.Color.fromCssColorString(SELECT_COLOUR) });
+    const ground = scene.groundPrimitives.add(new C.GroundPolylinePrimitive({
+      geometryInstances: new C.GeometryInstance({ geometry: new C.GroundPolylineGeometry({
+        positions: C.Cartesian3.fromDegreesArray(ring), width: 6, arcType: C.ArcType.RHUMB }) }),
+      classificationType: C.ClassificationType.TERRAIN,
+      appearance: new C.PolylineMaterialAppearance({ material: material() }),
+    }));
+    const skyRing = [];
+    for (let k = 0; k < ring.length; k += 2) skyRing.push(ring[k], ring[k + 1], SKY_HEIGHT);
+    const skyLine = scene.primitives.add(new C.Primitive({
+      geometryInstances: new C.GeometryInstance({ geometry: new C.PolylineGeometry({
+        positions: C.Cartesian3.fromDegreesArrayHeights(skyRing), width: 4, arcType: C.ArcType.RHUMB,
+        vertexFormat: C.PolylineMaterialAppearance.VERTEX_FORMAT }) }),
+      appearance: new C.PolylineMaterialAppearance({ material: material(), translucent: true }),
+    }));
+    outline = { ground, sky: skyLine };
+    requestAnimationFrame(pulseOutline);
   }
-  if (index < 0) { out.textContent = 'Point at the ground or a square to read it.'; return; }
-  const lat = g.north - Math.floor(index / g.cols) * g.step, lon = g.west + (index % g.cols) * g.step;
-  out.textContent = `Square at ${lat.toFixed(2)}°N ${Math.abs(lon).toFixed(2)}°W\n${cellText(index)}`;
+  showReadout();
+  scene.requestRender();
+}
+// The outline pulses between faint and full green while a square is selected.
+function pulseOutline(t) {
+  if (!outline) return;
+  const a = 0.6 + 0.4 * Math.cos((t / PULSE_MS) * 2 * Math.PI);
+  const colour = C.Color.fromCssColorString(SELECT_COLOUR).withAlpha(a);
+  outline.ground.appearance.material.uniforms.color = colour;
+  outline.sky.appearance.material.uniforms.color = colour;
+  viewer.scene.requestRender();
+  requestAnimationFrame(pulseOutline);
+}
+
+// Scale bar: how many metres 100 pixels cover across the middle of the view, rounded to 1, 2 or 5.
+function updateScale() {
+  const scene = viewer.scene, cv = scene.canvas, x = cv.clientWidth / 2, y = cv.clientHeight / 2;
+  const ground = (px) => {
+    const ray = viewer.camera.getPickRay(new C.Cartesian2(px, y));
+    return ray && scene.globe.pick(ray, scene);
+  };
+  const a = ground(x - 50), b = ground(x + 50), box = $('g-scale');
+  if (!a || !b) { box.hidden = true; return; }
+  const perPx = C.Cartesian3.distance(a, b) / 100, most = perPx * SCALE_PX;
+  const p = 10 ** Math.floor(Math.log10(most)), len = [5, 2, 1].map((k) => k * p).find((v) => v <= most);
+  $('g-scale-bar').style.width = `${Math.round(len / perPx)}px`;
+  $('g-scale-text').textContent = len >= 1000 ? `${len / 1000} km` : `${len} m`;
+  box.hidden = false;
 }
 
 $('g-shuffle').addEventListener('click', () => { if (viewer && era5 && zone) { shufflePool(); clearSmoke(); updateGenerators(); } });

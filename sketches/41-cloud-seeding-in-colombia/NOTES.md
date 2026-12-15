@@ -27,6 +27,7 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - Is the two-light shading right? Main light `RELIEF`, second light `FILL` (strength 0.3) in `index.html`.
 - Smoke: wind at 10 m only, scaled with height by a rule of thumb. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
+- Rainy season line: marked 1 April to 31 December as asked; the article says late April to mid-December. Narrow it to the article's dates?
 - Keep the sketch off the shared site until the AMS and IGAC rights are checked. Merged only into Camilo's own copy for now.
 - The question on the page is a draft written by Claude from the title. Camilo to rewrite it in their own words.
 
@@ -48,3 +49,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-14: smoke reaches about 5–8 km (cloud level), runs 3× faster, more particles, less sideways drift.
 - 2026-12-14: smoke tuned with Camilo: burner rise 2.4 m/s, steady rise 0.6 m/s (tops about 4–6 km), more stirring again so plumes mix.
 - 2026-12-14: cloud squares more see-through (35 %); the view starts about 5 km up, south-west of the banana zone, looking north-east.
+- 2026-12-15: the 1961 article map shown as printed (not inverted). Red line on the timeline for the rainy season, April to December. Click a square to select it: pulsing green outline on the ground and in the sky, readings kept in the key in green. Scale bar at the bottom right. The key scrolls when it is taller than the view.
