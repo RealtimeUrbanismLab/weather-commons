@@ -4,7 +4,6 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Next
 
-- Add the address of the “vibe-coded website” in scene 4.3 (the words are underlined but not a link yet).
 - Add where the decree scan comes from (caption in 2.2 and Sources and limits).
 - Phone layout of the story: the text boxes cover most of the map; check and adjust.
 - Check the smoke rule's guesses (rise, stirring, washout in `SMOKE`) against the article and other sources on silver iodide generators.
@@ -56,3 +55,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-15: rainy season line set to the article's dates: 21 April to 15 December (“from late April into the first half of December”).
 - 2026-12-15: in the key, only the folding part scrolls, with its title pinned; the ERA5 readings below always show.
 - 2026-12-15: rebuilt the page as a scrolling story (“Seeds against the wind”), following Camilo's script: title scene, scenes 2.1–4.4 with the decree and five article excerpts, the 3D map fixed behind them, scene dots on the left, a Story / Simulation / Sources menu, camera locked in the story. Removed the screenshots at the top and the Simulate, Situate and Narrate text; the old screenshots in `img/` were replaced by the six images of the script.
+- 2026-12-15: scene 4.3 links to the website Camilo gave: https://sembrandolluvia.com/#prediccion (also in Sources and limits).
