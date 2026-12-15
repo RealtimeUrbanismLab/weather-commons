@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>41 · Cloud seeding in Colombia · Realtime Weather</title>
+<title>41 · Seeds against the wind · Realtime Weather</title>
 <!-- style.css is the shared Realtime Weather look, copied into this folder. -->
 <link rel="stylesheet" href="style.css">
 <style>
@@ -36,9 +36,6 @@
   .status { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; }
   .status:empty, .status[hidden] { display: none; }
 
-  /* The 3D view runs the full width of the browser window. */
-  #globe-wrap { position: relative; width: 100vw; margin: 16px 0 8px calc(50% - 50vw); max-width: none; }
-  #globe { height: 88vh; min-height: 520px; background: #111; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #globe-wrap .g-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }
   /* The key: only the part that folds scrolls; its title and the ERA5 readings below always show. */
   #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; max-height: calc(100% - 130px); }
@@ -72,14 +69,129 @@
     #globe-wrap .g-legend, #globe-wrap .scalebar { bottom: 130px; }
   }
 
-  /* Pages from the 1961 article */
-  .paper { margin: 24px 0 0; }
-  .paper img { display: block; max-width: 100%; height: auto; margin: 0 0 20px; border: 1px solid var(--line); }
-  .paper figcaption { font-size: 14px; color: var(--muted); }
+  /* ---- Story layout: white on black, whatever the computer's light or dark setting. ---- */
+  :root { --fg: #fff; --bg: #000; --muted: #aaa; --line: #fff; --soft: #161616; color-scheme: dark; }
+  body { background: #000; color: #fff; }
+  .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
+  .wrap > * { max-width: var(--text); }
+  .wrap > .site-header, .wrap > .site-footer { max-width: none; }
+  .site-header { margin-bottom: 0; }
+
+  /* The map stays on screen (sticky) while the scenes scroll over it, with a margin all round:
+     room on the left for the scene dots and at the top for the menu. */
+  #story { position: relative; }
+  #stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  #globe-wrap { position: absolute; top: 52px; right: 24px; bottom: 16px; left: 64px; }
+  #globe { position: absolute; inset: 0; background: #000; }
+  #globe canvas { border: 0; }
+  .veil { position: absolute; inset: -2px; background: #000; opacity: 1; z-index: 4; transition: opacity 1.2s ease; pointer-events: none; }
+  #globe-wrap .status { z-index: 3; }
+  /* While the map is covered or frozen, its panels are hidden. */
+  #globe-wrap.ui-off .panel { display: none !important; }
+  /* Parts of the menu and key that a scene has not reached yet. */
+  #g-menu [data-part][hidden], #g-key [data-key][hidden] { display: none; }
+
+  #scenes { position: relative; z-index: 5; margin-top: -100vh; pointer-events: none; }
+  .scene { position: relative; min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; gap: 40px;
+           padding: 84px 48px 48px 96px; }
+  .scene.long { min-height: 230vh; align-items: flex-start; }
+  .scene.left { justify-content: flex-start; }
+  .scene.right { justify-content: flex-end; }
+  .scene.center { justify-content: center; }
+  .scene.split { justify-content: space-between; }
+  .scene.top-right { justify-content: flex-end; align-items: flex-start; padding-right: 360px; }
+  .scene .sticky { position: sticky; top: 22vh; }
+  .scene.top-right .sticky { top: 70px; }
+
+  /* Panels with [hidden] stay hidden, whatever their display. */
+  #globe-wrap [hidden] { display: none !important; }
+  /* The key: on the right during the story (the text is on the left), on the left when free. */
+  #globe-wrap .g-legend { left: auto; right: 10px; bottom: 150px; max-height: calc(100% - 460px); min-height: 160px; }
+  #globe-wrap .g-legend.key-left { right: auto; left: 10px; bottom: 96px; max-height: calc(100% - 130px); }
+
+  /* Text sits in a black box, a little see-through over the map. (display and border undo the
+     shared .card style, which is for the list of sketches.) */
+  .card { display: block; border-top: 0; pointer-events: auto; box-sizing: border-box; width: min(34vw, 520px); background: rgba(0,0,0,.82); color: #fff;
+          padding: 22px 26px; font-size: 18px; line-height: 1.6; }
+  .scene.center .card { width: min(56vw, 720px); }
+  .scene.split .card { width: min(36vw, 520px); }
+  .card p { margin: 0 0 1em; }
+  .card p:last-child { margin-bottom: 0; }
+  .card .accent { border-left: 2px solid #fff; padding-left: 12px; }
+  .card.hint { width: auto; max-width: 340px; }
+  .pending-link { text-decoration: underline; }
+  .column { display: flex; flex-direction: column; gap: 16px; width: min(34vw, 520px); }
+  .column .card { width: 100%; }
+
+  /* Images, each with a short citation under it. */
+  .fig { pointer-events: auto; margin: 0; max-width: 44vw; display: table; }
+  .fig img { display: block; max-width: 100%; height: auto; max-height: 72vh; width: auto; background: #fff; }
+  .fig.tall img { max-height: 76vh; }
+  .fig.wide { max-width: 50vw; }
+  .fig figcaption { display: table-caption; caption-side: bottom; margin-top: 0; padding: 6px 10px; background: rgba(0,0,0,.82); color: #ccc; font-size: 13px; line-height: 1.4; }
+  .column .fig { max-width: 100%; align-self: flex-start; }
+  .column .fig img { max-height: 44vh; }
+
+  /* Scenes fade in as they arrive and out as they leave. */
+  .scene > * { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+  .scene.seen > * { opacity: 1; transform: none; }
+
+  /* 1.0: the title, centred, fading in when the page loads. */
+  .scene.title { flex-direction: column; justify-content: center; text-align: center; min-height: calc(100vh - 110px); padding-top: 40px; }
+  .scene.title > * { opacity: 1; transform: none; }
+  .titles { animation: fadein 2.2s ease both; width: 100%; }
+  .titles p { max-width: none; }
+  .scene.title { padding-left: 96px; padding-right: 96px; }
+  .titles h1 { font-size: clamp(40px, 6.5vw, 84px); font-weight: 700; line-height: 1.05; margin: 0 0 18px; }
+  .titles .subtitle { font-size: clamp(19px, 2.2vw, 27px); margin: 0 0 22px; }
+  .titles .meta { font-size: 14px; color: #aaa; margin: 0; }
+  .scroll-cue { pointer-events: auto; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: #fff; text-decoration: none;
+                font-size: 13px; letter-spacing: .08em; text-transform: uppercase; animation: fadein 2.2s 1.2s ease both; }
+  .scroll-cue span { display: block; font-size: 22px; animation: nudge 1.8s ease-in-out infinite; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  /* 5.0: no text, only a way on to the sources. */
+  .scene.empty { align-items: flex-end; justify-content: center; }
+  .to-sources { pointer-events: auto; color: #fff; background: rgba(0,0,0,.82); padding: 6px 12px; font-size: 13px; text-decoration: none; margin-bottom: 110px; }
+
+  /* Menu at the top: Story, Simulation, Sources. Shown once the site header has scrolled away. */
+  .modes { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 44px; display: flex; align-items: center; justify-content: space-between;
+           gap: 16px; padding: 0 24px 0 64px; background: rgba(0,0,0,.9); border-bottom: 1px solid #333; font-size: 14px;
+           opacity: 0; pointer-events: none; transition: opacity .4s; }
+  body.past-header .modes { opacity: 1; pointer-events: auto; }
+  .modes-title { font-weight: 700; }
+  .modes-links { display: flex; gap: 22px; }
+  .modes a { color: #fff; text-decoration: none; border-bottom: 1px solid transparent; }
+  .modes a:hover, .modes a.on { border-bottom-color: #fff; }
+
+  /* Scene dots on the far left. */
+  .dots { position: fixed; left: 22px; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; gap: 9px;
+          opacity: 0; pointer-events: none; transition: opacity .4s; }
+  body.in-story .dots { opacity: 1; pointer-events: auto; }
+  .dots a { position: relative; display: block; width: 9px; height: 9px; border: 1.5px solid #fff; border-radius: 50%; box-sizing: border-box; }
+  .dots a.chapter { margin-top: 10px; }
+  .dots a.on { background: #fff; }
+  .dots a span { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #fff; background: #000; padding: 1px 5px;
+                 white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .dots a:hover span, .dots a:focus span, .dots a.on span { opacity: 1; }
+  .dots a.on span { opacity: .7; }
+
+  #sources { padding-top: 24px; padding-bottom: 80px; position: relative; z-index: 6; background: #000; }
+
+  @media (max-width: 800px) {
+    #globe-wrap { top: 50px; right: 10px; bottom: 10px; left: 36px; }
+    .dots { left: 10px; gap: 7px; } .dots a span { display: none; }
+    .modes { padding: 0 10px 0 36px; font-size: 13px; } .modes-title { display: none; }
+    .scene, .scene.top-right { padding: 70px 16px 40px 48px; flex-direction: column; justify-content: center; }
+    .card, .scene.split .card, .scene.center .card, .column { width: 100%; }
+    .card { font-size: 16px; padding: 16px 18px; }
+    .fig, .fig.wide { max-width: 100%; }
+  }
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
 <header class="site-header">
   <div class="brand"><a class="wordmark" href="../">Realtime Weather</a><span class="tagline">Part of <a href="https://tba21.org/uni_weathercommons">Weather Commons</a>, TBA21–Academy UNI</span></div>
   <nav aria-label="Site">
@@ -90,37 +202,42 @@
     <a href="https://community.ocean-archive.org/spaces/25478985">Community</a>
   </nav>
 </header>
+</div>
 
-<h1>Cloud seeding in Colombia</h1>
+<!-- Menu: jump to the story, the free simulation or the sources. Fixed at the top once the site
+     header has scrolled away. -->
+<nav class="modes" id="modes" aria-label="Sections">
+  <span class="modes-title">Seeds against the wind</span>
+  <span class="modes-links">
+    <a href="#scene-1-0" data-go="1.0">Story</a>
+    <a href="#scene-5-0" data-go="5.0">Simulation</a>
+    <a href="#sources" data-go="sources">Sources and limits</a>
+  </span>
+</nav>
 
-<!-- 1. Event -->
-<p class="lede">Who decides when and where clouds are seeded in Colombia, and who lives with the rain that falls, or doesn't fall, as a result?</p>
-<p class="muted small">41 · Camilo · started 2026-11-09</p>
-<p>In 1956 and 1957, W. E. Howell Associates ran a campaign against windstorms in the banana plantations near Santa Marta, on the Caribbean coast of Colombia (López and Howell, 1961). They burned silver iodide in 40 smoke generators on the ground in 1956, and 50 in 1957, on the afternoons that looked dangerous. The 3D view below lays the weather of 1956 and 1957, as ERA5 reconstructs it, over a 1956 map of the zone.</p>
+<!-- Scene dots on the far left: one per scene, to jump between them. Filled in by the script. -->
+<nav class="dots" id="dots" aria-label="Scenes"></nav>
 
-<figure class="paper">
-  <img src="img/lopez-howell-1961-p267-fig2-table2.webp" width="1407" height="862" loading="lazy" alt="Page 267: Fig. 2, average monthly windstorm damage and rainfall, March to November, in the Santa Marta banana zone; Table 2, cumulative frequency of storms and damages.">
-  <img src="img/lopez-howell-1961-p265-abstract.png" width="1171" height="852" loading="lazy" alt="Page 265: title, authors and abstract of the article.">
-  <img src="img/lopez-howell-1961-p269-fig4.png" width="576" height="706" loading="lazy" alt="Page 269: Fig. 4, airflow around a conical hill, in section and in plan, with areas of rising and sinking air.">
-  <img src="img/lopez-howell-1961-seeding-program.png" width="592" height="843" loading="lazy" alt="Section 6, Seeding program conducted in the Santa Marta zone: ground-based silver iodide generators in 1956 and 1957.">
-  <img src="img/lopez-howell-1961-p274-fig5.png" width="1185" height="819" loading="lazy" alt="Page 274: Fig. 5, yearly number of storms against yearly damages for seeded and unseeded seasons.">
-  <figcaption>Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. Screenshots of the article.</figcaption>
-</figure>
-
-<!-- 2. Simulate -->
-<h2>Simulate</h2>
-<p>The 1956 IGAC map of Magdalena, laid onto the terrain and lit by two lights, a main one from the north-west and a softer one from the north-east. On the ground, a dashed green grid marks each ERA5 square; point at one, on the ground or in the sky, to read its wind, gust, rain and cloud cover in the key. Above, at 10,000 metres, the same squares show total cloud cover. The red crosses are the smoke generators, 40 in 1956 and 50 in 1957, placed at random inside the banana zone, because where they stood is not known. From each, a simulated plume of red smoke rises and drifts with the ERA5 wind of the time shown. Play the timeline, or drag it, to move through 1956 and 1957 every 6 hours. You start about 5 km up, south-west of the banana zone, looking across it to the Sierra Nevada, under the cloud layer; zoom out to see the whole zone from above.</p>
-<div class="map-wrap full" id="globe-wrap">
-  <div id="globe" role="application" aria-label="3D view of the Santa Marta study zone with ERA5 weather for 1956 and 1957"></div>
-  <div class="panel g-menu">
+<div id="story">
+<!-- The 3D map stays fixed on screen while the scenes scroll over it. -->
+<div id="stage">
+<div class="map-wrap" id="globe-wrap">
+  <div id="globe" role="application" aria-label="3D view of the Santa Marta banana zone with ERA5 weather for 1956 and 1957"></div>
+  <div class="panel g-menu" id="g-menu" hidden>
     <h3>Layers</h3>
-    <label class="check"><input id="g-sky" type="checkbox" checked> Cloud cover at 10,000 m</label>
-    <label class="check"><input id="g-1961" type="checkbox"> 1961 article map</label>
-    <label class="check"><input id="g-smoke" type="checkbox" checked> Smoke plumes (simulated)</label>
-    <h3 class="gap">Smoke generators</h3>
-    <p id="g-gen-text">40 in 1956, 50 in 1957. Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.</p>
-    <p><button id="g-shuffle" type="button">Reshuffle</button></p>
-    <details class="about">
+    <label class="check" data-part="map1961"><input id="g-1961" type="checkbox"> 1961 article map</label>
+    <label class="check" data-part="igac"><input id="g-igac" type="checkbox" checked> 1956 IGAC map</label>
+    <label class="check" data-part="zone"><input id="g-zone" type="checkbox" checked> Banana zone</label>
+    <label class="check" data-part="grid"><input id="g-grid" type="checkbox" checked> Ground grid (ERA5)</label>
+    <label class="check" data-part="sky"><input id="g-sky" type="checkbox" checked> Cloud cover at 10,000 m</label>
+    <label class="check" data-part="gens"><input id="g-gens" type="checkbox" checked> Smoke generators</label>
+    <label class="check" data-part="smoke"><input id="g-smoke" type="checkbox" checked> Smoke plumes (simulated)</label>
+    <div data-part="shuffle">
+      <h3 class="gap">Smoke generators</h3>
+      <p id="g-gen-text">40 in 1956, 50 in 1957. Where they stood is not known, so they are placed at random inside the banana zone, evenly spread.</p>
+      <p><button id="g-shuffle" type="button">Reshuffle</button></p>
+    </div>
+    <details class="about" data-part="about">
       <summary>ERA5 data</summary>
       <p>ERA5 is a reanalysis: a weather model run again, decades later, over the past, and nudged towards whatever observations survive. For 1956 and 1957 those were very few here: no weather satellites, and only a handful of stations and weather balloons in northern Colombia. So most of these values were simulated backwards by the model, not measured.</p>
       <p>Each square is one value for an area about 28 km wide. Storms, valleys and mountain slopes inside it are averaged away. Rain and gusts are the model's own estimates, and it tends to give too much rain over steep mountains like the Sierra. Patterns over days and weeks are more reliable than one square at one time.</p>
@@ -128,49 +245,208 @@
   </div>
   <div class="panel legend g-legend" id="g-legend" hidden>
     <details class="key" id="g-key" open><summary>Key</summary>
-    <h3 class="gap">Total cloud cover (%)</h3>
-    <div class="bar" id="g-lg-bar"></div>
-    <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
-    <p>Squares at 10,000 m: cloud cover at the time shown. Clear sky (0 %) is left empty.</p>
-    <h3 class="gap"><span class="gridkey"></span>Ground grid</h3>
-    <p>One dashed square per ERA5 cell. Point at a square, on the ground or in the sky, to read it below. Click a square to keep its readings here, in green, with a pulsing green outline on the ground and in the sky; click it again, or outside the grid, to let it go. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours.</p>
-    <div class="kind">Reanalysed · ERA5 · 0.25° squares, not smoothed</div>
-    <h3 class="gap"><span class="smokekey"></span>Smoke plumes</h3>
-    <p>Red particles leave each generator all the time. They rise quickly with the burner's heat, then steadily with the rising air of the afternoon and the slopes, up to just under the cloud layer. They drift with the ERA5 wind of the square they are in, spread more when gusts are well above the mean wind, and wash out sooner in rain. Sped up 180 times: one second here is three minutes.</p>
-    <div class="kind">Interpretive · a simple drawing rule, not a smoke model</div>
-    <h3 class="gap"><span class="seasonkey"></span>Rainy season</h3>
-    <p>The red line on the timeline marks 21 April to 15 December of each year, after the article: the rainy season “extends from late April into the first half of December”, the months of the thunderstorms and windstorms the seeding aimed at. The exact days are a reading of those words.</p>
+    <div data-key="cloud">
+      <h3 class="gap">Total cloud cover (%)</h3>
+      <div class="bar" id="g-lg-bar"></div>
+      <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
+      <p>Squares at 10,000 m: cloud cover at the time shown. Clear sky (0 %) is left empty.</p>
+    </div>
+    <div data-key="grid">
+      <h3 class="gap"><span class="gridkey"></span>Ground grid</h3>
+      <p>One dashed square per ERA5 cell. Point at a square, on the ground or in the sky, to read it below. Click a square to keep its readings here, in green, with a pulsing green outline on the ground and in the sky; click it again, or outside the grid, to let it go. Wind from: where the wind comes from, at 10 m. Mean wind: its speed at the time shown. Peak gust: the strongest short burst in the last 6 hours. Rain: the total of the last 6 hours.</p>
+      <div class="kind">Reanalysed · ERA5 · 0.25° squares, not smoothed</div>
+    </div>
+    <div data-key="season">
+      <h3 class="gap"><span class="seasonkey"></span>Rainy season</h3>
+      <p>The red line on the timeline marks 21 April to 15 December of each year, after the article: the rainy season “extends from late April into the first half of December”, the months of the thunderstorms and windstorms the seeding aimed at. The exact days are a reading of those words.</p>
+    </div>
+    <div data-key="smoke">
+      <h3 class="gap"><span class="smokekey"></span>Smoke plumes</h3>
+      <p>Red particles leave each generator all the time. They rise quickly with the burner's heat, then steadily with the rising air of the afternoon and the slopes, up to just under the cloud layer. They drift with the ERA5 wind of the square they are in, spread more when gusts are well above the mean wind, and wash out sooner in rain. Sped up 180 times: one second here is three minutes.</p>
+      <div class="kind">Interpretive · a simple drawing rule, not a smoke model</div>
+    </div>
     </details>
     <div class="readout" id="g-readout">Point at the ground or a square to read it. Click to keep it.</div>
   </div>
-  <div class="panel timeline">
+  <div class="panel timeline" id="g-timeline" hidden>
     <button id="g-play" type="button" aria-label="Play: move forward 6 hours every second">&#9654; Play</button>
     <button id="g-back" type="button" aria-label="Previous time, 6 hours earlier">&larr;</button>
     <div class="track">
       <input id="g-time" type="range" min="0" max="0" value="0" step="1" aria-label="Time, 1956 to 1957, every 6 hours">
-      <div class="season" id="g-season" title="Rainy season: 21 April to 15 December (the article: late April into the first half of December)"></div>
+      <div class="season" id="g-season" hidden title="Rainy season: 21 April to 15 December (the article: late April into the first half of December)"></div>
       <div class="months" id="g-months" aria-hidden="true"></div>
     </div>
     <button id="g-fwd" type="button" aria-label="Next time, 6 hours later">&rarr;</button>
     <div class="when" id="g-when" aria-live="polite">–</div>
   </div>
   <div class="panel scalebar" id="g-scale" hidden title="Measured across the middle of the view. When the view is tilted, nearer ground looks bigger and farther ground smaller."><span id="g-scale-text"></span><div class="bar" id="g-scale-bar"></div></div>
-  <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
+  <div class="status panel" id="g-status" role="status">Loading the 3D view…</div>
+  <!-- Black cover over the map, faded in and out by the scenes. -->
+  <div class="veil" id="veil"></div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, as printed (cartographic, archival). Red line on the timeline: the rainy season, 21 April to 15 December, after the article (interpretive). Scale bar: measured across the middle of the view. Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
-<p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground. Play moves forward 6 hours every second.</p>
+</div>
 
-<!-- 3. Situate -->
-<h2>Situate</h2>
-<p>The zone runs from the Magdalena river and Barranquilla in the west to the Sierra Nevada de Santa Marta and the César river in the east, with the banana zone on the Sierra's western slopes.</p>
+<!-- The scenes. Each scrolls over the fixed map; data-scene ties it to the settings in STORY. -->
+<div id="scenes">
 
-<!-- 4. Narrate -->
-<h2>Narrate</h2>
-<p>Tell the story in a few sentences.</p>
+<section class="scene title" id="scene-1-0" data-scene="1.0">
+  <div class="titles">
+    <h1>Seeds against the wind</h1>
+    <p class="subtitle">An incomplete history of weather modification in Colombia.</p>
+    <p class="meta">41 · Camilo · started 2026-11-09</p>
+  </div>
+  <a class="scroll-cue" href="#scene-2-1">Scroll down <span aria-hidden="true">↓</span></a>
+</section>
 
+<section class="scene left" id="scene-2-1" data-scene="2.1">
+  <div class="card">
+    <p>Documentation of weather modification practices in Colombia appears to be rather scarce. Whether this is because of a limited interest, development and investment of these technologies, an apparent lack of specific legislation which regulates these activities and their registry, or the particular difficulty to accurately predict the weather in this tropical country of such varied ecosystems, the few events that <em>have</em> been documented open questions about the way these modifications were (and still are) thought about in the country and beyond.</p>
+    <p>The earliest operation of weather modification found, likely the very first in the country, dates back to 1956 and was conducted by the company of a controversial figure in the global history of weather modification. Meteorologist <strong>Wallace E. Howell</strong> had risen to fame only 6 years prior thanks to his cloud seeding program in New York against water shortages, and the following lawsuits against him and the city for excessive rain and flooding.</p>
+  </div>
+</section>
+
+<section class="scene split" id="scene-2-2" data-scene="2.2">
+  <figure class="fig tall">
+    <img src="img/decree-0937-1956.webp" width="1060" height="1942" loading="lazy" alt="Decree number 0937 of 1956, 20 April, establishing a quota for the defence of the banana industry, signed in Bogotá by General Gustavo Rojas Pinilla and the minister of government, Lucio Pabón Núñez.">
+    <figcaption>Decreto número 0937 de 1956 (20 April 1956), “que establece una cuota para la defensa de la industria bananera”. Presidency of the Republic of Colombia.</figcaption>
+  </figure>
+  <div class="card">
+    <p>Following the New York project, Howell expanded his commercial cloud seeding programmes in the US, the Caribbean, and Latin America, arriving later to the department of Magdalena for what he and his associate Manuel E. López would title <strong>“The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956-57”</strong></p>
+    <p>The project was funded by a tax imposed that same year on banana exports paid by growers by decree under the military dictatorship of General Rojas Pinilla, which cites how “some scientific groups have offered to combat through technical means the intensity of winds which destroy the banana plantations of Magdalena”.</p>
+  </div>
+</section>
+
+<section class="scene split" id="scene-2-3" data-scene="2.3">
+  <div class="card">
+    <p>In 1961, the Bulletin of the American Meteorological Society published an article by López and Howell where they describe their scientific theories, operation procedures, and results for economic viability of the commercial cloud seeding. This article is the only technical register found from this event, and serves as the very narrow base with which we can simulate and understand what happened during those years.</p>
+  </div>
+  <figure class="fig wide">
+    <img src="img/lopez-howell-1961-p265-title-abstract.webp" width="1335" height="958" loading="lazy" alt="Title, authors and abstract of the article by López and Howell, 1961.">
+    <figcaption>López and Howell 1961, title and abstract, p. 265. © American Meteorological Society.</figcaption>
+  </figure>
+</section>
+
+<section class="scene left" id="scene-3-1" data-scene="3.1">
+  <div class="card">
+    <p>The operation was done in the “banana zone”, which lies between the <em>Ciénaga Grande de Santa Marta</em> and the <em>Sierra Nevada of Santa Marta</em>, the highest coastal mountain range in the world, home still today to the Kogui, Arhuaco, Wiwa and Kankuamo indigenous peoples. This zone had been an important banana exporting enclave for the country for decades, and was in a transition from being heavily controlled by the controversial United Fruit Company to being owned by small groups of local grower families.</p>
+  </div>
+</section>
+
+<section class="scene left long" id="scene-3-2" data-scene="3.2">
+  <div class="card sticky">
+    <p>In 1956, the same year the campaign of massive seeding began, a map of the department was produced by the <em>Instituto Geográfico Agustín Codazzi</em> (<em>IGAC</em>, the national geography institute). As no satellite imagery had yet been developed during these years, this map is one of the few windows we have to know which towns, roads, and rivers might have been located inside the cloud–seeding zone.</p>
+  </div>
+</section>
+
+<section class="scene left" id="scene-3-3" data-scene="3.3">
+  <div class="column">
+    <div class="card">
+      <p>The study proposes theories for how different weather phenomena in this particular region could create the strong windstorms which topple banana trees during the rainy season of each year. In doing this, the authors attempt to both quantify and correlate storms with losses in the banana trees.</p>
+    </div>
+    <figure class="fig">
+      <img src="img/lopez-howell-1961-p269-fig4.webp" width="541" height="666" loading="lazy" alt="Fig. 4: vertical section and plan of airflow around a conical hill, with areas of rising and sinking air.">
+      <figcaption>López and Howell 1961, Fig. 4: airflow around a conical hill (after Förchtgott), p. 269.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="scene left" id="scene-3-4" data-scene="3.4">
+  <div class="card">
+    <p>Although the study indicates the team made daily aerological soundings, we have not yet found access to them, nor reported historical meteorological data in the region. In order to reconstruct what might have been the atmospheric conditions during those years, we use the ERA5 reanalysis produced by the European Centre for Medium-Range Weather Forecasts (ECMWF). This reanalysis divides the earth into a grid of cells of about 28km each, and calculates values such as cloud cover, wind direction and speed, and accumulated precipitation in hourly increments, which we sample every 6 hours. The values are calculated by running a weather model over available weather sources at the time (which were sparse over northern South America during these years, making all values displayed here rely heavily on the model only).</p>
+    <p class="accent"><em>Hover over the grid and scroll the timeline to see the data modeled by ERA5 for each zone. Click an individual cell to examine only its data.</em></p>
+  </div>
+</section>
+
+<section class="scene left" id="scene-3-5" data-scene="3.5">
+  <div class="card">
+    <p>During these years no weather satellites had been launched yet, so the only way to approximate a visualization of what the clouds might have been during each date is to use the low resolution data of cloud cover enabled by ERA5 over our model. Here intense teal represents a cloud cover near 100%, while dark blue is near 0%.</p>
+  </div>
+</section>
+
+<section class="scene split" id="scene-3-6" data-scene="3.6">
+  <figure class="fig">
+    <img src="img/lopez-howell-1961-p273-section6.webp" width="673" height="496" loading="lazy" alt="Section 6 of the article, Seeding program conducted in the Santa Marta zone: 40 string-burning silver iodide smoke generators in 1956, 50 in 1957, seeding on 260 days over the two seasons.">
+    <figcaption>López and Howell 1961, section 6, “Seeding program conducted in the Santa Marta zone”, p. 273.</figcaption>
+  </figure>
+  <div class="card">
+    <p>Section 6 from the study is the only description we have of the actual cloud seeding operations. Given the lack of detail, we cannot know exact dates the generators were active in. We indicate in the timeline the rainy season months according to the study, when the generators were more likely to be turned on. For the 7.5 months of the rainy season (late April - mid December), 260 days of cloud seeding over 2 years would imply that more than half of all days during a season were considered “potentially dangerous”.</p>
+  </div>
+</section>
+
+<section class="scene left" id="scene-3-7" data-scene="3.7">
+  <div class="card">
+    <p>We cannot know the exact location of each generator either, so we mark 40 random points for 1956 and 10 additional points in 1957.</p>
+    <p class="accent"><em>Click reshuffle to change the location of smoke generators.</em></p>
+  </div>
+</section>
+
+<section class="scene left long" id="scene-3-8" data-scene="3.8">
+  <div class="card sticky">
+    <p>Using the ERA5 climate reanalysis for every 6 hour increment and the random position of the generators, we can simulate the rising of smoke into the clouds from the “banana zone”.</p>
+    <p class="accent"><em>Slide across the dates to see different possible plumes according to the ERA5 weather data in each cell.</em></p>
+  </div>
+</section>
+
+<section class="scene left long" id="scene-3-9" data-scene="3.9">
+  <div class="column sticky">
+    <div class="card">
+      <p>Although the simulation is simplified and cannot account for complex fluid dynamics the silver-iodide smoke would be subject to, and the resolution of ERA5 data does not capture the significant changes within the region at a smaller resolution, this incomplete visualization allows to imagine the magnitude of the operation sustained over the two years in front of the Sierra Nevada de Santa Marta.</p>
+    </div>
+    <figure class="fig">
+      <img src="img/lopez-howell-1961-p273-generator-hours.webp" width="673" height="211" loading="lazy" alt="From the article: on a typical day of operations, as many as 250 generator-hours were used in an afternoon within an area of less than 1000 square kilometres. This is a seeding concentration rarely attempted in commercial operations before.">
+      <figcaption>López and Howell 1961, section 6, p. 273.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="scene top-right long" id="scene-3-10" data-scene="3.10">
+  <div class="card sticky hint">
+    <p class="accent"><em>Click and drag the map to orbit around the model.</em></p>
+  </div>
+</section>
+
+<section class="scene split" id="scene-4-1" data-scene="4.1">
+  <figure class="fig wide">
+    <img src="img/lopez-howell-1961-p274-fig5.webp" width="1263" height="841" loading="lazy" alt="Fig. 5: yearly number of storms against yearly storm damages for seeded and unseeded seasons, with zones of probable economic gain and loss.">
+    <figcaption>López and Howell 1961, Fig. 5: yearly storms and storm damages, seeded and unseeded seasons, p. 274.</figcaption>
+  </figure>
+  <div class="card">
+    <p>The last part of the study examines the economic feasibility of continuing the large scale cloud seeding practice. The authors acknowledge that no wind records existed and that tree damage had to serve as an indirect measure to evaluate the alleged success of the operations. When comparing the costs of operations to what they attributed <em>would have</em> been saved by farmers from the supposed reduction in windstorm intensity, the authors claim “an economic saving of several million dollars annually, approaching 50 times the cost of the cloud-seeding program.”</p>
+  </div>
+</section>
+
+<section class="scene center" id="scene-4-2" data-scene="4.2">
+  <div class="card">
+    <p>In December 1957, it was decided by a military junta (placed as a transitional government after the dictatorship ended), that the tax would be lifted after the contract with W. E. Howell associates would expire in May 1958.</p>
+    <p>Howell Associates kept working with cloud-seeding in other regions in Colombia, in Medellín from 1962 to 1964 to try and increase the city's watershed supply, and in Buenaventura from 1963 until at least 1966 to try and increase the flow of a river for a hydropower project. The limited registers for their operations were also published by scientific journals in studies authored by themselves, in which they also conduct economic feasibility tests to justify their commercial viability.</p>
+  </div>
+</section>
+
+<section class="scene right" id="scene-4-3" data-scene="4.3">
+  <div class="card">
+    <p>Howell’s studies were found cited in another <span class="pending-link">vibe-coded website</span> in 2026, as a historic precedent for cloud seeding projects in Colombia (where alarms due to droughts provoked by the “Super El Niño” are currently in effect). The site (by an unknown author and two AI models) proposes using contemporary open-source radar and satellite technologies as a way to address the uncertainties limiting Howell’s operations and results.</p>
+  </div>
+</section>
+
+<section class="scene center" id="scene-4-4" data-scene="4.4">
+  <div class="card">
+    <p>The analysis of the Santa Marta campaign and resurfacing of the few registered examples of early cloud seeding in Colombia, both conducted and documented by Howell, bring forth many questions about the possibility of these practices being experimented with again in the future:</p>
+    <p>Would economic viability still be the principal evaluation framework for the operations? Would the registers of the experiments be available to the public? How would the risks (still not completely understood) from these activities be evaluated by the current regulatory bodies? How would a landscape populated by mass weather modification technologies look?</p>
+  </div>
+</section>
+
+<section class="scene empty" id="scene-5-0" data-scene="5.0" aria-label="Simulation: the 3D map, free to explore">
+  <a class="to-sources" href="#sources">Sources and limits <span aria-hidden="true">↓</span></a>
+</section>
+
+</div>
+</div>
+
+<main class="wrap" id="sources">
 <h2>Sources and limits</h2>
 <ul>
-  <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The screenshots at the top are from it, and so is the optional study zone map in the 3D view (georeferenced by Camilo in Web Mercator, 164.9 m pixels, 75.04–72.81°W, 9.94–11.55°N; cleaned of its faint paper tone and re-mapped to even steps of latitude by <code>tools/prepare_map.py</code>). Permission to publish the screenshots and the map: to check with the AMS.</li>
+  <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The story shows five excerpts of it, each with its page: the title and abstract (p. 265), Fig. 4 (p. 269), section 6 and the “250 generator-hours” passage (p. 273) and Fig. 5 (p. 274). Its study zone map is the first map in the 3D view (georeferenced by Camilo in Web Mercator, 164.9 m pixels, 75.04–72.81°W, 9.94–11.55°N; cleaned of its faint paper tone and re-mapped to even steps of latitude by <code>tools/prepare_map.py</code>). Permission to publish the excerpts and the map: to check with the AMS.</li>
+  <li><strong>Decree:</strong> Decreto número 0937 de 1956 (20 April 1956), “que establece una cuota para la defensa de la industria bananera”, signed by General Gustavo Rojas Pinilla and Lucio Pabón Núñez (archival). The quotation in the story is Camilo's translation. Where the scan comes from: to add.</li>
   <li><strong>Map:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours, drawn slightly see-through (85 %) so it darkens a little over the dark basemap. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
   <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956 and 1957: rain is the 6-hour total, gust the 6-hour maximum; wind speed, wind direction and cloud cover are the value at that moment, wind at 10 m above the ground. Nothing is smoothed. Download date and details: <code>data/era5-1956-57.json</code> and <code>tools/fetch_era5.py</code>.</li>
   <li><strong>Smoke generators:</strong> interpretive. The numbers, 40 in 1956 and 50 in 1957, are from López and Howell (1961, section 6), as is the kind: string-burning silver iodide smoke generators on the ground, used on the afternoons that looked dangerous in the rainy season. Where they stood and when they ran are not known. Here they are placed at random, evenly spread over the banana zone (about 643 km², close to the article's “less than 1000 km²” for a day's seeding). In 1957 the 40 places of 1956 are kept and 10 more are added. Each reshuffle is a different guess.</li>
@@ -179,18 +455,19 @@
   <li><strong>Terrain:</strong> Re:Earth Terrain, <a href="https://terrain.reearth.land/">terrain.reearth.land</a> (code MIT), tileset “mapterhorn-egm08”: the Mapterhorn global elevation model, a blend of several public elevation datasets (CC BY 4.0), with EGM2008 geoid heights (NGA). Elevation is measured from space in recent decades, not in 1956. Which datasets make up Mapterhorn here, and their resolution: to check. Tiles are loaded live; detail grows as you zoom in and averages out peaks from far away (the Sierra shows about 5,340 m, the real summit about 5,700 m). Heights are true scale. The relief shading comes from two fixed lights: a main one from the north-west, about 35° high, and a softer one from the north-east, about 25° high. Slopes facing away from them are darker. They are a drawing aid, not the 1956 sun, and cast no shadows.</li>
   <li><strong>Basemap:</strong> © OpenStreetMap contributors (ODbL), standard tiles from tile.openstreetmap.org, grey and darkened, beyond the edges of the 1956 map.</li>
   <li><strong>3D view:</strong> CesiumJS 1.146.0 (Apache-2.0), loaded from the jsDelivr CDN. The cloud layer sits 10,000 m above the WGS 84 ellipsoid, within about 10 m of sea level here.</li>
+  <li><strong>Layers in the 3D view:</strong> terrain: Re:Earth Terrain (elevation observed from space in recent decades, not 1956). Maps: the 1961 article's study zone map and the 1956 IGAC map (cartographic, archival), laid straight down onto the terrain, slightly see-through. Shading: from two fixed lights, not the real sun. Grid, readings and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red line on the timeline: the rainy season, 21 April to 15 December, after the article (interpretive). Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey. Scale bar: measured across the middle of the view.</li>
+  <li><strong>Story and camera:</strong> the camera moves and the layers are set by each scene; it can be moved by hand only in scene 3.10 (drag to orbit) and in the simulation (5.0), where you can also zoom with the mouse wheel and switch every layer on or off. Drag to move, scroll or right-drag to zoom, Ctrl + drag or middle-drag to tilt and turn. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground. Play moves forward 6 hours every second.</li>
 </ul>
 <p>What this sketch cannot show: where or when clouds were actually seeded, or whether seeding changed anything. ERA5 for 1956–57 rests on few observations (no weather satellites, few stations in this region), and its rain and gusts are the model's own calculation, not measurements. One ERA5 square is wider than the banana zone, so storms, valleys and the slopes of the Sierra are averaged inside each square, and the wind in a square is not the wind at any one generator.</p>
 
 <footer class="site-footer">
-  <p>Cloud seeding in Colombia · Camilo · Realtime Weather working group, Weather Commons</p>
+  <p>Seeds against the wind · Camilo · Realtime Weather working group, Weather Commons</p>
 </footer>
 </main>
 
 <script>
 // ===========================================================================
-// The 3D view. CesiumJS (Apache-2.0) is loaded from the jsDelivr CDN only when this section
-// comes into view.
+// The 3D view. CesiumJS (Apache-2.0) is loaded from the jsDelivr CDN when the page opens.
 const CESIUM_BASE = 'https://cdn.jsdelivr.net/npm/cesium@1.146.0/Build/Cesium/';
 const TERRAIN_URL = 'https://terrain.reearth.land/cesium-mesh/ellipsoid';   // reearth terrain, no key
 
@@ -357,12 +634,12 @@ async function startGlobe() {
   });
 
   // Basemap beyond the 1956 map: OpenStreetMap tiles, made grey and dark.
-  const osm = viewer.imageryLayers.addImageryProvider(new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' }));
+  const osm = osmLayer = viewer.imageryLayers.addImageryProvider(new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' }));
   osm.saturation = 0; osm.brightness = 0.38; osm.contrast = 1.1;
 
   // The 1956 IGAC map of Magdalena, in its own black and white, laid straight down onto the
   // terrain. It is cut into tiles (tools/make_tiles.py), so only the pieces in view load.
-  const igac = viewer.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
+  const igac = igacLayer = viewer.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
     url: 'data/tiles-magdalena-1956/{z}/{x}/{y}.png',
     rectangle: C.Rectangle.fromDegrees(tiles.west, tiles.south, tiles.east, tiles.north),
     minimumLevel: tiles.min_zoom, maximumLevel: tiles.max_zoom,
@@ -380,7 +657,6 @@ async function startGlobe() {
     }));
     map1961.alpha = MAP_ALPHA;
     map1961.show = $('g-1961').checked;
-    $('g-1961').addEventListener('change', () => { map1961.show = $('g-1961').checked; scene.requestRender(); });
   } catch (e) { console.error(e); $('g-1961').disabled = true; }
 
   // Camera: start position, zoom limits, and a box you can't leave.
@@ -404,10 +680,8 @@ async function startGlobe() {
   startSmoke();
 
   // Pointing at the ground or a cloud square shows that cell's values.
-  // Clicking one keeps it selected, with a pulsing outline, until it is clicked again.
-  const mouse = new C.ScreenSpaceEventHandler(scene.canvas);
-  mouse.setInputAction((m) => { hovered = cellIndexAt(m.endPosition); showReadout(); }, C.ScreenSpaceEventType.MOUSE_MOVE);
-  mouse.setInputAction((m) => selectCell(cellIndexAt(m.position)), C.ScreenSpaceEventType.LEFT_CLICK);
+  // Clicking one keeps it selected, with a pulsing outline, until it is clicked again
+  // (watchPointer, in the story part below).
 
   // Scale bar, measured again shortly after the view changes.
   let scaleTimer = null;
@@ -426,13 +700,10 @@ async function startGlobe() {
   $('g-back').addEventListener('click', () => step(-1));
   $('g-fwd').addEventListener('click', () => step(1));
   $('g-play').addEventListener('click', () => (playing ? pause() : play()));
-  $('g-sky').addEventListener('change', () => { sky.show = $('g-sky').checked; scene.requestRender(); });
-  $('g-smoke').addEventListener('change', () => { smoke.points.show = $('g-smoke').checked; if ($('g-smoke').checked) runSmoke(); scene.requestRender(); });
   $('g-lg-bar').style.background = `linear-gradient(to right, ${CLOUD_RAMP.join(',')})`;
-  if (window.matchMedia('(max-width: 700px)').matches) $('g-key').open = false;   // small screens: key folded
-  $('g-legend').hidden = false;
   if (!$('g-status').textContent.startsWith('The terrain')) gs('');
   draw();
+  storyReady();
 }
 
 // ---------------------------------------------------------------------------
@@ -444,13 +715,16 @@ async function addBananaZone() {
   for (const rings of zonePolygons()) {
     const outer = C.Cartesian3.fromDegreesArray(rings[0].flat());
     const holes = rings.slice(1).map((h) => new C.PolygonHierarchy(C.Cartesian3.fromDegreesArray(h.flat())));
-    viewer.entities.add({ name: 'Banana zone', polygon: {
+    // Colours read zoneAlpha, so the zone can fade in and out (fadeZone, in the story part).
+    zoneEntities.push(viewer.entities.add({ name: 'Banana zone', show: false, polygon: {
       hierarchy: new C.PolygonHierarchy(outer, holes),
-      material: red.withAlpha(ZONE_FILL_ALPHA), classificationType: C.ClassificationType.TERRAIN } });
+      material: new C.ColorMaterialProperty(new C.CallbackProperty(() => red.withAlpha(ZONE_FILL_ALPHA * zoneAlpha), false)),
+      classificationType: C.ClassificationType.TERRAIN } }));
     for (const ring of rings) {
-      viewer.entities.add({ name: 'Banana zone', polyline: {
-        positions: C.Cartesian3.fromDegreesArray(ring.flat()), width: 2, material: red,
-        clampToGround: true, classificationType: C.ClassificationType.TERRAIN } });
+      zoneEntities.push(viewer.entities.add({ name: 'Banana zone', show: false, polyline: {
+        positions: C.Cartesian3.fromDegreesArray(ring.flat()), width: 2,
+        material: new C.ColorMaterialProperty(new C.CallbackProperty(() => red.withAlpha(zoneAlpha), false)),
+        clampToGround: true, classificationType: C.ClassificationType.TERRAIN } }));
     }
   }
 }
@@ -518,6 +792,7 @@ function updateGenerators() {
     geometryInstances: instances, classificationType: C.ClassificationType.TERRAIN,
     appearance: new C.PolylineMaterialAppearance({ material: C.Material.fromType('Color', { color: C.Color.fromCssColorString(RED) }) }),
   }));
+  crosses.show = $('g-gens').checked;
   viewer.scene.requestRender();
 }
 
@@ -529,7 +804,7 @@ function addGroundGrid() {
   const lines = [];
   for (let c = 0; c <= g.cols; c++) lines.push([w + c * g.step, n, w + c * g.step, s]);
   for (let r = 0; r <= g.rows; r++) lines.push([w, n - r * g.step, e, n - r * g.step]);
-  viewer.scene.groundPrimitives.add(new C.GroundPolylinePrimitive({
+  gridPrim = viewer.scene.groundPrimitives.add(new C.GroundPolylinePrimitive({
     geometryInstances: lines.map((l) => new C.GeometryInstance({
       geometry: new C.GroundPolylineGeometry({ positions: C.Cartesian3.fromDegreesArray(l), width: 3 }),
     })),
@@ -730,7 +1005,7 @@ function clearSmoke() { if (P) for (let i = 0; i < smoke.max; i++) if (P.alive[i
 function kill(i) { P.alive[i] = 0; smoke.points.get(i).show = false; }
 
 function runSmoke() {
-  const go = smoke.visible && !document.hidden && $('g-smoke').checked && generators.length > 0;
+  const go = smoke.visible && !story.veiled && !document.hidden && $('g-smoke').checked && generators.length > 0;
   if (go && !smoke.running) { smoke.running = true; smoke.last = performance.now(); requestAnimationFrame(tickSmoke); }
   if (!go) smoke.running = false;
 }
@@ -904,12 +1179,309 @@ function updateScale() {
 
 $('g-shuffle').addEventListener('click', () => { if (viewer && era5 && zone) { shufflePool(); clearSmoke(); updateGenerators(); } });
 
-// Load the 3D view only when it comes near the screen.
-new IntersectionObserver((entries, obs) => {
-  if (!entries.some((e) => e.isIntersecting)) return;
-  obs.disconnect();
-  startGlobe().catch((e) => { console.error(e); gs('The 3D view could not start: ' + e.message); });
-}, { rootMargin: '300px' }).observe($('globe-wrap'));
+// ===========================================================================
+// The story. Each scene (a <section data-scene> above) sets the map: how dark the black cover is,
+// which layers are on, which parts of the menu and key show, whether the timeline shows, whether
+// squares can be read and clicked, where the camera goes, and whether you can move it.
+// Settings carry over from one scene to the next unless a scene changes them.
+
+// Camera views. cam(): the camera itself, in degrees and metres above sea level.
+// look(): a camera that looks at a point on the ground from `range` metres away.
+// rect(): straight down, over a rectangle in degrees.
+const cam = (lon, lat, height, heading, pitch) => ({ lon, lat, height, heading, pitch });
+function look(lon, lat, range, heading, pitch) {
+  const h = (heading * Math.PI) / 180, p = (-pitch * Math.PI) / 180;
+  const d = range * Math.cos(p);
+  return cam(lon - (d * Math.sin(h)) / (111320 * Math.cos((lat * Math.PI) / 180)), lat - (d * Math.cos(h)) / 111320,
+             range * Math.sin(p), heading, pitch);
+}
+const rect = (west, south, east, north) => ({ rect: [west, south, east, north] });
+const VIEW = {
+  // 3.1: from above, the whole 1961 article map, a little to the right of the text.
+  above: rect(-76.05, 9.85, -72.62, 11.62),
+  // 3.2: sink and tilt, looking north; then low over the south of the banana zone, and slowly north.
+  tilt: look(-74.12, 10.66, 70000, 0, -42),
+  south: cam(-74.20, 10.33, 8000, 0, -34),
+  north: cam(-74.19, 10.90, 8000, 0, -34),
+  // 3.3: the whole banana zone, the Sierra Nevada behind it, looking north-east.
+  whole: look(-74.27, 10.74, 62000, 38, -26),
+  // 3.4: a little further out.
+  wider: look(-74.27, 10.74, 78000, 38, -26),
+  // 3.5: lower, over the northern part of the zone, looking south-east under the clouds.
+  under: cam(-74.21, 11.06, 4500, 158, -7),
+  // 3.7: tilted a little down, to see the crosses.
+  crosses: cam(-74.21, 11.06, 4500, 158, -17),
+  // 3.8: turning anticlockwise to the south end of the zone, looking north-east.
+  southEnd: cam(-74.37, 10.38, 3000, 45, -5),
+  // 3.9: on into the plumes, looking north.
+  inside: cam(-74.22, 10.56, 2600, 0, 3),
+};
+
+const STORY = [
+  { id: '1.0', veil: 1, ui: false, view: VIEW.above,
+    layers: { map1961: 1, igac: 0, zone: 0, grid: 0, sky: 0, gens: 0, smoke: 0 },
+    menu: [], key: [], timeline: 0, season: 0, cells: 0, camera: 'locked', play: 0 },
+  { id: '2.1' }, { id: '2.2' }, { id: '2.3' },
+  { id: '3.1', veil: 0, ui: true, menu: ['map1961'], layers: { zone: 1 }, moves: [[VIEW.above, 1500]] },
+  { id: '3.2', layers: { map1961: 0, igac: 1 }, moves: [[VIEW.tilt, 3500], [VIEW.south, 4000], [VIEW.north, 16000]] },
+  { id: '3.3', moves: [[VIEW.whole, 4500]] },
+  { id: '3.4', layers: { grid: 1 }, key: ['grid'], timeline: 1, cells: 1, menu: ['map1961', 'about'], moves: [[VIEW.wider, 2500]] },
+  { id: '3.5', layers: { sky: 1 }, key: ['cloud', 'grid'], play: 1, moves: [[VIEW.under, 4500]] },
+  { id: '3.6', season: 1, key: ['cloud', 'grid', 'season'], keyOff: 1 },
+  { id: '3.7', keyOff: 0, layers: { gens: 1 }, menu: ['map1961', 'shuffle', 'about'], moves: [[VIEW.crosses, 2500]] },
+  { id: '3.8', layers: { smoke: 1 }, key: ['cloud', 'grid', 'season', 'smoke'], moves: [[VIEW.southEnd, 22000, 'ccw']] },
+  { id: '3.9', moves: [[VIEW.inside, 15000, 'ccw']] },
+  { id: '3.10', camera: 'orbit', menu: 'all' },
+  { id: '4.1', veil: 0.6, ui: false, camera: 'locked', cells: 0 },
+  { id: '4.2', veil: 1 }, { id: '4.3' }, { id: '4.4' },
+  { id: '5.0', veil: 0, ui: true, camera: 'full', cells: 1, free: true },
+];
+// Each scene's full settings: its own, on top of the scene before.
+(function resolveStory() {
+  let prev = {};
+  for (const s of STORY) {
+    s.state = { ...prev, ...s, layers: { ...(prev.layers || {}), ...(s.layers || {}) } };
+    delete s.state.moves;
+    prev = s.state;
+  }
+})();
+const LAYER_IDS = { map1961: 'g-1961', igac: 'g-igac', zone: 'g-zone', grid: 'g-grid', sky: 'g-sky', gens: 'g-gens', smoke: 'g-smoke' };
+
+const story = { current: null, ready: false, veiled: true, token: 0, cameraMode: 'locked', cells: false, freeVisited: false };
+let osmLayer = null, igacLayer = null, gridPrim = null, zoneEntities = [], zoneAlpha = 0, zoneTarget = 0;
+
+// Scene dots, grouped by chapter.
+function addDots() {
+  let chapter = null;
+  for (const s of STORY) {
+    s.el = document.querySelector(`[data-scene="${s.id}"]`);
+    const a = document.createElement('a');
+    a.href = `#${s.el.id}`;
+    a.innerHTML = `<span>${s.id}</span>`;
+    a.setAttribute('aria-label', `Scene ${s.id}`);
+    if (chapter !== null && s.id.split('.')[0] !== chapter) a.className = 'chapter';
+    chapter = s.id.split('.')[0];
+    a.addEventListener('click', (e) => { e.preventDefault(); goTo(s.id); });
+    $('dots').appendChild(a);
+    s.dot = a;
+  }
+}
+// Jump straight to a scene (no smooth scrolling through all the scenes between).
+function goTo(id) {
+  const el = id === 'sources' ? $('sources') : STORY.find((s) => s.id === id).el;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (id === 'sources' ? 50 : 0), behavior: 'instant' });
+}
+document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(a.dataset.go); }));
+document.querySelectorAll('.scroll-cue, .to-sources').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault(); goTo(a.classList.contains('to-sources') ? 'sources' : '2.1');
+}));
+
+// The scene in charge is the last one whose top has passed 55 % of the window's height.
+function sceneOnScreen() {
+  let cur = STORY[0];
+  for (const s of STORY) if (s.el.getBoundingClientRect().top <= window.innerHeight * 0.55) cur = s;
+  return cur;
+}
+let scrollQueued = false;
+function onScroll() {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => {
+    scrollQueued = false;
+    document.body.classList.toggle('past-header', document.querySelector('.site-header').getBoundingClientRect().bottom < 0);
+    const storyBox = $('story').getBoundingClientRect();
+    document.body.classList.toggle('in-story', storyBox.top < window.innerHeight * 0.5 && storyBox.bottom > window.innerHeight * 0.5);
+    const sourcesOn = $('sources').getBoundingClientRect().top < window.innerHeight * 0.5;
+    const s = sceneOnScreen();
+    document.querySelectorAll('.modes a').forEach((a) => a.classList.toggle('on',
+      sourcesOn ? a.dataset.go === 'sources' : a.dataset.go === (s.id === '5.0' ? '5.0' : '1.0')));
+    if (s !== story.current) enterScene(s);
+  });
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+
+// Scenes fade in when they come on screen and out when they leave.
+const fader = new IntersectionObserver((entries) => {
+  for (const e of entries) e.target.classList.toggle('seen', e.isIntersecting);
+}, { threshold: 0.12 });
+
+function enterScene(s) {
+  const before = story.current;
+  story.current = s;
+  for (const t of STORY) t.dot.classList.toggle('on', t === s);
+  const st = s.state;
+  // Black cover
+  $('veil').style.opacity = st.veil;
+  story.veiled = st.veil >= 1;
+  $('globe-wrap').classList.toggle('ui-off', !st.ui);
+  if (!story.ready) return;
+  applyScene(s, before);
+}
+
+function applyScene(s, before) {
+  const st = s.state, scene = viewer.scene;
+  const order = (x) => (x ? STORY.indexOf(x) : -1);
+  const forward = order(s) > order(before);
+  // Layers. In the free scenes, the layers stay as they were left.
+  if (!st.free || !before || !before.state.free) {
+    for (const [k, id] of Object.entries(LAYER_IDS)) $(id).checked = !!st.layers[k];
+  }
+  // Smoke starts fresh when it first comes on.
+  if (st.layers.smoke && !(before && before.state.layers.smoke)) clearSmoke();
+  applyLayers();
+  // Menu, key, timeline
+  const menu = $('g-menu'), parts = menu.querySelectorAll('[data-part]');
+  parts.forEach((p) => { p.hidden = !(st.menu === 'all' || st.menu.includes(p.dataset.part)); });
+  menu.hidden = !st.menu.length;
+  $('g-key').querySelectorAll('[data-key]').forEach((k) => { k.hidden = !st.key.includes(k.dataset.key) && !st.free; });
+  $('g-legend').hidden = (!st.key.length && !st.free) || !!st.keyOff;
+  $('g-legend').classList.toggle('key-left', !!st.free);
+  $('g-timeline').hidden = !st.timeline && !st.free;
+  $('g-season').hidden = !st.season;
+  // Reading and clicking squares
+  story.cells = !!st.cells;
+  if (!story.cells) { hovered = -1; if (selected >= 0) selectCell(-1); showReadout(); }
+  // Play the timeline from 3.5 on, when arriving from before it; stop it before the timeline shows.
+  if (st.play && forward && before && !before.state.play) { if (!playing) play(); }
+  if (!st.timeline && playing) pause();
+  // Camera
+  setCameraMode(st.camera);
+  story.token++;
+  if (st.free && !story.freeVisited && story.atStart) runMoves([[START, 2500]]);
+  if (st.free) story.freeVisited = true;
+  // Before the map first shows (1.0 to 2.3), wait at the first view under the black cover.
+  if (story.veiled && order(s) < STORY.findIndex((x) => x.id === '3.1')) { setView(resolveView(st.view)); story.atStart = true; }
+  else if (s.moves) { story.atStart = false; runMoves(s.moves); }
+  scene.requestRender();
+}
+
+// Layers on or off, from the checkboxes in the menu.
+function applyLayers() {
+  const on = (k) => $(LAYER_IDS[k]).checked;
+  if (map1961) map1961.show = on('map1961');
+  if (igacLayer) igacLayer.show = on('igac');
+  if (osmLayer) osmLayer.show = on('igac');
+  if (gridPrim) gridPrim.show = on('grid');
+  if (sky) sky.show = on('sky');
+  if (crosses) crosses.show = on('gens');
+  if (smoke.points) smoke.points.show = on('smoke');
+  fadeZone(on('zone'));
+  runSmoke();
+  viewer.scene.requestRender();
+}
+Object.values(LAYER_IDS).forEach((id) => $(id).addEventListener('change', () => { if (viewer) applyLayers(); }));
+
+// The banana zone fades in and out over about 1.4 seconds.
+function fadeZone(show) {
+  zoneTarget = show ? 1 : 0;
+  if (story.zoneFading) return;
+  story.zoneFading = true;
+  let last = performance.now();
+  const tick = (t) => {
+    const stepBy = (t - last) / 1400, gap = zoneTarget - zoneAlpha;
+    last = t;
+    zoneAlpha += Math.sign(gap) * Math.min(stepBy, Math.abs(gap));
+    for (const e of zoneEntities) e.show = zoneAlpha > 0.01;
+    viewer.scene.requestRender();
+    if (zoneAlpha !== zoneTarget) requestAnimationFrame(tick); else story.zoneFading = false;
+  };
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------------------
+// Camera moves. Each move goes from where the camera is to a view, over `ms` milliseconds,
+// turning the shortest way, or anticlockwise ('ccw') when asked. A new scene stops the old moves.
+function resolveView(v) {
+  if (!v.rect) return v;
+  const p = C.Cartographic.fromCartesian(viewer.camera.getRectangleCameraCoordinates(C.Rectangle.fromDegrees(...v.rect)));
+  return cam(C.Math.toDegrees(p.longitude), C.Math.toDegrees(p.latitude), p.height, 0, -90);
+}
+function setView(v) {
+  viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(v.lon, v.lat, v.height),
+    orientation: { heading: C.Math.toRadians(v.heading), pitch: C.Math.toRadians(v.pitch), roll: 0 } });
+}
+function cameraNow() {
+  const c = viewer.camera, p = c.positionCartographic;
+  return cam(C.Math.toDegrees(p.longitude), C.Math.toDegrees(p.latitude), p.height, C.Math.toDegrees(c.heading), C.Math.toDegrees(c.pitch));
+}
+async function runMoves(moves) {
+  const token = story.token;
+  for (const [view, ms, turn] of moves) {
+    if (token !== story.token) return;
+    await moveTo(resolveView(view), ms, turn, token);
+  }
+}
+function moveTo(to, ms, turn, token) {
+  const from = cameraNow();
+  let dh = ((to.heading - from.heading) % 360 + 540) % 360 - 180;            // shortest turn
+  if (turn === 'ccw' && dh > 0) dh -= 360;                                    // anticlockwise from above
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const lh0 = Math.log(Math.max(1, from.height)), lh1 = Math.log(Math.max(1, to.height));
+  const t0 = performance.now();
+  return new Promise((done) => {
+    const tick = (t) => {
+      if (token !== story.token) return done();
+      const k = Math.min(1, (t - t0) / ms), e = ease(k);
+      setView(cam(from.lon + (to.lon - from.lon) * e, from.lat + (to.lat - from.lat) * e, Math.exp(lh0 + (lh1 - lh0) * e),
+                  from.heading + dh * e, from.pitch + (to.pitch - from.pitch) * e));
+      viewer.scene.requestRender();
+      if (k < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+// Camera lock. 'locked': the camera only moves with the story (the mouse wheel scrolls the page);
+// 'orbit': drag to move the camera, while the wheel still scrolls the page; 'full': everything.
+// The map's own mouse and touch handling is skipped by stopping the events before they reach it.
+function setCameraMode(mode) {
+  story.cameraMode = mode;
+  viewer.scene.screenSpaceCameraController.enableInputs = mode !== 'locked';
+  viewer.scene.canvas.style.touchAction = mode === 'locked' ? 'pan-y' : 'none';
+  $('globe-wrap').classList.toggle('locked', mode === 'locked');
+}
+function watchPointer() {
+  const wrap = $('globe-wrap'), canvas = viewer.scene.canvas;
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return new C.Cartesian2(e.clientX - r.left, e.clientY - r.top); };
+  // Reading a square under the pointer, and clicking to select it.
+  let down = null, hoverPos = null;
+  wrap.addEventListener('pointermove', (e) => {
+    if (e.target !== canvas || !story.cells || !era5) return;
+    if (!hoverPos) requestAnimationFrame(() => { hovered = cellIndexAt(hoverPos); hoverPos = null; showReadout(); });
+    hoverPos = at(e);
+  }, { capture: true });
+  wrap.addEventListener('pointerdown', (e) => { if (e.target === canvas) down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { capture: true });
+  wrap.addEventListener('pointerup', (e) => {
+    if (!down || e.target !== canvas) return;
+    const still = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && performance.now() - down.t < 600;
+    down = null;
+    if (still && story.cells && era5) selectCell(cellIndexAt(at(e)));
+  }, { capture: true });
+  // Stop the map's own handling when the camera is locked (and the wheel, in 'orbit').
+  for (const type of ['wheel', 'pointerdown', 'mousedown', 'touchstart', 'dblclick']) {
+    wrap.addEventListener(type, (e) => {
+      if (e.target !== canvas) return;
+      if (story.cameraMode === 'locked' || (story.cameraMode === 'orbit' && type === 'wheel')) e.stopPropagation();
+    }, { capture: true });
+  }
+}
+
+// Called once the map and the ERA5 data are ready.
+function storyReady() {
+  story.ready = true;
+  watchPointer();
+  const s = story.current || sceneOnScreen();
+  story.current = null;
+  enterScene(s);
+}
+
+addDots();
+document.querySelectorAll('.scene').forEach((el) => fader.observe(el));
+onScroll();
+
+// Start the 3D view straight away: it waits under the black cover until scene 3.1.
+startGlobe().catch((e) => { console.error(e); gs('The 3D view could not start: ' + e.message); });
 </script>
 </body>
 </html>
