@@ -27,8 +27,7 @@
     "src": "media/a2-instagram-blitz-kaiser-2025.png",
     "caption": "Instagram post by blitz.kaiser about Schwarze Pumpe, 20 June 2025.",
     "alt": "Screenshot of an Instagram post: a photograph of the two cooling towers of Schwarze Pumpe releasing clouds behind houses, with a long caption calling the power station a myth, a symbol and a giant monster.",
-    "kind": "quoted",
-    "credit": "Credit to come"
+    "kind": "quoted"
   },
   {
     "page": "a2",
@@ -36,8 +35,7 @@
     "src": "media/a2-instagram-felix89-dd-2020.png",
     "caption": "Instagram post by felix89_dd: ‘Wolken-Produktionsstätte Schwarze Pumpe’ (cloud production site Schwarze Pumpe), 12 October 2020.",
     "alt": "Screenshot of an Instagram post: a sunset photograph of a huge cloud rising from the cooling towers of Schwarze Pumpe, captioned 'Wolken-Produktionsstätte Schwarze Pumpe'.",
-    "kind": "quoted",
-    "credit": "Credit to come"
+    "kind": "quoted"
   },
   {
     "page": "a3",
@@ -76,15 +74,36 @@
     "source": "https://www.dwd.de/DE/wetter/thema_des_tages/2018/2/6.html"
   },
   {
-    "page": "a3",
+    "page": "a1",
     "type": "article",
-    "src": "media/a3-jaxa-2021-09-28-floods-germany-belgium.jpg",
-    "headline": "The floods caused by heavy rainfall in Germany and Belgium – increase of heavy rainfall under climate change",
-    "caption": "JAXA’s satellite rain data (GSMaP, GPM) show that western Germany and Belgium received more than 75 mm in three days, 12–14 July 2021, about as much as a normal July brings in a whole month. JAXA links such extremes to the IPCC’s finding (AR6, 2021) that heavy rainfall is becoming more frequent and intense, and calls for continued observation from space.",
-    "alt": "Screen grab of the JAXA Earth-graphy article on the July 2021 floods in Germany and Belgium, with a satellite rainfall map of Europe.",
+    "src": "media/a1-dpa-2024-07-09-schwarze-pumpe-clouds.jpg",
+    "headline": "Kraftwerk Schwarze Pumpe produziert Milliarden Kilowattstunden Strom",
+    "caption": "dpa fact-checks a video from Spremberg claiming that the Schwarze Pumpe power station makes clouds instead of electricity, and that these clouds drift across the country and bring rain. Verdict: false. The clouds are warm, humid air from the cooling towers condensing; a climate scientist (TU Delft) says they could at most cause light local drizzle, not the heavy rain of the months before.",
+    "alt": "Screen grab of the dpa fact-check page 'Kraftwerk Schwarze Pumpe produziert Milliarden Kilowattstunden Strom', with a photo of the power station.",
     "kind": "quoted",
-    "credit": "JAXA Earth Observation Research Center, Earth-graphy",
-    "date": "2021-09-28",
-    "source": "https://earth.jaxa.jp/en/earthview/2021/09/28/6341/index.html"
+    "credit": "dpa-Faktencheck",
+    "date": "2024-07-09",
+    "source": "https://dpa-factchecking.com/germany/240705-99-643600/"
+  },
+  {
+    "page": "a1",
+    "type": "link",
+    "src": "link:mimikama-wolkenkraftwerk",
+    "headline": "Mimikama: ‘Wolkenkraftwerk’ Schwarze Pumpe",
+    "caption": "A fact-check by Mimikama on the ‘cloud power station’ claim. (Headline, summary and screen grab to add: the page could not be read automatically.)",
+    "kind": "quoted",
+    "credit": "Mimikama",
+    "source": "https://www.mimikama.org/wolkenkraftwerk-schwarze-pumpe/"
+  },
+  {
+    "page": "a1",
+    "type": "article",
+    "src": "media/a1-mit-ccs-schwarze-pumpe-oxyfuel.jpg",
+    "headline": "Schwarze Pumpe Fact Sheet: Carbon Dioxide Capture and Storage Project",
+    "caption": "Vattenfall’s 30 MW pilot plant at Schwarze Pumpe (built 2007, running from 2008, completed in May 2014) burned lignite and tested oxyfuel and post-combustion capture, about 75,000 t of CO₂ a year. The CO₂ was to be trucked 400 km to the Altmark and injected into a depleted natural-gas field. In May 2014 Vattenfall announced it was ending all its CCS research.",
+    "alt": "Screen grab of the MIT CCS Project Database page 'Schwarze Pumpe Fact Sheet: Carbon Dioxide Capture and Storage Project'.",
+    "kind": "quoted",
+    "credit": "Carbon Capture and Sequestration Technologies @ MIT, CCS Project Database (kept online as a reference, not updated since 2016)",
+    "source": "https://sequestration.mit.edu/tools/projects/vattenfall_oxyfuel.html"
   }
 ]

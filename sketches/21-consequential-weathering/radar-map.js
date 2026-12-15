@@ -5,8 +5,8 @@
 // Wind: measured every 10 minutes at four DWD stations, spread over the map by distance weighting and
 // blended in time; drawn as streaks (after sketch 04's currents) and as a small indicator, bottom left.
 // Black dots: particles from the cooling towers, carried by that wind. Synthetic.
-// The view can be zoomed (wheel, pinch), moved (drag) and tilted (right-drag or Shift-drag; two fingers up
-// or down on a touch screen); Reset view undoes both. The playback can be slowed down.
+// The view can be turned and tilted (drag), moved (right-drag or Shift-drag; two fingers on a touch screen) and
+// zoomed (wheel, pinch), as on A · I; Reset view undoes all three. The playback can be slowed down.
 // Data: images/radar-map/ (scripts/make_radar_map.py).
 
 (() => {
@@ -51,7 +51,9 @@
   let playing = !still, visible = false, raf = 0, last = 0, frameShown = -1, looping = false;
   let W = 0, H = 0, k = 1, dpr = 1;       // canvas size in device pixels; px per km at zoom 1
   let z = 1, cx = 0, cy = 0;              // zoom, and the map point (km) at the centre of the view
-  let tilt = 0;                           // degrees, 0-60
+  let modelReady = false;
+  box.addEventListener('rmap:model-ready', () => { modelReady = true; });
+  let tilt = 0, turn = 0;                 // degrees: tilt 0-60; turn all the way round
 
   // radar colours from the QGIS style: linear between the stops, transparent below the first
   let STOPS = [];
@@ -251,8 +253,9 @@
     }
     dots.forEach((d, l) => { g.fillStyle = `rgba(0,0,0,${(0.9 * (1 - l / PL)).toFixed(3)})`; g.fill(d); });
     drawFocus(g);
-    drawMarker(g);
+    if (!modelReady) drawMarker(g);   // the 3D model (radar-model.js) stands in for the cross once it has loaded
     drawWindIndicator(g);
+    box.dispatchEvent(new CustomEvent('rmap:view', { detail: { plantX: px(M.plant.x) / dpr, plantY: py(M.plant.y) / dpr, pxPerKm: sc() / dpr, cssW: W / dpr, cssH: H / dpr, left: base.offsetLeft, top: base.offsetTop, tilt, turn } }));
   }
 
   function focusAt(m) {     // each 5-minute frame has its own box; it jumps with the radar, no blending
@@ -362,7 +365,7 @@
     tl.setAttribute('aria-valuenow', String(Math.round(t)));
     tl.setAttribute('aria-valuetext', `${M.radar.times_utc[fi]} UTC`);
     const ph = phaseAt(t), P = PHASES[ph];
-    phaseEl.innerHTML = `<b>${ph + 1}</b> · ${hhmm(P.from)}–${hhmm(P.to)} UTC · ${P.text}`;
+    if (phaseEl.dataset.ph !== String(ph)) { phaseEl.dataset.ph = String(ph); phaseEl.innerHTML = `<b>${ph + 1}</b> · ${hhmm(P.from)}–${hhmm(P.to)} UTC · ${P.text}`; placePhase(); }
     drawTimeline();
     if (!looping) drawFx();
   }
@@ -397,6 +400,17 @@
   });
 
   // timeline, after sketch 04's (colours inverted): 15-minute ticks, hour labels, the four phases ---------
+  // the description of the current phase sits under its part of the timeline (from where the phase begins,
+  // kept inside the map's width)
+  function placePhase() {
+    const ph = +phaseEl.dataset.ph || 0, P = PHASES[ph], cw = tl.clientWidth;
+    if (!cw || !P) return;
+    const x = 18 + (P.from / total()) * (cw - 36);
+    const left = tl.getBoundingClientRect().left - box.getBoundingClientRect().left + x;
+    phaseEl.style.marginLeft = '0px';
+    const w = phaseEl.offsetWidth, max = box.clientWidth - w;
+    phaseEl.style.marginLeft = Math.max(0, Math.min(max, left - 10)) + 'px';
+  }
   function drawTimeline() {
     const d = Math.min(2, devicePixelRatio || 1), cw = tl.clientWidth, chh = tl.clientHeight;
     if (!cw) return;
@@ -487,49 +501,63 @@
     redraw();
   }
   const toCanvas = (e) => { const r = base.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-  base.addEventListener('wheel', (e) => { e.preventDefault(); const [X, Y] = toCanvas(e); zoomAt(Math.exp(-e.deltaY * 0.0015), X, Y); }, { passive: false });
-  base.addEventListener('dblclick', (e) => { const [X, Y] = toCanvas(e); zoomAt(2, X, Y); });
-  const setTilt = (deg) => {
-    tilt = Math.max(0, Math.min(60, deg));
+  const atPointer = (e) => (turned() ? [W / 2, H / 2] : toCanvas(e));   // turned or tilted: zoom at the middle
+  base.addEventListener('wheel', (e) => { e.preventDefault(); const [X, Y] = atPointer(e); zoomAt(Math.exp(-e.deltaY * 0.0015), X, Y); }, { passive: false });
+  base.addEventListener('dblclick', (e) => { const [X, Y] = atPointer(e); zoomAt(2, X, Y); });
+  // turning and tilting (as on A · I and in sketch 04): the map, drawn flat as before, is turned and leant back
+  // as a whole in 3D (CSS), around the middle of the view
+  const setView = (tiltDeg, turnDeg) => {
+    tilt = Math.max(0, Math.min(60, tiltDeg)); turn = turnDeg;
     stage.style.setProperty('--tilt', tilt + 'deg');
-    stage.classList.toggle('tilted', tilt > 0);
+    stage.style.setProperty('--turn', turn + 'deg');
+    stage.classList.toggle('tilted', tilt > 0 || Math.round(turn) % 360 !== 0);
   };
-  page.querySelector('.rmap-reset').addEventListener('click', () => { viewTouched = false; startView(); setTilt(0); zoomAt(1, W / 2, H / 2); viewTouched = false; });
-  base.addEventListener('contextmenu', (e) => e.preventDefault());   // right-drag tilts
-  // drag to move; right-drag or Shift-drag to tilt; two fingers: pinch to zoom, move up or down to tilt
+  const setTilt = (deg) => setView(deg, turn);
+  page.querySelector('.rmap-reset').addEventListener('click', () => { viewTouched = false; startView(); setView(0, 0); zoomAt(1, W / 2, H / 2); viewTouched = false; });
+  base.addEventListener('contextmenu', (e) => e.preventDefault());   // right-drag moves
+  // drag to turn (left-right) and tilt (up-down); right-drag or Shift-drag to move; two fingers: pinch to zoom
+  // and move together to move the map. Pointer movements are taken in screen pixels and turned back by the map's
+  // turn, so the map follows the hand.
   const pointers = new Map();
-  let pinch0 = 0, tilting = false;
+  let pinch0 = 0, mid0 = null, moving = false;
+  const turned = () => tilt > 0 || Math.round(turn) % 360 !== 0;
+  function panScreen(dx, dy) {     // screen px (css) -> move the view
+    const a = -turn * Math.PI / 180, k = dpr / sc();
+    const ux = dx * Math.cos(a) - dy * Math.sin(a), uy = (dx * Math.sin(a) + dy * Math.cos(a)) / Math.max(Math.cos(tilt * Math.PI / 180), 0.4);
+    viewTouched = true;
+    cx -= ux * k; cy -= uy * k;
+    clampView(); redraw();
+  }
   base.addEventListener('pointerdown', (e) => {
-    pointers.set(e.pointerId, toCanvas(e));
-    tilting = e.button === 2 || e.shiftKey;
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    moving = e.button === 2 || e.shiftKey || e.altKey;
     try { base.setPointerCapture(e.pointerId); } catch (err) { /* fine without */ }
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); mid0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    base.style.cursor = 'grabbing';
   });
   base.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId), cur = toCanvas(e);
+    const prev = pointers.get(e.pointerId), cur = [e.clientX, e.clientY];
     pointers.set(e.pointerId, cur);
+    const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
     if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch0) zoomAt(d / pinch0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-      pinch0 = d;
-      setTilt(tilt - (cur[1] - prev[1]) / dpr * 0.25);    // both fingers up: tilt back
-    } else if (tilting) {
-      setTilt(tilt - (cur[1] - prev[1]) / dpr * 0.35);    // drag up: tilt back
+      const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (pinch0) zoomAt(d / pinch0, W / 2, H / 2);
+      if (mid0) panScreen(mid[0] - mid0[0], mid[1] - mid0[1]);
+      pinch0 = d; mid0 = mid;
+    } else if (moving) {
+      panScreen(dx, dy);
     } else {
-      viewTouched = true;
-      cx -= (cur[0] - prev[0]) / sc(); cy -= (cur[1] - prev[1]) / sc();
-      clampView(); redraw();
-      base.style.cursor = 'grabbing';
+      setView(tilt - dy * 0.3, turn + dx * 0.35);
     }
   });
-  const up = (e) => { pointers.delete(e.pointerId); pinch0 = 0; tilting = false; base.style.cursor = 'grab'; };
+  const up = (e) => { pointers.delete(e.pointerId); pinch0 = 0; mid0 = null; if (!pointers.size) { moving = false; base.style.cursor = 'grab'; } };
   base.addEventListener('pointerup', up);
   base.addEventListener('pointercancel', up);
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(box);
   new ResizeObserver(() => { if (M && n) { size(); redraw(); } }).observe(stage);
-  new ResizeObserver(() => { if (M && n) drawTimeline(); }).observe(tl);
+  new ResizeObserver(() => { if (M && n) { drawTimeline(); placePhase(); } }).observe(tl);
 
   // load ------------------------------------------------------------------------------------------
   const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
