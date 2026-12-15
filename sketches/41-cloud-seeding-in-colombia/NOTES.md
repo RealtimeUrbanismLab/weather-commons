@@ -7,7 +7,6 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - Phone layout of the story: the text boxes cover most of the map; check and adjust.
 - Check the smoke rule's guesses (rise, stirring, washout in `SMOKE`) against the article and other sources on silver iodide generators.
 - Check with the AMS whether the article excerpts can be published on the public site.
-- Full titles and authors of the Medellín (J. Appl. Meteor. 1965) and Buenaventura (Water Resources Research 1966) articles linked in 4.2.
 - Lab member: put the original GeoTIFFs (1961 article map, 1956 IGAC map) on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
 
 ## Decisions
@@ -58,3 +57,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-15: decree cited as published in the Diario Oficial, 7 May 1956, p. 448 (scanner unknown). 2.2: decree larger and next to the text, which stays on screen. 3.7: camera moved about 4 km to the right. 3.8: text held near the top.
 - 2026-12-15: IGAC map: Creative Commons licence, confirmed by Camilo. Ready for a pull request to the shared site, with the AMS permission noted as pending.
 - 2026-12-15: script v004: links in 2.3 (the article) and 4.2 (Medellín, Buenaventura), new wording in 4.2, 4.3 on the left, new 4.4, new 4.5 ending with the last question centred and larger. Sources and limits on the left with a Further research possibilities column on the right. IGAC map: CC BY 4.0, with the Colombia en Mapas link.
+- 2026-12-15: full citations (titles, authors) of the Medellín and Buenaventura articles in Sources and limits and the README, from Camilo.
