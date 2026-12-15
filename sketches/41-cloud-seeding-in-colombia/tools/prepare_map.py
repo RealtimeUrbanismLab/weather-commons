@@ -1,9 +1,9 @@
-"""Turn the georeferenced map (GeoTIFF) into an inverted PNG for the page.
+"""Turn the georeferenced map (GeoTIFF) into a black and white PNG for the page.
 
 Usage:
     python3 tools/prepare_map.py path/to/bams-1520-0477-42_4_265-2_modified.tif
 
-Writes data/map-1961-geo.png (paper black, lines white, re-mapped row by row to even
+Writes data/map-1961-geo.png (paper white, lines black, as printed, re-mapped row by row to even
 steps of latitude, for the 3D view) and data/map-1961.json
 (the corners in degrees, read from the GeoTIFF tags). Needs Pillow only.
 
@@ -16,7 +16,7 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent.parent
 R = 6378137.0  # Web Mercator sphere radius, metres
@@ -41,11 +41,10 @@ def main(src):
     w, h = im.size
     x1, y1 = x0 + w * sx, y0 - h * sy
 
-    # Invert: dark ink becomes white, white paper becomes black.
-    grey = ImageOps.invert(im.convert("L"))
-    # Push the faint paper tone to pure black and stretch the lines to full white.
-    floor = 24
-    grey = grey.point(lambda v: 0 if v <= floor else round((v - floor) * 255 / (255 - floor)))
+    # Not inverted: paper stays white and ink stays black, as printed.
+    # Push the faint paper tone to pure white and stretch the lines to full black.
+    top = 231
+    grey = im.convert("L").point(lambda v: 255 if v >= top else round(v * 255 / top))
 
     out = HERE / "data"
     out.mkdir(exist_ok=True)
