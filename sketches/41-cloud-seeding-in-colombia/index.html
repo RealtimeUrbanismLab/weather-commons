@@ -40,7 +40,12 @@
   #globe-wrap { position: relative; width: 100vw; margin: 16px 0 8px calc(50% - 50vw); max-width: none; }
   #globe { height: 88vh; min-height: 520px; background: #111; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #globe-wrap .g-menu { position: absolute; top: 10px; right: 10px; z-index: 2; }
-  #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; max-height: calc(100% - 130px); overflow-y: auto; }
+  /* The key: only the part that folds scrolls; its title and the ERA5 readings below always show. */
+  #globe-wrap .g-legend { position: absolute; bottom: 96px; left: 10px; z-index: 2; max-height: calc(100% - 130px); }
+  #globe-wrap .g-legend:not([hidden]) { display: flex; flex-direction: column; }
+  #g-key { min-height: 0; overflow-y: auto; }
+  #g-key summary { position: sticky; top: 0; background: #0b0b0b; padding-bottom: 4px; z-index: 1; }
+  #globe-wrap .g-legend .readout { flex-shrink: 0; }
   /* CesiumJS credits, moved to the top left (the timeline is at the bottom). Only the links catch
      the mouse, so the strip never blocks dragging the view. */
   #globe-wrap .cesium-viewer-bottom { opacity: .8; top: 8px !important; bottom: auto !important; left: 10px !important; right: auto !important; height: auto !important; width: auto !important; pointer-events: none; }

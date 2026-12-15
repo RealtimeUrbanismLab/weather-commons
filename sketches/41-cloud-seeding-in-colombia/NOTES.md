@@ -50,3 +50,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-14: smoke tuned with Camilo: burner rise 2.4 m/s, steady rise 0.6 m/s (tops about 4–6 km), more stirring again so plumes mix.
 - 2026-12-14: cloud squares more see-through (35 %); the view starts about 5 km up, south-west of the banana zone, looking north-east.
 - 2026-12-15: the 1961 article map shown as printed (not inverted). Red line on the timeline for the rainy season, April to December. Click a square to select it: pulsing green outline on the ground and in the sky, readings kept in the key in green. Scale bar at the bottom right. The key scrolls when it is taller than the view.
+- 2026-12-15: in the key, only the folding part scrolls, with its title pinned; the ERA5 readings below always show.
