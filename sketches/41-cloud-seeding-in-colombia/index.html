@@ -127,6 +127,14 @@
   .fig { pointer-events: auto; margin: 0; max-width: 44vw; display: table; }
   .fig img { display: block; max-width: 100%; height: auto; max-height: 72vh; width: auto; background: #fff; }
   .fig.tall img { max-height: 76vh; }
+  /* 2.2: the decree large enough to read (taller than the window, so the scene scrolls longer),
+     close to the text, which stays on screen while the decree scrolls past. */
+  .scene.decree { justify-content: center; align-items: flex-start; gap: 36px; padding-top: 70px; }
+  .scene.decree .fig.tall { max-width: none; }
+  .scene.decree .fig.tall img { max-height: none; width: min(46vw, 720px); }
+  .scene.decree .sticky { top: 30vh; }
+  /* 3.8: the text held near the top. */
+  #scene-3-8 .sticky { top: 80px; }
   .fig.wide { max-width: 50vw; }
   .fig figcaption { display: table-caption; caption-side: bottom; margin-top: 0; padding: 6px 10px; background: rgba(0,0,0,.82); color: #ccc; font-size: 13px; line-height: 1.4; }
   .column .fig { max-width: 100%; align-self: flex-start; }
@@ -305,12 +313,12 @@
   </div>
 </section>
 
-<section class="scene split" id="scene-2-2" data-scene="2.2">
+<section class="scene split decree" id="scene-2-2" data-scene="2.2">
   <figure class="fig tall">
     <img src="img/decree-0937-1956.webp" width="1060" height="1942" loading="lazy" alt="Decree number 0937 of 1956, 20 April, establishing a quota for the defence of the banana industry, signed in Bogotá by General Gustavo Rojas Pinilla and the minister of government, Lucio Pabón Núñez.">
-    <figcaption>Decreto número 0937 de 1956 (20 April 1956), “que establece una cuota para la defensa de la industria bananera”. Presidency of the Republic of Colombia.</figcaption>
+    <figcaption>Decreto número 0937 de 1956 (20 April 1956), “que establece una cuota para la defensa de la industria bananera”. <em>Diario Oficial</em> (Colombia), 7 May 1956, p. 448.</figcaption>
   </figure>
-  <div class="card">
+  <div class="card sticky">
     <p>Following the New York project, Howell expanded his commercial cloud seeding programmes in the US, the Caribbean, and Latin America, arriving later to the department of Magdalena for what he and his associate Manuel E. López would title <strong>“The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956-57”</strong></p>
     <p>The project was funded by a tax imposed that same year on banana exports paid by growers by decree under the military dictatorship of General Rojas Pinilla, which cites how “some scientific groups have offered to combat through technical means the intensity of winds which destroy the banana plantations of Magdalena”.</p>
   </div>
@@ -446,7 +454,7 @@
 <h2>Sources and limits</h2>
 <ul>
   <li><strong>Article:</strong> Manuel E. López and Wallace E. Howell, “The Campaign Against Windstorms in the Banana Plantations Near Santa Marta, Colombia, 1956–57”, <em>Bulletin of the American Meteorological Society</em> 42, no. 4 (April 1961): 265–274. © American Meteorological Society. The story shows five excerpts of it, each with its page: the title and abstract (p. 265), Fig. 4 (p. 269), section 6 and the “250 generator-hours” passage (p. 273) and Fig. 5 (p. 274). Its study zone map is the first map in the 3D view (georeferenced by Camilo in Web Mercator, 164.9 m pixels, 75.04–72.81°W, 9.94–11.55°N; cleaned of its faint paper tone and re-mapped to even steps of latitude by <code>tools/prepare_map.py</code>). Permission to publish the excerpts and the map: to check with the AMS.</li>
-  <li><strong>Decree:</strong> Decreto número 0937 de 1956 (20 April 1956), “que establece una cuota para la defensa de la industria bananera”, signed by General Gustavo Rojas Pinilla and Lucio Pabón Núñez (archival). The quotation in the story is Camilo's translation. Where the scan comes from: to add.</li>
+  <li><strong>Decree:</strong> Decreto número 0937 de 1956 (20 April 1956), “que establece una cuota para la defensa de la industria bananera”, signed by General Gustavo Rojas Pinilla and Lucio Pabón Núñez (archival). Published in the <em>Diario Oficial</em> (Colombia), Monday 7 May 1956, p. 448. The image is from a scan of that page; who scanned it is not known. The quotation in the story is Camilo's translation.</li>
   <li><strong>Website cited in scene 4.3:</strong> <a href="https://sembrandolluvia.com/#prediccion">sembrandolluvia.com</a>, a 2026 website on cloud seeding in Colombia that cites Howell's studies. Not read or checked from this sketch.</li>
   <li><strong>Map:</strong> archival map (cartographic), Instituto Geográfico Agustín Codazzi (IGAC), <em>Mapa preliminar del departamento del Magdalena</em>, 1956. Cropped and georeferenced by Camilo (Web Mercator, 25 m pixels, 74.94–72.93°W, 9.60–11.46°N), December 2026. Original colours, drawn slightly see-through (85 %) so it darkens a little over the dark basemap. Cut into web map tiles with 16 grey levels (<code>tools/make_tiles.py</code>). Permission to publish: to check with IGAC.</li>
   <li><strong>Weather:</strong> ERA5 hourly reanalysis (reanalysed), ECMWF / Copernicus Climate Change Service, served by the Open-Meteo historical weather API (models=era5, no terrain correction). Licence: CC BY 4.0. Grid 0.25° (about 28 km); the model itself runs at about 31 km. Every 6 hours through 1956 and 1957: rain is the 6-hour total, gust the 6-hour maximum; wind speed, wind direction and cloud cover are the value at that moment, wind at 10 m above the ground. Nothing is smoothed. Download date and details: <code>data/era5-1956-57.json</code> and <code>tools/fetch_era5.py</code>.</li>
@@ -1210,8 +1218,8 @@ const VIEW = {
   wider: look(-74.27, 10.74, 78000, 38, -26),
   // 3.5: lower, over the northern part of the zone, looking south-east under the clouds.
   under: cam(-74.21, 11.06, 4500, 158, -7),
-  // 3.7: tilted a little down, to see the crosses.
-  crosses: cam(-74.21, 11.06, 4500, 158, -17),
+  // 3.7: tilted a little down and moved about 4 km to the right, to centre the crosses and the zone.
+  crosses: cam(-74.244, 11.046, 4500, 158, -17),
   // 3.8: turning anticlockwise to the south end of the zone, looking north-east.
   southEnd: cam(-74.37, 10.38, 3000, 45, -5),
   // 3.9: on into the plumes, looking north.
