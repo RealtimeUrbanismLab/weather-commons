@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      05 · Asymmetric Atmosphere: Downstream Effects of Marine Cloud Brightening
+      · Realtime Weather
+    </title>
+    <!-- style.css is the shared Realtime Weather look, copied into this folder. Page styles below it. -->
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Colours. Change them here; the model, legend and About section read these values.
+         --sel-map: the hovered or selected tipping element (its walls, and the ground behind its name);
+         --sel-ink: the colour of its name on that ground;
+         --sel: the mark under its name in the panel;
+         --gloss: the box round a defined term in the About section and the line to its definition;
+         --gloss-line: the width of both, in pixels;
+         --brightened-edge: the grey-blue edge of the frame round brightened regions; --brightened-text: their labels. */
+      :root {
+        /* The original yellow-green and green, at about 60% of their saturation. */
+        --sel-map: #dbeab8;
+        --sel-ink: #000000;
+        --sel: #aec575;
+        --gloss: #aec575;
+        --gloss-line: 1.5;
+        --brightened-edge: #5f7590; /* grey-blue */
+        --brightened-text: #2f4057;
+      }
+
+      main.app {
+        max-width: none;
+        padding: 16px 16px 16px;
+      }
+      main.app > * {
+        max-width: none;
+      }
+
+      /* The shared site header slides in when you scroll up or move the pointer to the top of the window. */
+      main.app .site-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        margin: 0;
+        padding: 14px 16px 10px;
+        background: var(--bg);
+        transform: translateY(-100%);
+        transition: transform 0.2s ease;
+      }
+      main.app .site-header.shown,
+      main.app .site-header:focus-within {
+        transform: none;
+      }
+
+      .titlebar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 20px;
+      }
+      .titlebar h1 {
+        font-size: 34px;
+        line-height: 1.1;
+        margin: 0;
+      }
+      .titlebar h1 .subtitle {
+        display: block;
+        margin-top: 4px;
+        font-size: 21px;
+        font-weight: 400;
+        letter-spacing: 0;
+        color: var(--muted);
+      }
+      /* The summary under the title: two columns on wide screens, with room before the buttons. */
+      .titlebar p {
+        margin: 12px 0 30px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+        max-width: 50rem;
+        column-count: 2;
+        column-gap: 32px;
+      }
+      @media (max-width: 900px) {
+        .titlebar p {
+          column-count: 1;
+          margin-bottom: 20px;
+        }
+      }
+      a.plain,
+      button.plain {
+        font: 14px var(--font);
+        padding: 4px 12px;
+        cursor: pointer;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        text-decoration: none;
+      }
+      a.plain:hover,
+      button.plain:hover {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 18px;
+        margin: 14px 0 0;
+        font-size: 15px;
+      }
+      .controls .group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .controls .group > span {
+        margin-right: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .controls .group button {
+        font: 14px var(--font);
+        padding: 4px 12px;
+        cursor: pointer;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--line);
+      }
+      .controls .group button + button {
+        border-left: 0;
+      }
+      .controls .group button[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      /* The colour key for the map, beside the buttons that choose what it shows. */
+      .colorkey {
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .colorkey[hidden] {
+        display: none;
+      }
+      .colorkey .bar {
+        grid-auto-columns: 18px;
+        margin-top: 15px;
+      }
+
+      /* ---------- the model ----------
+         .scene spans the window's width and holds two canvases: the model, drawn with WebGL (app.js), and a flat
+         layer on top for the height scale and compass. Its height is set in app.js to fit the opening view. */
+      .scene {
+        position: relative;
+        margin: 14px -16px 0;
+        height: 56vw;
+        overflow: hidden;
+        background: var(--soft);
+      }
+      .scene canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        border: 0;
+      }
+      #gl {
+        cursor: grab;
+        touch-action: pan-y;
+      }
+      #gl.dragging {
+        cursor: grabbing;
+      }
+      #gl:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: -2px;
+      }
+      #ov {
+        pointer-events: none;
+      }
+      /* Named views, as in a modelling program. */
+      .views {
+        position: absolute;
+        top: 12px;
+        left: 16px;
+        display: flex;
+        gap: 14px;
+        font-size: 13px;
+      }
+      .views button {
+        all: unset;
+        cursor: pointer;
+        color: var(--muted);
+      }
+      .views button[aria-pressed="true"] {
+        color: var(--fg);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .views button:hover,
+      .views button:focus-visible {
+        color: var(--fg);
+      }
+      /* The axis on the model's right: tipping elements at the height of their boxes. Placed by app.js. */
+      .axis {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .ax-title {
+        position: absolute;
+        left: 0;
+        top: 0;
+        margin: 0;
+        width: 220px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .ax-title span {
+        display: block;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .alab {
+        all: unset;
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 16px;
+        padding: 0 4px;
+        font-size: 12px;
+        line-height: 16px;
+        white-space: nowrap;
+        cursor: pointer;
+        pointer-events: auto;
+        background: color-mix(in srgb, var(--soft) 75%, transparent);
+      }
+      .alab .av {
+        display: inline-block;
+        min-width: 3.9em;
+        margin-right: 4px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .alab.flat {
+        color: var(--muted);
+      }
+      .alab.on {
+        background: var(--sel-map);
+        color: var(--sel-ink);
+      }
+      .alab.on .av {
+        color: var(--sel-ink);
+      }
+      .alab:focus-visible {
+        outline: 1px solid var(--fg);
+      }
+      /* On narrow screens the same ranking is a list below the map. Rows are placed and moved by app.js. */
+      .stage {
+        position: relative;
+      }
+      /* On wide screens the details of the selected tipping element open in a column on the model's right, like an
+         inspector in a modelling program: the column grows from nothing and the model narrows with it, keeping its
+         height. On narrow screens the details follow the model. */
+      @media (min-width: 901px) {
+        .stage {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 0px;
+          align-items: start;
+          margin: 14px -16px 0;
+          transition: grid-template-columns 0.45s cubic-bezier(0.3, 0, 0.2, 1);
+        }
+        .stage.open {
+          grid-template-columns: minmax(0, 1fr) 232px;
+        }
+        .stage > .scene {
+          margin: 0;
+        }
+        .stage > .panel {
+          margin: 0;
+          padding: 0;
+          border-top: 0;
+          max-width: none;
+          min-width: 0;
+          background: var(--soft);
+          box-shadow: inset 1px 0 0
+            color-mix(in srgb, var(--fg) 14%, transparent);
+          overflow: hidden auto;
+        }
+        .stage > .panel > .pin {
+          box-sizing: border-box;
+          width: 232px;
+          padding: 12px 14px 16px;
+        }
+      }
+      @media (max-width: 900px) {
+        .stage:not(.open) > .panel {
+          display: none;
+        }
+      }
+      .rank {
+        margin: 12px 0 0;
+        font-size: 13px;
+      }
+      @media (min-width: 901px) {
+        .rank {
+          display: none;
+        }
+      }
+      .rank h2 {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: 13px;
+      }
+      .rank-sub {
+        margin: 2px 0 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .rank-list {
+        position: relative;
+      }
+      .rhead,
+      .rrow {
+        position: absolute;
+        left: 0;
+        right: 0;
+      }
+      .rhead {
+        height: 26px;
+        padding-top: 6px;
+        box-sizing: border-box;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+      .rrow {
+        all: unset;
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 21px;
+        display: grid;
+        grid-template-columns: 52px 70px 1fr;
+        align-items: center;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .rrow .rv {
+        text-align: right;
+        padding-right: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      .rrow .rb i {
+        display: block;
+        height: 9px;
+        box-sizing: border-box;
+        border: 1px solid currentColor;
+      }
+      .rrow.raised .rb i {
+        background: var(--bg);
+      }
+      .rrow.sunk .rb i {
+        background: #a8a8a8;
+      }
+      .rrow.flat {
+        color: var(--muted);
+      }
+      .rrow.flat .rb i {
+        border-style: dashed;
+      }
+      .rrow .rn {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-left: 6px;
+      }
+      .rrow.on .rn {
+        background: var(--sel-map);
+        color: var(--sel-ink);
+      }
+      .rrow.dim {
+        opacity: 0.45;
+      }
+      .rrow:focus-visible {
+        outline: 1px solid var(--fg);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .rhead,
+        .rrow {
+          transition: top 0.6s ease;
+        }
+        .rrow .rb i {
+          transition: width 0.6s ease;
+        }
+      }
+      .nogl {
+        position: absolute;
+        left: 16px;
+        top: 48px;
+        max-width: 36rem;
+        font-size: 15px;
+      }
+
+      .under {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px 32px;
+        margin-top: 6px;
+      }
+      /* Fixed columns, so the readout doesn't shift as values change. */
+      .readout {
+        display: grid;
+        grid-template-columns: 4.5em 5.5em 3.5em 8em auto;
+        column-gap: 14px;
+        font-size: 14px;
+        min-height: 1.5em;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .sel {
+        text-decoration: underline 2px var(--sel);
+        text-underline-offset: 3px;
+        text-decoration-skip-ink: none;
+      }
+      .bar {
+        display: inline-grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 24px;
+        row-gap: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar i {
+        display: block;
+        height: 12px;
+        border: 1px solid #0003;
+        border-right: 0;
+      }
+      .bar i:last-of-type {
+        border-right: 1px solid #0003;
+      }
+      .bar b {
+        font-weight: 400;
+        font-size: 11px;
+        text-align: center;
+        grid-row: 2;
+        white-space: nowrap;
+      }
+
+      .panel {
+        margin-top: 20px;
+        padding: 12px 0 0;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        line-height: 1.45;
+        max-width: 36rem;
+      }
+      /* Section labels: plain small text, ending in a colon. */
+      .panel .phead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .panel h2,
+      .panel h4 {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--muted);
+      }
+      .panel h4 {
+        margin: 16px 0 0;
+      }
+      /* Closes the panel. */
+      .panel .x {
+        all: unset;
+        padding: 0 2px;
+        font-size: 18px;
+        line-height: 1;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .panel .x:hover,
+      .panel .x:focus-visible {
+        color: var(--fg);
+      }
+      .panel h3 {
+        margin: 6px 0 0;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      .panel p {
+        margin: 6px 0 0;
+        max-width: none;
+      }
+      .panel .verdict {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .panel .num,
+      .panel .ind {
+        color: var(--muted);
+      }
+      .panel .ind b {
+        font-weight: 600;
+        color: var(--fg);
+      }
+      .panel .src {
+        margin-top: 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      /* ---------- About: text on the left, definitions and notes on the right ---------- */
+      .about {
+        max-width: 84rem;
+        margin-top: 64px;
+        padding: 0 48px;
+      }
+      @media (max-width: 900px) {
+        .about {
+          padding: 0;
+        }
+      }
+      .about-grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 0 64px;
+      }
+      .about-text p {
+        max-width: none;
+        font-size: 18px;
+        line-height: 1.65;
+        margin: 0 0 1.1em;
+      }
+      /* The essay's first sentence, set larger and running on into the paragraph. Its line height is held to the
+         paragraph's line spacing (about 30 px), so the lines stay evenly spaced. */
+      .about-text .opening {
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: -0.01em;
+      }
+      @media (max-width: 900px) {
+        .about-text .opening {
+          font-size: 21px;
+        }
+      }
+      dfn.term {
+        font-style: normal;
+        border: calc(var(--gloss-line) * 1px) solid var(--gloss);
+        padding: 0 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .side {
+        position: relative;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .side p,
+      .side li {
+        max-width: none;
+      }
+      /* style.css has its own .gloss (muted, 15px); here definitions match the notes. */
+      .gloss {
+        margin: 0 0 14px;
+        font-size: 13.5px;
+        color: var(--fg);
+      }
+      .gloss b {
+        font-weight: 600;
+      }
+      .wide .gloss {
+        position: absolute;
+        left: 0;
+        right: 0;
+      }
+      svg.leaders {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: visible;
+      }
+      /* Notes on method: closed until opened, after the references; in two columns when open. */
+      .notes {
+        margin: 28px 0 0;
+      }
+      .notes-body {
+        columns: 2 22rem;
+        column-gap: 56px;
+      }
+      .notes-body h4 {
+        break-after: avoid;
+      }
+      .notes-body p,
+      .notes-body li {
+        break-inside: avoid;
+      }
+      .notes summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .notes[open] summary {
+        margin-bottom: 4px;
+      }
+      .notes h4 {
+        font-size: 13px;
+        margin: 0 0 2px;
+      }
+      .notes p {
+        max-width: none;
+        margin: 0 0 8px;
+      }
+      .notes-body h4:not(:first-child) {
+        margin-top: 14px;
+      }
+      .notes ul {
+        padding-left: 1.1em;
+        margin: 4px 0 8px;
+      }
+      .notes li {
+        margin: 3px 0;
+      }
+      /* Sources, under the essay and inset as it is. */
+      .sources {
+        max-width: 84rem;
+        margin-top: 72px;
+        padding: 0 48px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      /* A thin rule between the essay and the sources, inset like the text. */
+      .sources::before {
+        content: "";
+        display: block;
+        border-top: 1px solid var(--line);
+        margin-bottom: 36px;
+      }
+      .sources h3 {
+        margin: 28px 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .sources > h3:first-child {
+        margin-top: 0;
+      }
+      @media (max-width: 900px) {
+        .sources {
+          margin-top: 48px;
+          padding: 0;
+        }
+      }
+      /* The data source: one entry, no bullet, at the width of the method notes. */
+      .sources > ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-width: 44rem;
+      }
+      /* References: numbered, in two columns, each entry kept whole. */
+      .sources ol.refs {
+        margin: 0;
+        padding-left: 1.8em;
+        columns: 2 22rem;
+        column-gap: 56px;
+      }
+      .sources ol.refs > li {
+        margin: 0 0 9px;
+        padding-left: 2px;
+        break-inside: avoid;
+      }
+      .sources ol.refs > li::marker {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      /* The reference a footnote mark leads to is marked while it is the target. */
+      .sources ol.refs > li:target {
+        background: var(--sel-map);
+      }
+      /* Footnote marks. */
+      sup.fn {
+        font-size: 0.68em;
+        line-height: 0;
+        margin-left: 1px;
+      }
+      sup.fn a {
+        text-decoration: none;
+      }
+      sup.fn a:hover {
+        text-decoration: underline;
+      }
+
+      .site-footer p {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+      }
+      .site-footer {
+        margin-top: 48px;
+      }
+
+      @media (max-width: 900px) {
+        .about-grid {
+          grid-template-columns: 1fr;
+        }
+        .about-text p {
+          font-size: 17px;
+        }
+        .about-text .gloss {
+          font-size: 14px;
+          line-height: 1.5;
+          border-left: calc(var(--gloss-line) * 1px) solid var(--gloss);
+          padding-left: 10px;
+          margin: -0.4em 0 1.2em;
+        }
+        .notes {
+          margin-top: 24px;
+        }
+      }
+      @media (max-width: 700px) {
+        .readout {
+          grid-template-columns: 4.5em 5.5em 3.5em 1fr;
+        }
+        .readout span:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="site-header" id="siteheader">
+        <div class="brand">
+          <a class="wordmark" href="../">Realtime Weather</a
+          ><span class="tagline"
+            >Part of
+            <a href="https://tba21.org/uni_weathercommons">Weather Commons</a>,
+            TBA21–Academy UNI</span
+          >
+        </div>
+        <nav aria-label="Site">
+          <a href="../">Sketches</a>
+          <a href="../guide/">Guide</a>
+          <a href="../catalog/">Catalog</a>
+          <a
+            href="https://github.com/RealtimeUrbanismLab/weather-commons/blob/main/CONTRIBUTING.md"
+            >Contribute</a
+          >
+          <a href="https://community.ocean-archive.org/spaces/25478985"
+            >Community</a
+          >
+        </nav>
+      </header>
+
+      <div class="titlebar">
+        <div>
+          <h1>
+            Asymmetric Atmosphere<span class="subtitle"
+              >Downstream Effects of Marine Cloud Brightening</span
+            >
+          </h1>
+          <p>
+            Marine cloud brightening is a proposed form of atmospheric
+            modification intended to cool the planet by spraying sea water
+            droplets into low-lying ocean clouds to increase their albedo and
+            reflect more sunlight back into space. The intervention is promoted
+            as local, targeted and reversible—yet in reality, its downstream
+            effects are unpredictable and geographically displaced. In 2023,
+            Hirasawa et al. simulated Marine cloud brightening in a climate
+            model over three patches of subtropical ocean, finding that
+            precipitation, heat and tipping risk are redistributed across oceans
+            and continents, far from the clouds themselves. In the following
+            visualization, 13 of Earth system's tipping elements rise from the
+            map where cloud brightening heightens their risk and sink where it
+            reduces risk, giving form to the uneven geographies of atmospheric
+            geoengineering.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="Map controls">
+        <div
+          class="group"
+          role="group"
+          aria-label="Where clouds are brightened"
+        >
+          <span>Brightened region</span>
+          <button type="button" data-exp="R1">NE Pacific</button>
+          <button type="button" data-exp="R2">SE Pacific</button>
+          <button type="button" data-exp="R3">SE Atlantic</button>
+          <button type="button" data-exp="R1R2R3">All three</button>
+          <button type="button" data-exp="SSP">None (warming alone)</button>
+        </div>
+        <div class="group" role="group" aria-label="Variable">
+          <span>Variable</span>
+          <button type="button" data-var="PRECT">Precipitation</button>
+          <button type="button" data-var="TREFHT">Temperature</button>
+          <button type="button" data-var="NONE">None</button>
+        </div>
+        <div class="group colorkey" id="colorkey" aria-label="Colour key"></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="scene" id="scene">
+          <canvas
+            id="gl"
+            tabindex="0"
+            role="img"
+            aria-label="A 3D model of a world map of modelled change, which you can turn. Tipping elements are boxes: raised for increased tipping risk, sunk into the map for reduced risk, flat for no significant change. Cloud floats over the brightened regions. The panel below the map lists the same results."
+          ></canvas>
+          <canvas id="ov" aria-hidden="true"></canvas>
+          <div class="axis" id="axis" hidden></div>
+          <div class="views" role="group" aria-label="View">
+            <button type="button" data-view="persp" aria-pressed="true">
+              Perspective</button
+            ><button type="button" data-view="top">Top</button
+            ><button type="button" data-view="front">Front</button
+            ><button type="button" data-view="right">Right</button>
+          </div>
+          <p class="nogl" id="nogl" hidden>
+            The 3D map needs WebGL 2, which this browser doesn't offer. The
+            results are listed below.
+          </p>
+        </div>
+
+        <section class="panel" id="panel" aria-live="polite" inert></section>
+
+        <aside
+          class="rank"
+          id="rank"
+          aria-label="Tipping elements ranked by the change"
+        >
+          <h2 id="rank-title">Tipping elements</h2>
+          <p class="rank-sub" id="rank-sub"></p>
+          <div class="rank-list" id="rank-list"></div>
+        </aside>
+      </div>
+
+      <div class="under">
+        <p class="readout" id="readout" aria-live="polite"></p>
+      </div>
+
+      <section class="about" id="about">
+        <div class="about-grid" id="aboutgrid">
+          <div class="about-text">
+            <p>
+              <span class="opening"
+                >The atmosphere has long been treated as a medium to be
+                engineered.</span
+              >
+              Over the twentieth century, cloud seeding progressed from
+              laboratory curiosity to instrument of state: between 1967 and
+              1972, the United States military seeded clouds over the Ho Chi
+              Minh Trail to prolong the monsoon and wash out supply routes, an
+              operation whose disclosure helped bring about the 1977
+              Environmental Modification Convention (ENMOD)<sup class="fn"
+                ><a href="#ref-1">1</a></sup
+              >
+              prohibiting the hostile use of weather.<sup class="fn"
+                ><a href="#ref-2">2</a></sup
+              >
+              The most ambitious contemporary proposals no longer target a storm
+              or a season but the climate itself. Described by the term
+              <dfn class="term" data-gloss="g-srm"
+                >solar radiation modification</dfn
+              >, these proposals are intended cool the Earth by returning a
+              fraction of incoming sunlight to space, offsetting the warming of
+              greenhouse gases without reducing their atmospheric presence or
+              the root cause of their production.
+            </p>
+            <p>
+              Marine cloud brightening (MCB) is one such proposal. First
+              suggested by the physicist John Latham in 1990,<sup class="fn"
+                ><a href="#ref-3">3</a></sup
+              >
+              this approach involves spraying fine sea-salt aerosol from ships
+              into the low, persistent decks of
+              <dfn class="term" data-gloss="g-sc">stratocumulus</dfn> that sit
+              over the subtropical oceans. The added particles become nuclei on
+              which water condenses, dividing the same cloud water into more
+              numerous, smaller droplets (the
+              <dfn class="term" data-gloss="g-twomey">Twomey effect</dfn>) and
+              increasing the cloud's
+              <dfn class="term" data-gloss="g-albedo">albedo</dfn>. Unlike
+              aerosols injected into the stratosphere, which spread around the
+              globe within months, sea salt lingers in the lower atmosphere for
+              days. MCB is regional by design; its direct effects are imagined
+              to be confined to the clouds where it is deployed. Field trials
+              have so far been small. Since 2020, researchers at Southern Cross
+              University<sup class="fn"><a href="#ref-7">7</a></sup> have
+              sprayed seawater mist over the Great Barrier Reef in an effort to
+              shade corals during marine heatwaves; in 2024, a University of
+              Washington test of sea-salt sprayers aboard the decommissioned
+              aircraft carrier USS Hornet in Alameda, California, was halted by
+              the city, which had not been told of the work.<sup class="fn"
+                ><a href="#ref-8">8</a></sup
+              >
+            </p>
+            <p>
+              The regionality of MCB is commonly presented as its virtue: an
+              intervention that can be sited, scaled and switched on or off at
+              will. Yet this claim is not entirely accurate: the atmosphere is a
+              planetery-scale system in delicate balance; pulling a lever here
+              incites an outcome over there. In 2023, Hirasawa et al.<sup
+                class="fn"
+                ><a href="#ref-9">9</a></sup
+              >
+              simulated MCB in the
+              <dfn class="term" data-gloss="g-cesm">CESM2</dfn> climate model
+              over three regions of subtropical stratocumulus: the northeast
+              Pacific off Mexico, the southeast Pacific off Peru and northern
+              Chile, and the southeast Atlantic off Angola and Namibia, as well
+              as the combination of all three. They ran each experiment from
+              2015 to 2064 under the
+              <dfn class="term" data-gloss="g-ssp">SSP2-4.5</dfn> emissions
+              scenario using three
+              <dfn class="term" data-gloss="g-ens">ensemble members</dfn>. In
+              each region, the droplet number of every liquid cloud over the
+              ocean was fixed at 600 per cubic centimetre, several times its
+              typical value. The authors then followed the response downstream,
+              tracking the effects on precipitation, temperature, and thirteen
+              <dfn class="term" data-gloss="g-tip">tipping elements</dfn>, from
+              the Amazon rainforest and the Sahel to the coral reefs of three
+              oceans, Arctic sea ice, permafrost and the Atlantic overturning
+              circulation.
+            </p>
+            <p>
+              If we consider the global mean as our sole metric of analysis, the
+              intervention succeeds. Brightening all three regions cools the
+              planet by 1.08 °C in 2034–2043, cancelling almost exactly the
+              warming accumulated since 1995–2014. But a global mean is an
+              average of redistributions. The three MCB interventions combined
+              dry the planet by more than warming had moistened it, cutting
+              global precipitation by 0.10 mm per day against the 0.06 mm that
+              warming added, while pushing Sahel rainfall up by nearly 0.9 mm
+              per day. Further, its effects depend acutely on where the clouds
+              are brightened. Brightening the region near Peru and Chile
+              moistens the Amazon, easing its dry-season water deficit by 74 mm;
+              brightening off Angola and Namibia, on the far side of the
+              continent, dries out the Amazon by almost exactly the same amount.
+              This latter MCB site in the southeast Atlantic cools the planet by
+              just 0.02 °C, yet increases the tipping risk for six of the
+              thirteen elements. Interventions that invoke global climate
+              benefits--whether modest in scale or substantial--still impose
+              substantial regional costs. While mean temperature alone makes a
+              compelling case for MCB, a single intervention protects one
+              ecosystem by degrading another.
+            </p>
+            <p>
+              These are the asymmetries of atmospheric modification: between the
+              site of intervention and the sites of consequence, between the
+              operators of a technology and those who inherit its effects,
+              between planetary average and regional climates. Clouds brightened
+              off the coast of southern Africa register in the Amazon basin, the
+              West African monsoon, the reefs of the Caribbean and the winds
+              that drive warm water beneath the West Antarctic ice shelves.
+              <dfn class="term" data-gloss="g-tele">Teleconnections</dfn> carry
+              the consequences of a local decision across oceans and continents.
+              The boundaries of an experiment are not the boundaries of its
+              effects. If the atmosphere is a commons, "a shared but unevenly
+              governed space",<sup class="fn"><a href="#ref-14">14</a></sup>
+              then the question MCB poses is not only whether it works but who
+              benefits, who is exposed to risk, and who consents.
+            </p>
+            <p>
+              This map spatializes these asymmetries. Each tipping element is
+              drawn as a box over the region its indicator averages. Where
+              brightening increases the tipping risk, the box rises from the
+              surface of the map; where it reduces the risk, the box sinks below
+              it; where the change cannot be distinguished from the model's
+              <dfn class="term" data-gloss="g-var">internal variability</dfn>,
+              the box lies flat. The height of each box measures the change
+              against this variability, so that the single scale can represent
+              diverse tipping indicators across millimetres of water deficit,
+              <dfn class="term" data-gloss="g-sv">sverdrups</dfn> of ocean
+              transport and degrees of latitude. The map surface records the
+              modelled change in precipitation or temperature in response to the
+              brightened regions, which are illustrated with drifting clouds.
+            </p>
+            <p>
+              Hirasawa et al.'s experiment is itself an abstraction: one model,
+              three runs per experiment, and a fixed hypothetical brightening
+              held constant for fifty years. Uncertainties are rendered static
+              or elided: no ships, no plumes, no seasonal interruptions, and no
+              unpredictable cloud responses that might weaken or reverse the
+              effect in practice. "Increased risk" is a direction of change that
+              the authors assign to each indicator, not the crossing of a
+              threshold. None of the indicators register what the changes would
+              mean for the people and ecosystems that live with them. What the
+              simulation offers us is not a forecast but a revalation of how the
+              benefits and burdens of brightening a cloud are distributed far
+              from the cloud itself. The same holds for atmospheric modification
+              at large: by laying claim to the atmospheric commons,
+              geoengineering decisions are made on behalf of those downstream.
+            </p>
+          </div>
+
+          <div class="side" id="side">
+            <p class="gloss" id="g-srm">
+              <b>Solar radiation modification</b> (SRM), or solar
+              geoengineering: proposals to cool the climate by reflecting more
+              sunlight to space, rather than by reducing greenhouse gases. The
+              two most studied are stratospheric aerosol injection and marine
+              cloud brightening.
+            </p>
+            <p class="gloss" id="g-sc">
+              <b>Stratocumulus</b>: low, layered cloud that covers large areas
+              of the subtropical oceans, especially off the west coasts of the
+              Americas and Africa. It reflects far more sunlight than the dark
+              ocean beneath it.
+            </p>
+            <p class="gloss" id="g-twomey">
+              <b>Twomey effect</b>: for a fixed amount of liquid water, a cloud
+              made of more, smaller droplets has more droplet surface and
+              reflects more sunlight.<sup class="fn"
+                ><a href="#ref-4">4</a></sup
+              >
+            </p>
+            <p class="gloss" id="g-albedo">
+              <b>Albedo</b>: the fraction of incoming sunlight a surface or
+              cloud reflects. A thick deck of stratocumulus can reflect over 70%
+              of visible sunlight,<sup class="fn"><a href="#ref-5">5</a></sup>
+              while the ocean surface reflects 8–12%.<sup class="fn"
+                ><a href="#ref-6">6</a></sup
+              >
+            </p>
+            <p class="gloss" id="g-cesm">
+              <b>CESM2</b>: the Community Earth System Model, version 2,
+              developed at the US National Center for Atmospheric Research.<sup
+                class="fn"
+                ><a href="#ref-10">10</a></sup
+              >
+              It couples atmosphere, ocean, land and sea ice on a grid of about
+              1°.
+            </p>
+            <p class="gloss" id="g-ssp">
+              <b>SSP2-4.5</b>: a "middle of the road" scenario of socioeconomic
+              development and emissions, under which warming reaches about 2.7
+              °C above preindustrial by 2081–2100.<sup class="fn"
+                ><a href="#ref-11">11</a>, <a href="#ref-12">12</a></sup
+              >
+            </p>
+            <p class="gloss" id="g-ens">
+              <b>Ensemble member</b>: one run of the model with the same forcing
+              but slightly different initial conditions. Each member has its own
+              weather, its own El Niño years; averaging across members separates
+              the forced response from that variability.
+            </p>
+            <p class="gloss" id="g-tip">
+              <b>Tipping element</b>: a component of the Earth system that may,
+              past a threshold, shift into a qualitatively different state,
+              often irreversibly on human timescales.<sup class="fn"
+                ><a href="#ref-13">13</a></sup
+              >
+              In this simulation, each tipping element is represented by one
+              indicator variable averaged over a box.
+            </p>
+            <p class="gloss" id="g-tele">
+              <b>Teleconnection</b>: a link between climate anomalies in distant
+              regions, carried by atmospheric waves and shifts in circulation.
+              El Niño's reach into rainfall worldwide is the best-known example.
+            </p>
+            <p class="gloss" id="g-var">
+              <b>Internal variability</b>: the climate's own fluctuations, which
+              occur without any change in forcing. Here it is the spread
+              (standard deviation, σ) of the decade means of the 16 model runs
+              without MCB.
+            </p>
+            <p class="gloss" id="g-sv">
+              <b>Sverdrup</b>: the unit of ocean volume transport, one million
+              cubic metres of water per second. Here it measures the strength of
+              the Atlantic overturning circulation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sources" id="sources">
+        <h3>Data</h3>
+        <ul>
+          <li>
+            Hirasawa, H., Hingmire, D., Singh, H., Rasch, P. J. and Mitra, P.
+            (2023), "Effect of regional marine cloud brightening interventions
+            on climate tipping elements", <em>Geophysical Research Letters</em>
+            50, e2023GL104314,
+            <a href="https://doi.org/10.1029/2023GL104314"
+              >doi:10.1029/2023GL104314</a
+            >. Model output and analysis code:
+            <a href="https://zenodo.org/records/8384453"
+              >Zenodo record 8384453</a
+            >
+            (published 1 May 2023), CC BY 4.0, downloaded 23 November 2026.
+          </li>
+        </ul>
+        <h3>References</h3>
+        <ol class="refs">
+          <li id="ref-1">
+            United Nations (1976), Convention on the Prohibition of Military or
+            Any Other Hostile Use of Environmental Modification Techniques
+            (ENMOD), opened for signature 1977,
+            <a href="https://treaties.unoda.org/t/enmod"
+              >treaties.unoda.org/t/enmod</a
+            >.
+          </li>
+          <li id="ref-2">
+            Fleming, J. R. (2010),
+            <em
+              >Fixing the Sky: The Checkered History of Weather and Climate
+              Control</em
+            >, Columbia University Press.
+          </li>
+          <li id="ref-3">
+            Latham, J. (1990), "Control of global warming?",
+            <em>Nature</em> 347, 339–340,
+            <a href="https://doi.org/10.1038/347339b0">doi:10.1038/347339b0</a>.
+          </li>
+          <li id="ref-4">
+            Twomey, S. (1977), "The influence of pollution on the shortwave
+            albedo of clouds", <em>Journal of the Atmospheric Sciences</em> 34,
+            1149–1152,
+            <a
+              href="https://doi.org/10.1175/1520-0469(1977)034<1149:TIOPOT>2.0.CO;2"
+              >doi:10.1175/1520-0469(1977)034&lt;1149:TIOPOT&gt;2.0.CO;2</a
+            >.
+          </li>
+          <li id="ref-5">
+            Wood, R. (2012), "Stratocumulus clouds",
+            <em>Monthly Weather Review</em> 140, 2373–2423,
+            <a href="https://doi.org/10.1175/MWR-D-11-00121.1"
+              >doi:10.1175/MWR-D-11-00121.1</a
+            >. Visible albedo of stratocumulus from under 10% to over 70%,
+            depending on optical thickness.
+          </li>
+          <li id="ref-6">
+            Kravitz, B. et al. (2018), "The climate effects of increasing ocean
+            albedo: an idealized representation of solar geoengineering",
+            <em>Atmospheric Chemistry and Physics</em> 18, 13097–13113,
+            <a href="https://doi.org/10.5194/acp-18-13097-2018"
+              >doi:10.5194/acp-18-13097-2018</a
+            >. Ocean surface albedo of 0.08–0.12 in eleven models' preindustrial
+            control runs (Table 1).
+          </li>
+          <li id="ref-7">
+            Southern Cross University, "Marine cloud brightening",
+            <a
+              href="https://www.scu.edu.au/research/reefs-and-oceans/marine-cloud-brightening/"
+              >scu.edu.au</a
+            >. Great Barrier Reef field trials since 2020.
+          </li>
+          <li id="ref-8">
+            City of Alameda (2024), "City responds to questions about a
+            University of Washington cloud brightening experiment on the U.S.S.
+            Hornet",
+            <a
+              href="https://alamedaca.gov/Shortcut-Content/News-Media/City-responds-to-questions-about-a-University-of-Washington-cloud-brightening-experiment-on-the-U.S.S.-Hornet"
+              >alamedaca.gov</a
+            >.
+          </li>
+          <li id="ref-9">
+            Hirasawa, H., Hingmire, D., Singh, H., Rasch, P. J. and Mitra, P.
+            (2023), "Effect of regional marine cloud brightening interventions
+            on climate tipping elements", <em>Geophysical Research Letters</em>
+            50, e2023GL104314,
+            <a href="https://doi.org/10.1029/2023GL104314"
+              >doi:10.1029/2023GL104314</a
+            >. Model output and analysis code under Data, above.
+          </li>
+          <li id="ref-10">
+            Danabasoglu, G. et al. (2020), "The Community Earth System Model
+            Version 2 (CESM2)",
+            <em>Journal of Advances in Modeling Earth Systems</em> 12,
+            e2019MS001916,
+            <a href="https://doi.org/10.1029/2019MS001916"
+              >doi:10.1029/2019MS001916</a
+            >.
+          </li>
+          <li id="ref-11">
+            O'Neill, B. C. et al. (2016), "The Scenario Model Intercomparison
+            Project (ScenarioMIP) for CMIP6",
+            <em>Geoscientific Model Development</em> 9, 3461–3482,
+            <a href="https://doi.org/10.5194/gmd-9-3461-2016"
+              >doi:10.5194/gmd-9-3461-2016</a
+            >.
+          </li>
+          <li id="ref-12">
+            IPCC (2021), "Summary for Policymakers", in
+            <em>Climate Change 2021: The Physical Science Basis</em>, Cambridge
+            University Press,
+            <a href="https://doi.org/10.1017/9781009157896.001"
+              >doi:10.1017/9781009157896.001</a
+            >.
+          </li>
+          <li id="ref-13">
+            Armstrong McKay, D. I. et al. (2022), "Exceeding 1.5°C global
+            warming could trigger multiple climate tipping points",
+            <em>Science</em> 377, eabn7950,
+            <a href="https://doi.org/10.1126/science.abn7950"
+              >doi:10.1126/science.abn7950</a
+            >.
+          </li>
+          <li id="ref-14">
+            TBA21–Academy (2026), "UNI: Weather Commons. On the Practice and
+            Politics of Atmospheric Modification",
+            <a href="https://tba21.org/uni-wc">tba21.org/uni-wc</a>.
+          </li>
+          <li id="ref-15">
+            Rodgers, K. B. et al. (2021), "Ubiquity of human-induced changes in
+            climate variability", <em>Earth System Dynamics</em> 12, 1393–1411,
+            <a href="https://doi.org/10.5194/esd-12-1393-2021"
+              >doi:10.5194/esd-12-1393-2021</a
+            >. The CESM2 Large Ensemble.
+          </li>
+          <li id="ref-16">
+            Jones, A., Haywood, J. and Boucher, O. (2009), "Climate impacts of
+            geoengineering marine stratocumulus clouds",
+            <em>Journal of Geophysical Research: Atmospheres</em> 114,
+            <a href="https://doi.org/10.1029/2008JD011450"
+              >doi:10.1029/2008JD011450</a
+            >.
+          </li>
+          <li id="ref-17">
+            Feingold, G. et al. (2024), "Physical science research needed to
+            evaluate the viability and risks of marine cloud brightening",
+            <em>Science Advances</em> 10, eadi8594,
+            <a href="https://doi.org/10.1126/sciadv.adi8594"
+              >doi:10.1126/sciadv.adi8594</a
+            >.
+          </li>
+          <li id="ref-18">
+            NOAA Coral Reef Watch, "Methodology, product description, and data
+            availability of daily global 5km satellite coral bleaching heat
+            stress monitoring products",
+            <a
+              href="https://coralreefwatch.noaa.gov/product/5km/methodology.php"
+              >coralreefwatch.noaa.gov</a
+            >. Cited in the coral reef indicator notes.
+          </li>
+        </ol>
+        <details class="notes" id="method">
+          <summary>Notes on method</summary>
+          <div class="notes-body">
+            <h4>Comparison</h4>
+            <p>
+              All values are differences in decadal means for 2034–2043, the
+              decade in which MCB in all three regions offsets global-mean
+              warming relative to 1995–2014 (−1.08 °C against +1.08 °C). The MCB
+              response is the mean of the three MCB members minus the SSP2-4.5
+              mean without MCB, from the CESM2 Large Ensemble:<sup class="fn"
+                ><a href="#ref-15">15</a></sup
+              >
+              16 members for SSP2-4.5, 50 for the historical period. "None
+              (warming alone)" is the SSP2-4.5 mean for 2034–2043 minus the
+              historical mean for 1995–2014.
+            </p>
+            <h4>Variables and grid</h4>
+            <p>
+              Precipitation is total precipitation (PRECT: convective and
+              large-scale, rain and snow), in mm/day. Temperature is 2 m air
+              temperature (TREFHT). Both are shown on the model's native grid of
+              about 0.94° × 1.25°. Coastlines are the model's land mask, where
+              land fraction is above 0.5.
+            </p>
+            <h4>Colour and significance</h4>
+            <p>
+              Colour classes are 0.25 mm/day wide for precipitation and 0.5 °C
+              for temperature; the central class spans ±0.125 mm/day or ±0.25
+              °C. Cells where the change isn't significant at the 5% level are
+              lighter. The test is a two-sided two-sample t-test with pooled
+              standard deviation, following the authors' analysis code. The
+              scales follow the paper's figures (ColorBrewer BrBG and RdBu).
+            </p>
+            <h4>Tipping elements and height</h4>
+            <p>
+              Each indicator has a direction of change that the authors
+              associate with increased tipping risk, such as a weaker AMOC or a
+              deeper Amazon water deficit. A box rises for a significant change
+              in that direction (p &lt; 0.05, the same t-test, 3 MCB members
+              against 16 SSP2-4.5 members), sinks for a significant change the
+              other way, and lies flat otherwise. Its height is proportional to
+              the square root of the change divided by σ, capped at 30σ; the
+              square root keeps the largest changes (up to 28σ) from dwarfing
+              the rest. Warming alone uses the same σ.
+            </p>
+            <h4>Limitations</h4>
+            <ul>
+              <li>
+                One model. Regional responses to MCB differ between models.
+                Jones et al.,<sup class="fn"><a href="#ref-16">16</a></sup> with
+                a Met Office Hadley Centre model, also found that South Atlantic
+                MCB dried the Amazon.
+              </li>
+              <li>
+                MCB is prescribed as a droplet number, not simulated from
+                sea-salt emissions, so aerosol–cloud uncertainties, including
+                adjustments that offset or reverse the brightening, are
+                absent.<sup class="fn"><a href="#ref-17">17</a></sup>
+              </li>
+              <li>
+                Forcing is constant in fixed regions for 50 years: no seasonal,
+                adaptive or interrupted deployment, and no termination.
+              </li>
+              <li>
+                The authors count increased Sahel precipitation as increased
+                risk ("greening"), a change that may be welcome locally.
+              </li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <footer class="site-footer">
+        <p>
+          <span>05</span><span>Ellie Madsen</span
+          ><span>Realtime Weather working group, Weather Commons</span>
+        </p>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
