@@ -59,7 +59,7 @@
   .timeline .months { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; font-size: 10px; color: #aaa; }
   .timeline .months span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .timeline .months span.year { color: #fff; font-weight: 600; }
-  /* Rainy season, late April to mid-December in the article; marked April to December. */
+  /* Rainy season, after the article: late April to mid-December, marked 21 April to 15 December. */
   .timeline .season { position: absolute; left: 0; right: 0; bottom: 16px; height: 3px; }
   .timeline .season span { position: absolute; top: 0; height: 3px; background: #ff3b30; }
   .seasonkey { display: inline-block; width: 40px; height: 3px; background: #ff3b30; vertical-align: middle; margin-right: 6px; }
@@ -139,7 +139,7 @@
     <p>Red particles leave each generator all the time. They rise quickly with the burner's heat, then steadily with the rising air of the afternoon and the slopes, up to just under the cloud layer. They drift with the ERA5 wind of the square they are in, spread more when gusts are well above the mean wind, and wash out sooner in rain. Sped up 180 times: one second here is three minutes.</p>
     <div class="kind">Interpretive · a simple drawing rule, not a smoke model</div>
     <h3 class="gap"><span class="seasonkey"></span>Rainy season</h3>
-    <p>The red line on the timeline marks April to December of each year. The article puts the rainy season “from late April into the first half of December”, the months of the thunderstorms and windstorms the seeding aimed at.</p>
+    <p>The red line on the timeline marks 21 April to 15 December of each year, after the article: the rainy season “extends from late April into the first half of December”, the months of the thunderstorms and windstorms the seeding aimed at. The exact days are a reading of those words.</p>
     </details>
     <div class="readout" id="g-readout">Point at the ground or a square to read it. Click to keep it.</div>
   </div>
@@ -148,7 +148,7 @@
     <button id="g-back" type="button" aria-label="Previous time, 6 hours earlier">&larr;</button>
     <div class="track">
       <input id="g-time" type="range" min="0" max="0" value="0" step="1" aria-label="Time, 1956 to 1957, every 6 hours">
-      <div class="season" id="g-season" title="Rainy season: April to December (the article: late April to the first half of December)"></div>
+      <div class="season" id="g-season" title="Rainy season: 21 April to 15 December (the article: late April into the first half of December)"></div>
       <div class="months" id="g-months" aria-hidden="true"></div>
     </div>
     <button id="g-fwd" type="button" aria-label="Next time, 6 hours later">&rarr;</button>
@@ -157,7 +157,7 @@
   <div class="panel scalebar" id="g-scale" hidden title="Measured across the middle of the view. When the view is tilted, nearer ground looks bigger and farther ground smaller."><span id="g-scale-text"></span><div class="bar" id="g-scale-bar"></div></div>
   <div class="status panel" id="g-status" role="status">The 3D view loads when you reach it.</div>
 </div>
-<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, as printed (cartographic, archival). Red line on the timeline: the rainy season, April to December, after the article (interpretive). Scale bar: measured across the middle of the view. Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
+<p class="label">Terrain: Re:Earth Terrain (Mapterhorn elevation, observed from space in recent decades, not 1956). Map: Mapa preliminar del departamento del Magdalena, IGAC 1956 (cartographic, archival), laid straight down onto the terrain, slightly see-through. Optional: the 1961 article's study zone map, as printed (cartographic, archival). Red line on the timeline: the rainy season, 21 April to 15 December, after the article (interpretive). Scale bar: measured across the middle of the view. Shading: from two fixed lights, not the real sun. Grid, values and cloud cover: ERA5 (reanalysed), 0.25° squares, not smoothed. Red outline: the banana zone, traced by Camilo over the 1961 article map (interpretive). Red crosses: smoke generators, the numbers from López and Howell 1961, the places random (interpretive). Red particles: simulated smoke plumes, driven by the ERA5 values (interpretive). Basemap beyond the 1956 map: OpenStreetMap, grey.</p>
 <p class="small muted">Drag to move. Scroll or right-drag to zoom. Ctrl + drag, or middle-drag, to tilt and turn around a point. On touch screens: one finger moves, two fingers zoom and tilt. You can rise to 400 km and move a little beyond the study zone, but not below the ground. Play moves forward 6 hours every second.</p>
 
 <!-- 3. Situate -->
@@ -607,13 +607,14 @@ function addMonthMarks() {
   });
 }
 
-// Rainy season: a red line under the slider from 1 April to 31 December of each year.
+// Rainy season: a red line under the slider from 21 April to the end of 15 December of each year
+// (the article: “from late April into the first half of December”).
 function addRainySeason() {
   const box = $('g-season'), f = era5.frames, last = f.length - 1;
   for (const y of new Set(f.map((x) => x.slice(0, 4)))) {
-    const a = f.findIndex((x) => x >= `${y}-04-01`);
-    let b = f.findIndex((x) => x >= `${+y + 1}-01-01`);
-    if (a < 0) continue;
+    const a = f.findIndex((x) => x >= `${y}-04-21`);
+    let b = f.findIndex((x) => x >= `${y}-12-16`);
+    if (a < 0 || !f[a].startsWith(y)) continue;
     if (b < 0) b = last;
     const span = document.createElement('span');
     span.style.left = `${(a / last) * 100}%`; span.style.width = `${((b - a) / last) * 100}%`;
