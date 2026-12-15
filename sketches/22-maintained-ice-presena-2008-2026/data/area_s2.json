@@ -58,9 +58,9 @@
    "year": 2019,
    "date": "2019-08-27",
    "scene": "20190827T101029_20190827T101554_T32TPS",
-   "qa": "ok",
-   "qa_note": "scene 2019-08-27; full strip visible; lower run grey and weakly counted (as 2016); some fleece outside the zone at the knee",
-   "status": "calculated, visually checked"
+   "qa": "review",
+   "qa_note": "under review (December 2026); before: scene 2019-08-27; full strip visible; lower run grey and weakly counted (as 2016); some fleece outside the zone at the knee",
+   "status": "calculated, under review"
   },
   {
    "lower_m2": 5302.305084228516,

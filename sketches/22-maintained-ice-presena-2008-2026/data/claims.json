@@ -1,5 +1,5 @@
 {
- "about": "Statements by others (the operator, institutions, studies) and how far they are tested. Status vocabulary: supported, published (one study, not replicated), pending (test planned), tension (contradicts another statement), unverifiable (as stated), contradicted.",
+ "about": "Statements by others (the operator, institutions, studies) and how far they are tested. Status vocabulary: supported, published (one study, not replicated), pending (test planned, or awaiting the reply of the parties), tension (contradicts another statement), unverifiable (as stated), contradicted.",
  "claims": [
   {
    "id": "C01",
@@ -77,15 +77,17 @@
    "id": "C10",
    "text": "Covered area 40,000 m2 (2014) rising to 110,000 m2 (2020-2021).",
    "who": "Operator",
-   "status": "tension",
-   "test": "Sentinel-2, preliminary, not validated (v3.5, 23 Nov 2026). The cover is visible every summer 2016-2026. Visible area (lower-upper, m2): 2016 26,000-59,000 vs claim 50,000 (within range); 2017 27,000-52,000 vs 65,000; 2019 9,000-53,000 vs 100,000; 2020 5,000-88,000 vs 110,000; 2021 31,000-102,000 vs 110,000. Earlier runs (16 Nov) gave lower values; results changed as cloud, shadow, rock and snow errors were fixed. Possible reasons for the gap: fabric vs visible area, sheets under snow or in shadow, covers outside the zone. Also in tension with C02. Documented areas before: 28,000 (2008), 37,300 (2009), 76,400 (2010; about 70,000 in the 2013 thesis), 57,800 (2011).",
+   "status": "pending",
+   "note": "awaiting reply: the parties will have about 14 days to answer before any assessment is published",
+   "test": "Sentinel-2, preliminary, not validated (Earth Engine run of 23 Nov 2026). The cover is visible every summer 2016-2026. Visible area (lower-upper, m2), only where the scene passed the visual check of December 2026: 2016 26,000-59,000 vs claim 50,000 (within range); 2017 27,000-52,000 vs 65,000 (above the range). Not a valid comparison after that check: 2018, 2020 and 2021 (snow on the scene) and 2019 (scene under review). Earlier runs (16 Nov) gave lower values; results changed as cloud, shadow, rock and snow errors were fixed. Possible reasons for a gap: fabric vs visible area, sheets under snow or in shadow, covers outside the zone. To be read with C02. Documented areas before: 28,000 (2008), 37,300 (2009), 76,400 (2010; about 70,000 in the 2013 thesis), 57,800 (2011).",
    "source": "s1"
   },
   {
    "id": "C11",
    "text": "Partly financed by the Province, and carried out 'in total autonomy'.",
    "who": "Operator (same page)",
-   "status": "tension",
+   "status": "pending",
+   "note": "awaiting reply: the parties will have about 14 days to answer before any assessment is published",
    "test": "AINEVA: an experimental programme approved by the Province and a convention between the Province and the lift company; the 2012 thesis says covers were laid by the lift company and the Province. Funding share still unknown; provincial acts and right of reply.",
    "source": "s1"
   },
@@ -101,7 +103,8 @@
    "id": "C13",
    "text": "Strips of 5 x 70 m, 500 g/m2, 4 mm thick, EUR 2/m2; more than 300 sheets.",
    "who": "Operator",
-   "status": "tension",
+   "status": "pending",
+   "note": "awaiting reply: the parties will have about 14 days to answer before any assessment is published",
    "test": "AINEVA and Betti and Fleck give TOPTEX GLS 340 (340 g/m2, made in Linz), and the 2012 thesis names TenCate Toptex GLS 340; the 2010 thesis section and the operator give 500 g/m2. Possibly different fabrics in different years.",
    "source": "s1"
   },
@@ -141,7 +144,8 @@
    "id": "C18",
    "text": "Covers are laid every year between May and June.",
    "who": "Betti and Fleck 2021",
-   "status": "tension",
+   "status": "pending",
+   "note": "awaiting reply: the parties will have about 14 days to answer before any assessment is published",
    "test": "2010 laid 28 June (thesis); 2012 experiments from early July. Earlier laying since? Check with webcams and Sentinel-2 calendar (H3).",
    "source": "s10"
   },

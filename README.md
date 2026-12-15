@@ -28,7 +28,7 @@ How the four sessions work (Event, Simulate, Situate, Narrate): [docs/workshop/R
 | 04 | [Haida Gwaii iron dump v3](sketches/04-haida-gwaii-iron-dump-v2/) | Boone Mercado (with Claude) | v3 | static HTML + JS, WebGL 2, no build step | The 2012 Haida Gwaii iron release told in eight steps over a 3D model you can turn: the real shape of the land, the chlorophyll that satellites measured on the sea, and a simulated plankton bloom standing on the water. |
 | 10 | [The Ship as Instrument: Storms in Logbooks](sketches/10-the-ship-as-instrument-storms-in-logbooks/) | Christos Montsenigos | prototype | static HTML and three.js, no build step | Before wind gauges, sailors judged the wind by how much sail their ship could carry and wrote it down in words every day at noon. |
 | 11 | [Tropical Depression](sketches/11-tropical-depression/) | Alexander Walmsley | sketch | static HTML + JS | What has to be measured, by whom, before a patch of cloud over warm sea is declared a tropical depression? |
-| 22 | [Do glaciers breathe?](sketches/22-maintained-ice-presena-2008-2026/) | Luca | v0.3 | static HTML + JS (SVG), no build step | Maintained ice, Presena 2008–2026. |
+| 22 | [Do glaciers breathe?](sketches/22-maintained-ice-presena-2008-2026/) | Luca | v0.4 | static HTML + JS (SVG), no build step | Maintained ice, Presena 2008–2026. |
 | 33 | [Island Water](sketches/33-island-water/) | Jacob Moe | sketch | static HTML + JS | Sifnos ran short of water in June 2024, after two winters of 66% and 74% of its usual rain and the breakdown of a desalination unit; this sketch sets that summer against daily rain since 1991, a rooftop cistern model, and 105 other Aegean islands. |
 <!-- sketches:end -->
 

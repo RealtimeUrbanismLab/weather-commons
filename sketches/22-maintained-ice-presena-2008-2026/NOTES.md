@@ -2,6 +2,13 @@
 
 Read this before working on the sketch. Newest first.
 
+## 2026-12-02 · v0.4, right of reply
+
+- Claims C10, C11, C13 and C18 move from "tension" to "pending", with the note "awaiting reply: the parties will have about 14 days to answer before any assessment is published". The ledger shows the note; Narrate says it. The entries of 23 November below keep their old wording as history.
+- Sentinel-2 comparison with the operator's figures (C10, Narrate): only 2016 (inside the range) and 2017 (above it) stand. 2018, 2020 and 2021 failed the visual check (snow); 2019 is under review (qa.csv and area_s2.json: "review"), so it is drawn in grey like the snow years.
+- A "Work in progress" note at the top of index.html and explore.html.
+- Nothing else added: no new sources, data or views.
+
 ## Next (after session 4, 23 November)
 
 - [ ] Independent validation of the satellite count (2015 orthophoto, dated photos); Landsat 2008–2015; LiDAR plinth test (C09); see PLAN_v6.

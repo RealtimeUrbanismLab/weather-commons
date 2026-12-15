@@ -1,6 +1,6 @@
 # 22 · Do glaciers breathe?
 
-Author: Luca · Started: 2026-11-02 · Status: v0.3 · Stack: static HTML + JS (SVG), no build step
+Author: Luca · Started: 2026-11-02 · Status: v0.4 · Stack: static HTML + JS (SVG), no build step
 
 Maintained ice, Presena 2008–2026. Since 2008 part of the Presena glacier has been covered with white fleece every summer; this sketch shows, summer by summer, what is documented, claimed, reported, observed, calculated and not known about the covers, and who maintains the glacier.
 
