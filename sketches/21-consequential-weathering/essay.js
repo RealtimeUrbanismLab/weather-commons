@@ -8,11 +8,28 @@ const toc = document.getElementById('toc');
 const where = document.getElementById('where');
 const steps = document.getElementById('steps');
 const essay = document.querySelector('.essay');
-const GROUPS = {
-  A: 'A · Extraction modifying the weather',
-  B: 'B · Extracting for weather modification',
-};
+const GROUPS = {};   // no part headings in Page Navigation any more
 let current = 0;
+
+// Header and footer hide on computers with a mouse, and slide in when the pointer nears the top or
+// bottom edge (or while they are used). Touch screens keep them visible.
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
+function setAutohide() { essay.classList.toggle('autohide', fine.matches); }
+setAutohide();
+fine.addEventListener('change', setAutohide);
+let hideTop = 0, hideBottom = 0;
+document.addEventListener('mousemove', (e) => {
+  if (!essay.classList.contains('autohide')) return;
+  const nearTop = e.clientY < 56, nearBottom = e.clientY > innerHeight - 72;
+  if (nearTop) { clearTimeout(hideTop); essay.classList.add('show-top'); }
+  else { clearTimeout(hideTop); hideTop = setTimeout(() => essay.classList.remove('show-top'), 350); }
+  if (nearBottom || document.getElementById('contents').classList.contains('open')) { clearTimeout(hideBottom); essay.classList.add('show-bottom'); }
+  else { clearTimeout(hideBottom); hideBottom = setTimeout(() => essay.classList.remove('show-bottom'), 350); }
+});
+document.addEventListener('mouseleave', () => {
+  if (!document.getElementById('contents').classList.contains('open')) essay.classList.remove('show-bottom');
+  essay.classList.remove('show-top');
+});
 
 // Page navigation: the contents open in a pop-up from the button at the right of the footer
 const navBtn = document.getElementById('nav-btn');
@@ -44,6 +61,12 @@ const links = pages.map((p) => {
   a.lastChild.textContent = p.dataset.toc;
   li.append(a);
   toc.append(li);
+  if ('cloudFactory' in p.dataset) {   // 'A cloud factory?': the pop-up of the 3D model on the Narrative Map
+    const li2 = document.createElement('li'), a2 = document.createElement('a');
+    a2.href = `#${p.id}`; a2.dataset.openThing = 'model';
+    a2.innerHTML = '<span class="n"></span><span>A cloud factory?</span>';
+    li2.append(a2); toc.append(li2);
+  }
   return a;
 });
 
@@ -68,7 +91,7 @@ function show(i) {
   current = Math.max(0, Math.min(pages.length - 1, i));
   pages.forEach((p, k) => { p.hidden = k !== current; });
   document.querySelectorAll('.page[hidden] video').forEach((v) => v.pause()); // stop videos on pages left behind
-  pages[current].querySelectorAll('video').forEach(playVideo);                 // and start the one on this page
+  pages[current].querySelectorAll('video:not([data-manual])').forEach(playVideo);   // (videos marked data-manual start themselves, e.g. in the A · I pop-up)                 // and start the one on this page
   links.forEach((a, k) => (k === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   nums.forEach((b, k) => b.setAttribute('aria-current', String(k === current)));
   essay.classList.toggle('on-start', pages[current].id === 'start');
@@ -137,7 +160,7 @@ document.querySelectorAll('video.anim').forEach((v) => v.addEventListener('click
 let MEDIA = [];
 const archives = {};
 pages.forEach((p) => {
-  if (p.id === 'start' || p.id === 'sources') return;
+  if (p.id === 'start' || p.id === 'sources' || 'noArchive' in p.dataset) return;   // A · I: its items are on the map
   const box = document.createElement('aside');
   box.className = 'archive';
   box.setAttribute('aria-label', 'Archive: images and clippings');
