@@ -4,13 +4,17 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 
 ## Next
 
+- Add the address of the “vibe-coded website” in scene 4.3 (the words are underlined but not a link yet).
+- Add where the decree scan comes from (caption in 2.2 and Sources and limits).
+- Phone layout of the story: the text boxes cover most of the map; check and adjust.
 - Check the smoke rule's guesses (rise, stirring, washout in `SMOKE`) against the article and other sources on silver iodide generators.
-- Check with the AMS whether the page screenshots can be published on the public site.
+- Check with the AMS whether the article excerpts can be published on the public site.
 - Check with IGAC whether the 1956 Magdalena map can be published on the public site.
 - Lab member: put the original GeoTIFFs (1961 article map, 1956 IGAC map) on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
 
 ## Decisions
 
+- 2026-12-15: the page is a scrolling story from Camilo's script (v002): the map fixed on screen, scenes scrolling over it, camera moves timed (not tied to the scroll position), the camera locked except in 3.10 and 5.0. The wheel scrolls the page except in 5.0. Rainy season dates as in the key (21 April to 15 December).
 - 2026-12-14: smoke made lighter and faster at Camilo's request: 180× speed, 5 particles a second, rise 3 m/s then 1 m/s, ceiling 9,500 m, no extra wind with height, less stirring. Matches the article's "ascent of the smoke to cloud level was almost certain"; leaves out its strong east winds at 3,000–5,000 ft.
 - 2026-12-14: smoke as a simple particle rule (interpretive), sped up 60 times, not a dispersion model. Ground heights for the particles are remembered on a ~500 m grid to keep it fast.
 - 2026-12-14: second light added in the terrain's material (CesiumJS has one light). 1957 generators keep the 40 places of 1956 and add 10.
@@ -51,3 +55,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-15: the 1961 article map shown as printed (not inverted). Red line on the timeline for the rainy season, April to December. Click a square to select it: pulsing green outline on the ground and in the sky, readings kept in the key in green. Scale bar at the bottom right. The key scrolls when it is taller than the view.
 - 2026-12-15: rainy season line set to the article's dates: 21 April to 15 December (“from late April into the first half of December”).
 - 2026-12-15: in the key, only the folding part scrolls, with its title pinned; the ERA5 readings below always show.
+- 2026-12-15: rebuilt the page as a scrolling story (“Seeds against the wind”), following Camilo's script: title scene, scenes 2.1–4.4 with the decree and five article excerpts, the 3D map fixed behind them, scene dots on the left, a Story / Simulation / Sources menu, camera locked in the story. Removed the screenshots at the top and the Simulate, Situate and Narrate text; the old screenshots in `img/` were replaced by the six images of the script.
