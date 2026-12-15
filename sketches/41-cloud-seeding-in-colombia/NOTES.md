@@ -7,7 +7,7 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - Phone layout of the story: the text boxes cover most of the map; check and adjust.
 - Check the smoke rule's guesses (rise, stirring, washout in `SMOKE`) against the article and other sources on silver iodide generators.
 - Check with the AMS whether the article excerpts can be published on the public site.
-- Check with IGAC whether the 1956 Magdalena map can be published on the public site.
+- Note which Creative Commons licence the IGAC map has (CC BY, CC BY-SA …) and where IGAC states it.
 - Lab member: put the original GeoTIFFs (1961 article map, 1956 IGAC map) on Box with `node scripts/assets.mjs add 41 <path> --about "..."`.
 
 ## Decisions
@@ -29,7 +29,7 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - Is the two-light shading right? Main light `RELIEF`, second light `FILL` (strength 0.3) in `index.html`.
 - Smoke: wind at 10 m only, scaled with height by a rule of thumb. Wind at 100 m and the mixing layer height are on Open-Meteo; winds higher up and CAPE only on the Copernicus Climate Data Store.
 - Which datasets make up Mapterhorn over Colombia, and at what resolution? (mapterhorn.com was blocked from the session.)
-- Keep the sketch off the shared site until the AMS and IGAC rights are checked. Merged only into Camilo's own copy for now.
+- AMS permission for the article excerpts and the 1961 map is still pending. The pull request to the shared site says so, and leaves it to the facilitators.
 - The question on the page is a draft written by Claude from the title. Camilo to rewrite it in their own words.
 
 ## Done
@@ -56,3 +56,4 @@ Working notes for sketch 41. Read this first. Date each entry, and move items to
 - 2026-12-15: rebuilt the page as a scrolling story (“Seeds against the wind”), following Camilo's script: title scene, scenes 2.1–4.4 with the decree and five article excerpts, the 3D map fixed behind them, scene dots on the left, a Story / Simulation / Sources menu, camera locked in the story. Removed the screenshots at the top and the Simulate, Situate and Narrate text; the old screenshots in `img/` were replaced by the six images of the script.
 - 2026-12-15: scene 4.3 links to the website Camilo gave: https://sembrandolluvia.com/#prediccion (also in Sources and limits).
 - 2026-12-15: decree cited as published in the Diario Oficial, 7 May 1956, p. 448 (scanner unknown). 2.2: decree larger and next to the text, which stays on screen. 3.7: camera moved about 4 km to the right. 3.8: text held near the top.
+- 2026-12-15: IGAC map: Creative Commons licence, confirmed by Camilo. Ready for a pull request to the shared site, with the AMS permission noted as pending.
