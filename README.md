@@ -32,6 +32,7 @@ How the four sessions work (Event, Simulate, Situate, Narrate): [docs/workshop/R
 | 22 | [Do glaciers breathe?](sketches/22-maintained-ice-presena-2008-2026/) | Luca | v0.4 | static HTML + JS (SVG), no build step | Maintained ice, Presena 2008–2026. |
 | 31 | [The water cycle](sketches/31-hail-daniella-camarena/) | Daniella | v0.2 | static HTML + JS, MapLibre GL, NASA GIBS imagery | Two ways people in Puebla, Mexico, have tried to change the weather, set against Robert E. |
 | 33 | [Island Water](sketches/33-island-water/) | Jacob Moe | sketch | static HTML + JS | Sifnos ran short of water in June 2024, after two winters of 66% and 74% of its usual rain and the breakdown of a desalination unit; this sketch sets that summer against daily rain since 1991, a rooftop cistern model, and 105 other Aegean islands. |
+| 41 | [Cloud seeding in Colombia](sketches/41-cloud-seeding-in-colombia/) | Camilo | sketch | static HTML + JS, CesiumJS | On the page: **Seeds against the wind. |
 <!-- sketches:end -->
 
 Maintainers refresh this table with `node scripts/index-sketches.mjs` after merging. The site's front page updates on its own.
