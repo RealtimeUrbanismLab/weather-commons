@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23 · The Rain That Would Have Fallen · Realtime Weather</title>
+<meta name="description" content="The Rain That Would Have Fallen (2026) by Audrey Doh. An interactive simulation of rainmaking in South Korea, drawing on 85 years of weather data over Daegwallyeong.">
+<!-- style.css is the shared Realtime Weather look, copied into this folder. Add your own styles below it. -->
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Buttons: thin outline on the page colour, everywhere on this page. */
+  button { font: inherit; font-size: 15px; background: transparent; color: var(--fg); border: 1px solid var(--fg); border-radius: 0; padding: 6px 14px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--soft); }
+  button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--fg); }
+  button[aria-pressed="true"]::before { content: "✓ "; }
+  button:disabled { opacity: .35; cursor: default; }
+  input[type="range"] { accent-color: var(--fg); vertical-align: middle; }
+  .power { display: flex; align-items: center; gap: 8px; margin: 0; }
+  .power input { flex: 0 1 130px; min-width: 52px; margin: 0; }
+  #spec-power-out { min-width: 3ch; font-variant-numeric: tabular-nums; }
+  h1 { text-wrap: balance; }
+  .work-meta { margin: 0 0 18px; }
+  .work-description { max-width: 44rem; text-wrap: pretty; }
+  .work-description p { max-width: none; margin: 0 0 12px; }
+  details { border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+  details + details { border-bottom: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+  summary { padding: 10px 0; font-size: 15px; cursor: pointer; }
+  summary:hover { text-decoration: underline; }
+  .work-note { max-width: 44rem; margin: 32px 0 24px; text-wrap: pretty; }
+  .work-note p { max-width: none; margin: 0 0 12px; }
+  #spec-skies .reading { max-width: 44rem; }
+  #spec-skies .reading p { max-width: none; }
+  #spec-skies .reading p:empty { display: none; }
+  /* Thinner frames. */
+  canvas, .note { border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent); }
+  #belief { border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent); padding: 12px 14px; margin: 6px 0 10px; }
+  #belief .ask { font-weight: 600; margin: 0 0 8px; max-width: none; }
+  #belief p { max-width: none; margin: 4px 0; }
+  #belief-ask button { margin: 2px 2px 2px 0; }
+  .key { margin: 18px 0 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 15px; max-width: none; }
+  .dot { display: inline-block; width: .75em; height: .75em; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+  .dot.real { background: #2a78d6; } .dot.spec { background: var(--fg); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: none; }
+  .controls .main { font-size: 18px; padding: 10px 24px; font-weight: 600; }
+  /* The two skies side by side, wider than the text column when the screen allows. */
+  #spec-skies { max-width: none; width: min(calc(100vw - 32px), 1500px); position: relative; left: 50%; transform: translateX(-50%); }
+  #spec-skies > :not(.pair) { margin-left: max(0px, calc((min(100vw - 32px, 1500px) - 68rem) / 2 + 16px)); }
+  .pair { display: grid; grid-template-columns: 1fr; gap: 10px 24px; }
+  #rite-head { order: 1; } #spec-rite { order: 2; } #rite-foot { order: 3; } #seed-head { order: 4; margin-top: 24px; } #spec-seed { order: 5; } #seed-foot { order: 6; }
+  @media (min-width: 900px) {
+    .pair { grid-template-columns: 1fr 1fr; }
+    .pair > * { order: 0 !important; } #seed-head { margin-top: 0; }
+  }
+  .pair h3 { font-size: 20px; margin: 0 0 4px; }
+  .pair p { max-width: none; }
+  .bars { display: grid; grid-template-columns: max-content 1fr 7em; gap: 6px 12px; align-items: center; margin: 6px 0 8px; font-size: 15px; }
+  .bar { height: 14px; border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent); }
+  .bar span { display: block; width: 0; height: 100%; background: var(--fg); transition: width .4s ease; }
+  .bar.real span { background: #2a78d6; }
+  .bars .num { font-variant-numeric: tabular-nums; }
+  #cmp-say { font-size: 16px; }
+  #belief-said:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  #belief-again { padding: 0; border: none; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 540px) {
+    .work-meta { margin-bottom: 12px; text-wrap: pretty; }
+    .key { font-size: 14px; column-gap: 14px; }
+    #belief { padding: 8px 10px; }
+    #belief-ask p:has(button) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    #belief-ask button { margin: 0; padding: 6px 4px; }
+    #belief-again { min-height: 30px; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header class="site-header">
+  <div class="brand"><a class="wordmark" href="../">Realtime Weather</a><span class="tagline">Part of <a href="https://tba21.org/uni_weathercommons">Weather Commons</a>, TBA21–Academy UNI</span></div>
+  <nav aria-label="Site">
+    <a href="../">Sketches</a>
+    <a href="../guide/">Guide</a>
+    <a href="../catalog/">Catalog</a>
+    <a href="https://github.com/RealtimeUrbanismLab/weather-commons/blob/main/CONTRIBUTING.md">Contribute</a>
+    <a href="https://community.ocean-archive.org/spaces/25478985">Community</a>
+  </nav>
+</header>
+
+
+<h1>The Rain That Would Have Fallen</h1>
+
+<p class="muted small work-meta">Audrey Doh, 2026<br>Custom software, meteorological data</p>
+
+<div class="work-description">
+  <p><em>The Rain That Would Have Fallen</em> translates a participant’s belief in the efficacy of a rain ritual into millimeters of rainfall.</p>
+  <p>On August 23, 2025, during a drought in Gangneung, South Korea, a rain ritual was held at a shrine on Daegwallyeong Pass. Three days later, cloud seeding flights began along the coast.</p>
+</div>
+
+<div id="spec-skies">
+<p class="key"><span><span class="dot real"></span>Historical · ERA5</span> <span><span class="dot spec"></span>Simulated rainfall</span></p>
+
+<div class="pair">
+<div class="head" id="rite-head">
+  <h3>Rain ritual</h3>
+  <div id="belief">
+    <div id="belief-ask">
+      <p class="ask">To what extent do you believe a ritual can bring rain?</p>
+      <p><button type="button" data-belief="none">Not at all</button> <button type="button" data-belief="little">Slightly</button> <button type="button" data-belief="quite">Moderately</button> <button type="button" data-belief="fully">Strongly</button></p>
+      <p class="muted small">Select a response to begin. The selection is saved in this browser only.</p>
+    </div>
+    <p id="belief-said" class="small" hidden><span id="spec-rite-lead"></span> <button type="button" id="belief-again">Change response</button></p>
+  </div>
+  <p class="small power"><label for="spec-power">Assumed effect</label> <input type="range" id="spec-power" min="0" max="50" step="1" value="10" disabled> <span id="spec-power-out">—</span></p>
+</div>
+<div class="head" id="seed-head">
+  <h3>Cloud seeding</h3>
+  <p class="small">In the second simulation, rainfall and cloud cover determine when the aircraft can fly. The additional rainfall is modeled on estimates from two Korean meteorological agencies.</p>
+</div>
+<canvas id="spec-rite" width="1800" height="1300" role="img" aria-label="A map of Daegwallyeong. Points descend from the shrine and form two overlapping distributions of rainfall. Blue represents the historical record. The second distribution varies with the participant’s response.">Historical rainfall and the rain ritual simulation at Daegwallyeong.</canvas>
+<canvas id="spec-seed" width="1800" height="1300" role="img" aria-label="A map of Gangneung and the surrounding coast. Points descend from the approximate flight area. The cloud seeding simulation is superimposed on the same historical record in blue.">Historical rainfall and the cloud seeding simulation over Gangneung.</canvas>
+<div class="foot" id="rite-foot">
+  <p class="small muted">Share of three-week periods with at least 50 mm of rain in one day</p>
+  <div class="bars">
+    <span><span class="dot real"></span>Historical</span><span class="bar real"><span id="cmp-rite-real-bar"></span></span><span class="num" id="cmp-rite-real"></span>
+    <span><span class="dot spec"></span>Simulated</span><span class="bar"><span id="cmp-rite-bar"></span></span><span class="num" id="cmp-rite"></span>
+  </div>
+</div>
+<div class="foot" id="seed-foot">
+  <p class="small muted">Share of three-week periods with at least 50 mm of rain in one day</p>
+  <div class="bars">
+    <span><span class="dot real"></span>Historical</span><span class="bar real"><span id="cmp-seed-real-bar"></span></span><span class="num" id="cmp-seed-real"></span>
+    <span><span class="dot spec"></span>Simulated</span><span class="bar"><span id="cmp-seed-bar"></span></span><span class="num" id="cmp-seed"></span>
+  </div>
+</div>
+</div>
+
+<p class="controls" style="margin-top:28px">
+  <button type="button" class="main" id="spec-act" disabled>View August 23, 2025</button>
+  <span id="spec-status" class="small muted"></span>
+</p>
+<div class="reading" aria-live="polite">
+  <p id="cmp-say"></p>
+  <p id="cmp-2025"></p>
+</div>
+<p class="controls small">
+  <button type="button" id="spec-dry" aria-pressed="false" disabled>Similar drought conditions</button>
+  <button type="button" id="spec-roll" disabled>Run simulation again</button>
+  <span id="iteration" role="status" class="muted"></span>
+</p>
+</div>
+
+<div class="work-note">
+  <p>Each of 2,040 late-summer days drawn from the meteorological archive appears twice, once as a point falling from the shrine and once from the flight area over Gangneung. Deflected by the wind recorded on that day, the points accumulate according to the highest daily rainfall over the following three weeks.</p>
+  <p>The participant’s response also determines the opacity of the historical record. For those who express a stronger belief in the ritual, 85 years of weather data recede into the background of both maps, including the one that simulates cloud seeding.</p>
+  <p>The work takes its title from a measurement that neither map can produce. How much rain would have fallen over Daegwallyeong during those same three weeks had neither intervention taken place?</p>
+</div>
+
+<details>
+<summary>Methodology</summary>
+<p><strong>Historical rainfall.</strong> Each point represents a date between August 16 and September 8 of each year from 1940 to 2024. Wind speed and direction determine how the point moves across the map. Its horizontal position at the base corresponds to the highest daily rainfall in the next 21 days. Overlapping periods can include the same storm.</p>
+<p><strong>Rain ritual.</strong> The four responses, from “Not at all” to “Strongly,” correspond to initial values of 0%, 5%, 15% and 40%, respectively. At 15%, for instance, each day with less than 1 mm of rain has a 15% chance of taking on the rainfall of a randomly selected wet day from the same season. On days with at least 1 mm, rainfall increases by 15%. For the two stronger responses, the simulation appears more prominently than the historical record on both maps.</p>
+<p><strong>Cloud seeding.</strong> The model allows flights on up to six days in the first two weeks, each with at least 0.1 mm of rain and 60% cloud cover. Each flight lasts one or two hours. The additional rainfall varies randomly between 10% of the day’s rainfall and 1 mm per flight hour, with a daily maximum addition of 8.5 mm. The 2025 simulation uses the flight period from August 26 to September 6.</p>
+<p><strong>Drought conditions.</strong> An estimated 285 mm of rain fell in the 60 days preceding the ritual. The filter selects the 358 dates with an equal or lower total over the preceding 60 days.</p>
+<p><strong>Repetition.</strong> Each run generates a new pair of simulations from the same weather record. Moving the slider changes the assumed effect of the ritual while preserving the random selections for that run.</p>
+</details>
+
+<details>
+<summary>Sources and limits</summary>
+<ul class="small">
+  <li><strong>Weather data · reanalysis.</strong> Daily rainfall, cloud cover and wind are drawn from ERA5 (Copernicus Climate Change Service) through the <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>, CC BY 4.0. The estimates cover a 25 km grid cell over the pass and may differ from local rain gauge measurements in Gangneung. Data preparation is documented in <code>tools/galton.py</code> and <code>tools/days.py</code>.</li>
+  <li><strong>Rain ritual · interpretation.</strong> The Gangneung Danoje Preservation Society held the ritual on August 23, 2025. The artist assigned the numerical values associated with each response. They have no empirical basis as estimates of the ritual’s effect.</li>
+  <li><strong>Cloud seeding · model.</strong> The 10% estimate comes from the Korea Meteorological Administration. The National Institute of Meteorological Sciences reported 1 mm per flight hour and a daily maximum of 8.5 mm for 2020–2024 (<a href="https://news.sbs.co.kr/news/endPage.do?news_id=N1008251619">SBS, September 10, 2025</a> and <em>Dong-A Ilbo</em>, September 4, 2025). The artist selected the rainfall and cloud cover thresholds. The reported flights on September 1, 2 and 6 meet both criteria.</li>
+  <li><strong>Topography.</strong> Contours at 200 m intervals derive from Copernicus DEM GLO-90 via the Open-Meteo Elevation API. Place names and locations © OpenStreetMap contributors (ODbL).</li>
+  <li><strong>Movement · interpretation.</strong> On the first map, the points originate at the shrine complex of Guksaseonghwangsa and Sansindang. On the second, they originate within an approximate flight area. The actual flight paths are unavailable. The animation interprets wind data through a series of mechanical deflections. The dates appear in random order.</li>
+</ul>
+<p class="small">The simulations cannot establish how much rain, if any, either intervention produced.</p>
+</details>
+
+<p class="small"><a href="archive.html">Research archive</a> · Eight case studies, the chronology of the drought and 72 definitions of rainfall.</p>
+
+<footer class="site-footer">
+  <p>The Rain That Would Have Fallen · Audrey Doh · Realtime Weather working group, Weather Commons</p>
+</footer>
+</main>
+<script src="galton.js"></script>
+</body>
+</html>
