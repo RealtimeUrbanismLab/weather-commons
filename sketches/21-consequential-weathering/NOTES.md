@@ -137,3 +137,4 @@ Working notes for sketch 21. Read this first. Date each entry, and move items to
 - 2026-12-15: Weather Machines text (end of the Narrative Map) updated, with its sources on the Sources page (DWD parts 1–2 and industrial snow; Junkermann et al. 2011, 2022; KIT 2012, 2018; KIT poster Bangert et al.). Links for these were not given: add if wanted.
 - 2026-12-15: Weather Machines sources linked. The industrial snow page is wetterdienst.de (private), not the DWD: labelled so. The two DOAJ links were matched to the 2011 and 2022 papers by the order given (DOAJ refused automated reading): to confirm.
 - 2026-12-15: Geology and weather modification text box: Anna-Lena's text (draft note removed). Published (PR #5).
+- 2026-12-19: top bar: Guide, Catalog and Sketches removed; 'Realtime Weather' links to the shared site (realtimeurbanismlab.github.io/weather-commons/). Published (PR #6).
