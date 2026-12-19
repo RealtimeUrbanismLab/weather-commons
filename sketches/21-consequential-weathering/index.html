@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21 · consequential weathering / earthly atmospheres · Realtime Weather</title>
+<!-- style.css is the shared Realtime Weather look, copied into this folder. essay.css lays out the visual essay. -->
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="essay.css">
+<!-- Open Sans, the font of the labels in Anna-Lena's QGIS map (A · III) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap">
+</head>
+<body>
+<div class="essay">
+
+<header class="bar">
+  <a class="home-btn" href="#start" title="Back to the beginning">← Beginning</a>
+  <div class="brand"><a class="wordmark" href="https://realtimeurbanismlab.github.io/weather-commons/">Realtime Weather</a><span class="tagline">Part of <a href="https://tba21.org/uni_weathercommons">Weather Commons</a>, TBA21–Academy UNI</span></div>
+</header>
+
+<nav class="contents" id="contents" aria-label="Page navigation">
+  <ol id="toc"></ol>
+</nav>
+
+<main class="pages">
+
+<!-- Each <section> is one page of the essay, shown one at a time: a text box (left), an archive box for
+     small images under it (filled from media/media.json), and a visual (right).
+     data-toc is its name in the contents on the left. To add a page, copy a section. -->
+
+<!-- Start -->
+<section class="page start" id="start" data-toc="Beginning" data-group="start">
+  <canvas class="wind" aria-hidden="true"></canvas>
+  <div class="start-col">
+    <h1 class="start-title">consequential weathering /<br>earthly atmospheres</h1>
+    <p class="start-author">Anna-Lena Mueller</p>
+    <p class="start-q">When we ask ‘Who has the right to control and change the weather?’, we should also ask ‘Who is already interfering with the weather at large scales?’</p>
+    <p class="start-q">Can we really achieve and talk about a weather commons, if all systems it is entangled with are extracted and manipulated across scales, and if weather modification itself depends on geological extraction?</p>
+    <p class="start-enter">Click on the card to enter.</p>
+    <a class="tarot" href="#a1">
+      <img src="images/tarot-cards/schwarze-pumpe.png" width="827" height="1063" alt="Enter the essay. Card: extraction modifying the weather. A cooling tower releasing dark clouds. ‘Schwarze Pumpe’ as geo-atmospheric infrastructure, myth and conspiracy.">
+    </a>
+  </div>
+</section>
+
+<!-- Part A -->
+<section class="page" id="a1" data-toc="Narrative Map" data-group="A" data-cloud-factory data-no-archive hidden>
+  <div class="text">
+    <h2>Schwarze Pumpe</h2>
+    <p>Schwarze Pumpe (the black pump) is a lignite-fired power station in Lusatia, Brandenburg, in the east of Germany. Seen from above, the clouds rising from its cooling towers stretch out over the landscape. They drift far beyond the edges of the plant, and it becomes hard to say where industry ends and weather begins.</p>
+    <p>The site has always had a peculiar relationship with the air above it. In GDR times, the Schwarze Pumpe combine turned lignite into briquettes, coke, gas and electricity, and it was among the most polluting places in the country. Coal dust clung to laundry hung out to dry. In 1997 a modern power station took over the site. From 2008 to 2014, a pilot plant there tested capturing carbon dioxide before it could reach the sky, until the operator gave up the research as too costly. Today a new question hangs over the cooling towers: are they making weather, too?</p>
+    <p>The map holds the myths and truths of the ‘cloud factory’: the stories told by people who live beside it, alongside what can be measured and recorded. This is not a claim for either. It is a start to unpacking the complex relations between geology and atmosphere in the region, between the coal dug from the ground and the vapour released into the sky.</p>
+    <p class="how">Navigate through the narratives in any order you like.<br>Point at things: what glows white can be opened. Zoom in on the power station, too, if you’re curious. The bar at the bottom shows how much you have found. Gather every fragment, and the weather machines begin to come into view. Everything you find is kept in the Archive (button below), so you can go back to it at any time.</p>
+  </div>
+  <aside class="archive arch-box" id="arch-box" aria-label="Archive: what you have found" hidden>
+    <div class="archive-head"><span>Archive</span><span class="archive-n"></span><button type="button" class="archive-prev" aria-label="Previous item">←</button><button type="button" class="archive-next" aria-label="Next item">→</button></div>
+    <div class="archive-body"></div>
+  </aside>
+  <button type="button" class="arch-btn" id="arch-btn" aria-controls="arch-box" aria-expanded="false">Archive</button>
+  <div class="visual">
+    <div class="rmap" id="regmap">
+      <div class="rmap-stage">
+        <canvas class="rmap-base" role="img" aria-label="Map of Lusatia, about 150 by 150 kilometres around the Schwarze Pumpe power station, with borders, the river Spree, lakes and flooded mines, the open-cast mines Welzow-Süd, Nochten, Reichwalde and Jänschwalde, and the towns Cottbus, Spremberg and Hoyerswerda. In the middle, a time-lapse of Sentinel-2 satellite pictures of the power station on 17 days, July 2015 to December 2016, with the date in each picture and a red box around the cooling towers."></canvas>
+    <details class="map-legend">
+      <summary>Legend</summary>
+      <div class="legend-list">
+        <span><i class="lg-glow"></i>Glows white when you point at it: click to open a myth or a proof (the mine, the red box, the 3D model, passing clouds, a lake after the rain, floating particles)<sup>4</sup></span>
+        <span><i class="lg-ground"></i>Satellite time-lapse, 10 × 10 km, 17 days, 2015–2016, dates in the picture<sup>1</sup></span>
+        <span><i class="lg-redbox"></i>Red box: the cooling towers of Kraftwerk Schwarze Pumpe<sup>1</sup></span>
+        <span><i class="lg-model"></i>3D model of the power station, when you zoom in close; click it for the cloud factory animation<sup>3</sup></span>
+        <span><i class="lg-mine"></i>Open-cast lignite mine, German name with the Sorbian place name below<sup>2</sup></span>
+        <span><i class="lg-ground"></i>Welzow-Süd, which supplies the plant: filled with a satellite picture, 29 September 2026<sup>5</sup></span>
+        <span><i class="lg-lake"></i>Lake or reservoir, many of them flooded mines<sup>2</sup></span>
+        <span><i class="lg-river"></i>River Spree<sup>2</sup></span>
+        <span><i class="lg-town"></i>Town, German name with the Sorbian name below<sup>2</sup></span>
+        <span><i class="lg-station"></i>Weather station (DWD): its wind is used on the radar map</span>
+        <span><i class="lg-country"></i>National border<sup>2</sup></span>
+        <span><i class="lg-state"></i>State border<sup>2</sup></span>
+      </div>
+      <p class="legend-sources"><sup>1</sup> Time-lapse by Anna-Lena Mueller from Copernicus Sentinel-2 Level-2A pictures, true colour, 10 m pixels, around 10:10 UTC on each day: observed; the dates and the red box are added, interpretive. Placed in the pictures’ own grid (UTM zone 33). Contains modified Copernicus Sentinel data 2015–2016. <sup>2</sup> Map, cartographic: © OpenStreetMap contributors (ODbL), downloaded 14 December 2026; lines simplified to about 40 m, lakes under 0.4 km² left out; Sorbian names from OpenStreetMap (for the mines, the Sorbian name of the place they are named after). Jänschwalde has been closed since December 2023; the shapes show the mines as mapped today, not in 2015–2016. <sup>3</sup> 3D model by Anna-Lena Mueller (Blender), interpretive; without its ground, placed on the towers in the time-lapse and scaled by eye to the satellite picture (towers about 140 m). <sup>4</sup> What opens is archive material, each item with its own source in its pop-up. The cloud that drifts across once a minute is cut out of the Sentinel-2 picture of 16 September 2016 (observed cloud; its drifting, and its size, twice the real one, are interpretive). The grey rain cloud is cut out of the picture of 28 July 2016 and toned grey; the rain and the lakes showing as puddles after it are interpretive, the lakes’ pictures are the Sentinel-2 picture of 29 September 2026, cut to their OpenStreetMap outlines (observed). The floating particles are Anna-Lena Mueller’s model of a silver iodide crystal, as on card B (interpretive). When everything is found, many small Sentinel-2 clouds appear; a grey one glows pink and opens the radar map. <sup>5</sup> Copernicus Sentinel-2 L2A, true colour, 29 September 2026, about 60 m pixels (Copernicus Browser), cut to the mine’s outline in OpenStreetMap: observed. Contains modified Copernicus Sentinel data 2026.</p>
+      <p class="legend-help">Turn and tilt: drag. Move: right-drag or Shift + drag (two fingers on a phone). Zoom: scroll, double-click, or pinch. Zoom in on the power station to see the 3D model, and click it. Reset view goes back to the first view.</p>
+    </details>
+    <div class="rmap-tools" role="group" aria-label="Map view">
+      <button type="button" class="rmap-reset" title="Undo zoom and tilt">Reset view</button>
+    </div>
+    <button type="button" class="disc-bar" aria-live="polite"><span class="disc-fill"></span><span class="disc-label">0% found</span></button>
+      </div>
+    </div>
+  </div>
+  <template id="cloud-factory-text">
+    <h2>A cloud factory?</h2>
+    <p>The satellite imagery shows the warm, moist air released by the cooling towers. As this air rises and cools, its water vapour condenses into monumental clouds that can stretch for kilometres across the landscape.</p>
+    <p>As the local climate shifted, the cooling towers of Schwarze Pumpe became the source of a local meteorological myth, or conspiracy, that spread on social media. Posts there began calling the power station a ‘cloud factory’. The idea soon reached the wider local public, and some people started to blame the plant for persistent rain and changing weather patterns.</p>
+    <p>Meanwhile, fact-checkers set out to dismiss the idea of a power station that makes weather. Between these two positions lies a more open question. Do the towers only add to clouds that would form anyway, or can they shift the weather above the region? The myth may overstate the case, but it points to a real relationship between the plant and the sky above it.</p>
+  </template>
+  <template id="weather-machines-text">
+    <h2>Weather Machines</h2>
+    <p>What weight does the myth of the weather-altering lignite power plant carry when we think about a weather commons? Is there any truth to the story of a power station that burns geological fuel and makes rain?</p>
+    <p>The German Weather Service (DWD) has itself called coal-fired power plants small “weather machines”. When the surrounding air is already close to saturation, the water vapour from the cooling towers can be enough to build heaped clouds downwind, while the sky around them stays almost clear. In cold, foggy winter weather, industrial plumes can even produce “industrial snow”: narrow strips of snow that fall when none was forecast.</p>
+    <p>A second, less visible route runs through ultrafine particles (UFP), particles smaller than 100 nanometres across. Airborne measurements by researchers at the Karlsruhe Institute of Technology (KIT) show that modern flue gas cleaning releases them in vast numbers. These are the very filters meant to make coal “clean”. The particles act as seeds for cloud droplets. More seeds make smaller droplets, which take longer to grow into raindrops. The researchers link this to less steady rain and more intense downpours. Their flights have also tracked particle plumes drifting from Schwarze Pumpe itself.</p>
+    <p>The science is still developing, and much of the particle research comes from one research group. But it suggests the cloud factory is not pure fiction. The plant does shape the weather around it, perhaps just not in the way the myth imagines.</p>
+  </template>
+  <div class="sp-pop" id="sp-pop" role="dialog" aria-label="Found on the map" hidden>
+    <button type="button" class="sp-pop-close" aria-label="Close">×</button>
+    <div class="sp-pop-text"></div>
+    <div class="sp-pop-media"></div>
+  </div>
+</section>
+
+<section class="page" id="a3" data-toc="Geology and weather modification" data-group="A" data-no-archive hidden>
+  <div class="text">
+    <h2>Geology and weather modification</h2>
+    <p>Whether or not you believe that Schwarze Pumpe is a weather-making machine is perhaps as much a cosmological question as a scientific one. It depends on how we picture the ground beneath us and the sky above, and on whether we see them as separate at all.</p>
+    <p>As new weather modification technologies edge closer to becoming an everyday reality, we must look even more closely at the planetary infrastructures and sprawling digital and industrial systems that already interfere with the atmosphere and its weather patterns.</p>
+    <p>Companies and governments already seed clouds with silver iodide to coax rain or snow from the sky. The silver comes from the ground: it is mined, refined and then scattered into the air. Like most technologies, the tools of weather modification depend on minerals and metals dug from the earth.</p>
+    <p>Even the AI used to help make this website changes the atmosphere around it. The data centres that run it use electricity, some of it still generated from coal, and water for cooling. In turn, they give off heat and vapour of their own.</p>
+    <p>So whether the rain radar next to this text proves that Schwarze Pumpe makes or modifies weather is not the point. What matters is that we remember and rediscover the relations and entanglements that are the weather, from the coal seam to the cloud.</p>
+    <p>Flick back through the archive you have collected, go through the sources, and expand your understanding of where geology ends and atmosphere begins.</p>
+  </div>
+  <aside class="archive arch-box" id="arch-box-a3" aria-label="Archive: what you have found" hidden>
+    <div class="archive-head"><span>Archive</span><span class="archive-n"></span><button type="button" class="archive-prev" aria-label="Previous item">←</button><button type="button" class="archive-next" aria-label="Next item">→</button></div>
+    <div class="archive-body"></div>
+  </aside>
+  <button type="button" class="arch-btn" aria-controls="arch-box-a3" aria-expanded="false">Archive</button>
+  <div class="visual">
+    <div class="rmap" id="rmap">
+      <div class="rmap-stage">
+        <canvas class="rmap-base" role="img" aria-label="Map of Lusatia around Schwarze Pumpe on 9 January 2015, 13:00 to 18:00 UTC: a Sentinel-2 satellite image with the DWD rain radar every 5 minutes on top, the wind as moving streaks, and particles drifting from the power station with the wind."></canvas>
+    <div class="page-legend">
+      <p class="legend-title">Legend</p>
+      <div class="legend-list">
+        <span><i class="lg-rain"></i>Rain, measured by radar, 0.24 to 6+ mm/h<sup>1</sup></span>
+        <span><i class="lg-wind"></i>Wind, measured at four stations, filled in between<sup>2</sup></span>
+        <span><i class="lg-dots"></i>Particles from the cooling towers, simulated<sup>3</sup></span>
+        <span><i class="lg-model"></i>Kraftwerk Schwarze Pumpe: 3D model by Anna-Lena Mueller, not to scale (a white cross where 3D cannot be shown)</span>
+        <span><i class="lg-ground"></i>Satellite image, 29 September 2026<sup>4</sup></span>
+        <span><i class="lg-vane"></i>Wind at Schwarze Pumpe, bottom left<sup>2</sup></span>
+        <span><i class="lg-mark"></i>Timeline marks 1–4: changes in the rain<sup>5</sup></span>
+        <span><i class="lg-focus"></i>Where to look: rain in the path of the particles<sup>6</sup></span>
+      </div>
+      <details class="legend-more"><summary>Sources and how to use</summary>
+      <p class="legend-sources"><sup>1</sup> Rain radar, observed: DWD RADKLIM, every 5 minutes, 1 km, 9 January 2015, 13:00–18:00 UTC. <sup>2</sup> Wind, observed at four DWD stations (Cottbus, Hoyerswerda, Doberlug-Kirchhain, Görlitz) every 10 minutes; between them interpolated (weighted by distance). <sup>3</sup> Particles: synthetic, carried by that wind; not a measured plume. <sup>4</sup> Copernicus Sentinel-2, true or false colour; not the day of the radar. <sup>5</sup> Timeline marks: Anna-Lena Mueller's reading of the radar against the particles, interpretive. <sup>6</sup> Dashed boxes, from 13:40: worked out for every frame from where the radar rain lies in the path of the simulated particles (carried by the interpolated wind); derived, a guide for the eye, not a measurement. Datenbasis: Deutscher Wetterdienst, CC BY 4.0. Contains modified Copernicus Sentinel data 2026.</p>
+      <p class="legend-help">Turn and tilt: drag. Move: right-drag or Shift + drag (two fingers on a phone). Zoom: scroll, double-click, or pinch. Reset view goes back to the first view.</p>
+      </details>
+    </div>
+    <div class="rmap-tools" role="group" aria-label="Map view">
+      <span class="rmap-speed rmap-group" role="group" aria-label="Speed"><button type="button" data-speed="0.25" aria-pressed="true">¼×</button><button type="button" data-speed="0.5" aria-pressed="false">½×</button><button type="button" data-speed="1" aria-pressed="false">1×</button></span>
+      <span class="rmap-ground rmap-stack" role="group" aria-label="Satellite image"><button type="button" data-ground="false" aria-pressed="true">False colour</button><button type="button" data-ground="true" aria-pressed="false">True colour</button></span>
+      <button type="button" class="rmap-reset" title="Undo zoom and tilt">Reset view</button>
+    </div>
+
+      </div>
+      <div class="rmap-bar">
+        <div class="rmap-run">
+          <button type="button" class="rmap-play">▶ Run</button>
+          <span class="rmap-jump"><button type="button" class="rmap-prev" aria-label="Previous change in the rain">←</button><button type="button" class="rmap-next" aria-label="Next change in the rain">→</button></span>
+        </div>
+        <canvas class="rmap-tl" tabindex="0" role="slider" aria-label="Time, 13:00 to 18:00 UTC" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0"></canvas>
+        <div class="rmap-clock"><span class="rmap-time">13:00 UTC</span><span class="rmap-date">9 January 2015</span></div>
+      </div>
+      <p class="rmap-phase" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- Sources and limits -->
+<section class="page" id="sources" data-toc="Sources and limits" data-group="end" hidden>
+  <div class="text">
+    <h2>Sources and limits</h2>
+    <p>All sources used so far, page by page. Each image, model and layer says what it is, and the list on the left says where it comes from, when, and under which licence.</p>
+    <h3 class="limits-head">What this project cannot show</h3>
+    <p>This website is a visual mulling over the idea that power plants and our geologically powered fossil-fuel infrastructures may indeed be starting to alter the weather. It offers food for thought rather than a claim to truth.</p>
+    <p>The final radar simulation is an attempt not to settle the myth but to reopen it. It dwells on the thought that, although many conflicting claims about Schwarze Pumpe have circulated over the years, its geologically bound body might indeed be influencing the weather.</p>
+    <p class="small muted">consequential weathering / earthly atmospheres · Anna-Lena Mueller · started 2026-11-07 · Realtime Weather working group, Weather Commons</p>
+    <p class="colophon">Website developed with Claude Code.</p>
+  </div>
+  <div class="visual visual-text">
+    <div class="sources">
+      <p class="src-key">Each source says what it is: <b>observed</b> (measured or photographed), <b>derived</b> (calculated from observations), <b>cartographic</b>, <b>quoted</b>, <b>synthetic</b> (simulated) or <b>interpretive</b>.</p>
+
+      <h3>Beginning</h3>
+      <ul>
+        <li>Card: Anna-Lena Mueller. Interpretive.</li>
+        <li>Wind behind the card: a simulation, synthetic, not data.</li>
+      </ul>
+
+      <h3>Narrative Map</h3>
+      <p class="src-sub">The map</p>
+      <ul>
+        <li>Map: © OpenStreetMap contributors, ODbL 1.0, downloaded 2026-12-14 through the Overpass API: national and state borders, the Spree, lakes and reservoirs over 0.4 km², the open-cast mines Welzow-Süd, Nochten, Reichwalde and Jänschwalde, and Cottbus, Spremberg and Hoyerswerda, with their Sorbian names (for the mines, the Sorbian name of the place they are named after); about 150 × 150 km, ETRS89 / UTM 33N, lines simplified to about 40 m. Cartographic. The mines are shown as mapped in 2026, not as they were in 2015–2016; Jänschwalde closed in December 2023.</li>
+        <li>Satellite time-lapse, 17 days, July 2015 to December 2016: Copernicus Sentinel-2 Level-2A (ESA), true colour, 10 m, 10 × 10 km around the power station, via Microsoft Planetary Computer, downloaded 2026-11-15; compiled by Anna-Lena Mueller with the dates and a red box around the cooling towers, shown in its place on the map. Observed (dates and box interpretive). Contains modified Copernicus Sentinel data 2015–2016. Late mornings only (passes at about 10:00–10:25 UTC).</li>
+        <li>Welzow-Süd filled with a satellite picture: Copernicus Sentinel-2 L2A true colour, 29 September 2026 (Copernicus Browser, as on the radar map), cut to the mine’s OpenStreetMap outline. Observed. Contains modified Copernicus Sentinel data 2026.</li>
+        <li>Nochten filled with a satellite picture: Copernicus Sentinel-2 L2A false colour, 16 October 2026 (Copernicus Browser, about 13 m), cut to the mine’s OpenStreetMap outline, each band stretched within the mine. Observed. Contains modified Copernicus Sentinel data 2026.</li>
+        <li>3D model of the power station, shown when you zoom in on the map: Anna-Lena Mueller, Blender (web copy without its ground, <code>models/schwarze-pumpe.glb</code>). Interpretive; placed on the towers in the time-lapse and scaled by eye. Its pop-up shows the ‘A cloud factory?’ text and the animation (below). Drawn with three.js 0.160.0 (MIT licence), loaded from jsDelivr.</li>
+      </ul>
+      <p class="src-sub">The text: Schwarze Pumpe and the air above it</p>
+      <ul>
+        <li>“Seit 50 Jahren Briketts aus Schwarze Pumpe”, dpa, in <a href="https://www.volksstimme.de/sachsen-anhalt/regionale-wirtschaft/seit-50-jahren-briketts-aus-schwarze-pumpe-569785">Volksstimme</a>, 30 October 2013.</li>
+        <li>Lausitzer und Mitteldeutsche Bergbau-Verwaltungsgesellschaft (LMBV), <a href="https://www.lmbv.de/wp-content/uploads/2021/04/Boden-und-Grundwassersanierung-Schwarze-Pumpe-2018.pdf">“Boden- und Grundwassersanierung im Industriepark Schwarze Pumpe”</a>, August 2018 (PDF).</li>
+        <li><a href="http://news.bbc.co.uk/1/hi/world/europe/4642837.stm">BBC News</a> (title and date to add).</li>
+        <li>The pilot plant for capturing carbon dioxide: the MIT fact sheet listed under Nochten below.</li>
+      </ul>
+      <p class="src-sub">What opens when you click (the archive)</p>
+      <ul>
+        <li>Welzow-Süd → map “Deutsche Demokratische Republik: Wirtschaft”, GDR atlas, Volk und Wissen Volkseigener Verlag Berlin, 1959 (from Anna-Lena Mueller’s grandfather’s copy). Cartographic. Overlay with the Elbe watershed and the lignite field by Anna-Lena Mueller, 2026. Interpretive. Rights to the 1959 map: to check.</li>
+        <li>The red box in the time-lapse → video of Kraftwerk Schwarze Pumpe from the Wolkenberg viewpoint, 30 August 2014, Ubahnverleih, <a href="https://commons.wikimedia.org/wiki/File:Kraftwerk_Schwarze_Pumpe_-_Video.webm">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, not changed. Observed.</li>
+        <li>The white cloud → Instagram posts by blitz.kaiser (20 June 2025) and felix89_dd (12 October 2020), screen grabs. Quoted.</li>
+        <li>The first lake after the rain and the grey rain cloud → Markus Übel, <a href="https://www.dwd.de/DE/wetter/thema_des_tages/2018/2/5.html">“Kohlekraftwerke – kleine ‚Wettermaschinen‘ (Teil 1)”</a> (the lakes after the rain) and <a href="https://www.dwd.de/DE/wetter/thema_des_tages/2018/2/6.html">(Teil 2)</a> (the grey rain cloud), Deutscher Wetterdienst, Thema des Tages, 5 and 6 February 2018.</li>
+        <li>The floating particles → Pam Wright, <a href="https://weather.com/science/environment/news/2019-03-13-coal-power-plants-rainfall-patterns">“Coal-Fired Power Plants Can Change Rainfall Patterns, 15-Year Study Says”</a>, The Weather Channel, 13 March 2019, on the study by Wolfgang Junkermann and Jorg Hacker, Bulletin of the American Meteorological Society, 2019.</li>
+        <li>The 3D model (and ‘A cloud factory?’ in Page Navigation) → 3D animation of the power station and its cooling-tower clouds: Anna-Lena Mueller, Blender. Interpretive. Its ground image: rights to check.</li>
+        <li>The second lake after the rain (then every other one) → fact-checks: dpa-Faktencheck, <a href="https://dpa-factchecking.com/germany/240705-99-643600/">“Kraftwerk Schwarze Pumpe produziert Milliarden Kilowattstunden Strom”</a>, 9 July 2024; Mimikama, <a href="https://www.mimikama.org/wolkenkraftwerk-schwarze-pumpe/">on the ‘Wolkenkraftwerk’ Schwarze Pumpe</a> (headline and date to add). Quoted, summaries paraphrased.</li>
+        <li>Nochten → Carbon Capture and Sequestration Technologies @ MIT, <a href="https://sequestration.mit.edu/tools/projects/vattenfall_oxyfuel.html">“Schwarze Pumpe Fact Sheet: Carbon Dioxide Capture and Storage Project”</a>, CCS Project Database (kept online as a reference, not updated since 2016). Quoted, summary paraphrased.</li>
+        <li>Screen grabs of the articles taken 2026-11-23 (dpa and MIT: 2026-12-15), summaries paraphrased. Rights to show them: to check.</li>
+      </ul>
+      <p class="src-sub">The Weather Machines text (at the end)</p>
+      <ul>
+        <li>Deutscher Wetterdienst, “Kohlekraftwerke – kleine ‚Wettermaschinen‘”, parts 1 and 2, February 2018 (listed under the archive above): cooling-tower vapour can build larger heaped clouds downwind when the air is nearly saturated, while the area around stays (almost) cloudless; part 2 describes graupel moving into Bonn for an hour and a half, lined up like beads on a string that started at the power plant.</li>
+        <li>wetterdienst.de (a private weather service, not the DWD), <a href="https://www.wetterdienst.de/Deutschlandwetter/Thema_des_Tages/6765/industrieschnee-wenn-die-industrie-fuer-weisse-landschaften-sorgt">“Industrieschnee – wenn die Industrie für weiße Landschaften sorgt”</a>, Thema des Tages, November 2026: it needs a cold enough atmosphere, and certain aerosol particles can act as ice nuclei; the strips are a few hundred metres to several kilometres long and follow the wind.</li>
+        <li>Junkermann, Vogel and Sutton, <a href="https://doaj.org/article/3a7c59baa9b245d0ac5a93e70bae8bfe">Atmospheric Chemistry and Physics, 2011</a>: clean technology cuts sulphur and fine particle emissions but unexpectedly increases the direct emission of ultrafine particles, highly effective precursors of cloud condensation nuclei.</li>
+        <li>Karlsruhe Institute of Technology (KIT), <a href="https://www.kit.edu/kit/english/pi_2012_8844.php">press release, 2012</a>: flue gas cleaning multiplies ultrafine particle emissions, shifting precipitation towards less steady rain and more intense downpours.</li>
+        <li>KIT, <a href="https://www.kit.edu/kit/english/pi_2018_160_power-plants-produce-more-ultrafine-dust-than-traffic.php">“Power plants produce more ultrafine dust than traffic”</a>, press release on the study in the Bulletin of the American Meteorological Society, 2018: in Lusatia, up to 85,000 particles per cm³ were measured in the plume of the Boxberg power station, 20 km away.</li>
+        <li>Junkermann and Hacker, <a href="https://doaj.org/article/63b2b8a4d94c4c979558ea2c4a169c56">Scientific Reports, 2022</a>: extra cloud condensation nuclei change droplet size and delay raindrop formation, suppressing certain types of rainfall.</li>
+        <li>KIT poster (Bangert et al.): on one research flight, ultrafine particle plumes were traced to the Freiberg and Schwarze Pumpe power stations, about 30 and 15 km away.</li>
+      </ul>
+      <p class="src-sub">What moves across the map</p>
+      <ul>
+        <li>The drifting cloud: cut out of the Copernicus Sentinel-2 L2A picture of 16 September 2016 (frame 15 of the time-lapse, 10 m), by its brightness. Observed cloud; its drifting across the map once a minute, at twice its size, is interpretive. Contains modified Copernicus Sentinel data 2016.</li>
+        <li>The grey rain cloud: cut out of the Copernicus Sentinel-2 L2A picture of 28 July 2016 (10 m), toned grey; observed cloud, the toning and its drifting interpretive. The lakes after the rain: the eight largest lakes and flooded pits around the plant, cut out of the Sentinel-2 picture of 29 September 2026 to their OpenStreetMap outlines (observed); the rain itself is drawn (interpretive).</li>
+        <li>The floating particles: Anna-Lena Mueller’s model of a silver iodide crystal, cut out of her card B (‘extracting weather modification’). Interpretive.</li>
+        <li>At the end, the many small clouds: cut out of the Copernicus Sentinel-2 L2A pictures of 16 September 2016 and 2 September 2015 (10 m), shown small; the grey cloud that asks ‘Am I geological?’ is the toned cloud of 28 July 2016. Observed clouds; their sizes, places and pink glow are interpretive. The grey cloud opens the radar map (Geology and weather modification). Contains modified Copernicus Sentinel data 2015–2016.</li>
+      </ul>
+
+      <h3>Geology and weather modification</h3>
+      <ul>
+        <li>Rain radar, 9 January 2015, 13:00–18:00 UTC, every 5 minutes, 1 km: Deutscher Wetterdienst, RADKLIM version 2017.002 (YW), <a href="https://opendata.dwd.de/climate_environment/CDC/grids_germany/5_minutes/radolan/reproc/2017_002/">opendata.dwd.de</a>, downloaded 2026-11-16. Observed. Datenbasis: Deutscher Wetterdienst, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+        <li>Wind, every 10 minutes, at Cottbus, Hoyerswerda, Doberlug-Kirchhain and Görlitz: Deutscher Wetterdienst, Climate Data Center, <a href="https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/10_minutes/wind/">10-minute wind</a>. Observed; between the stations interpolated (derived). Datenbasis: Deutscher Wetterdienst, CC BY 4.0.</li>
+        <li>Choice of the day: DWD rain gauges and radar for 2015–2016 compared around the power station. Derived. Over 12 cold-season shower days, rain downwind of the plant was not more frequent than beside it; the day shows a possibility, not a proven effect.</li>
+        <li>Particles from the cooling towers: a simulation carried by that wind. Synthetic, not a measured plume.</li>
+        <li>Dashed boxes: where the radar rain lies in the path of the simulated particles. Derived, a guide for the eye.</li>
+        <li>Timeline marks 1–4: Anna-Lena Mueller’s reading of the radar against the particles. Interpretive.</li>
+        <li>Ground image: Copernicus Sentinel-2 L2A, true and false colour, 29 September 2026, Copernicus Browser; colours as in Anna-Lena Mueller’s QGIS project. Observed, but not the day of the radar. Contains modified Copernicus Sentinel data 2026.</li>
+        <li>Kraftwerk Schwarze Pumpe on the radar map: Anna-Lena Mueller’s 3D model (Blender, without its ground), standing upright on the map at any turn and tilt; not to scale (about 50 px across until the map is zoomed in far enough for true size). Interpretive. Where 3D cannot be shown, a white cross.</li>
+      </ul>
+
+      <h3>The essay</h3>
+      <ul>
+        <li>The question and the texts: Anna-Lena Mueller.</li>
+        <li>Font of the radar map: Open Sans (Google Fonts, SIL Open Font License).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="flip">
+  <div id="steps" role="group" aria-label="Pages"></div>
+  <span id="where" aria-live="polite"></span>
+  <button type="button" id="nav-btn" class="nav-btn" aria-expanded="false" aria-controls="contents">Page Navigation</button>
+</footer>
+
+</div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script src="essay.js"></script>
+<script src="radar-map.js"></script>
+<script src="region-map.js"></script>
+<script src="discover.js"></script>
+<script type="module" src="region-model.js"></script>
+<script type="module" src="radar-model.js"></script>
+</body>
+</html>

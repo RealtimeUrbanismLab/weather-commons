@@ -1,0 +1,577 @@
+/* Visual essay for sketch 21: one page at a time, flipped with the arrows and numbered pages at the bottom.
+   Header and footer are white with medium grey text; the content between is black with white text.
+   The contents open from the Page Navigation button, bottom right of the footer. On each page the image or model
+   on the left, and on the right the text box, an archive box for small images, and (if any) the legend
+   (start page: text on the left). */
+
+:root { --fg: #fff; --bg-top: #7f989b; --bg-middle: rgb(130, 113, 130); --bg-bottom: rgb(105, 110, 111); --bg: rgb(116, 129, 131); --muted: #e4ecec; --bg-see: rgba(110, 120, 122, .55); --line: #fff; --soft: #161616; --bar-bg: #fff; --bar-fg: #808080; color-scheme: dark; }
+/* Background (test, 2026-12-14): a gradient from --bg-top (#7f989b) through --bg-middle (a faint pink: about a quarter
+   of rgb 173 72 129 mixed into the greys) to --bg-bottom (rgb 105 110 111), with a faint grain. --bg is a middle tone for solid pop-ups and buttons, --bg-see for see-through boxes. To go back to plain black:
+   --bg-top and --bg-bottom #000, --bg #000, --muted #aaa, --bg-see rgba(0, 0, 0, .72). */
+html, body { background: var(--bg-bottom); }
+.essay {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, var(--bg-top) 0%, var(--bg-middle) 56%, var(--bg-bottom) 100%);
+}
+
+html { scrollbar-gutter: auto; }
+body { overflow: hidden; }
+
+.essay {
+  height: 100vh; height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar" "pages" "flip";
+}
+
+/* Header and footer: white, medium grey text */
+.bar, .flip { background: var(--bar-bg); color: var(--bar-fg); }
+.bar a:hover, #steps button:hover:not(:disabled) { color: #000; }
+.bar a, .flip a { color: inherit; }
+
+/* Header: the shared wordmark and site links, in one slim row */
+.bar { grid-area: bar; display: flex; align-items: center; gap: 8px 22px; padding: 8px 24px; white-space: nowrap; overflow: hidden; }
+.bar .brand { display: flex; flex-direction: row; align-items: baseline; gap: 14px; margin-left: auto; min-width: 0; }
+/* left of the top bar: back to the start screen (the wordmark and site links sit on the right) */
+.home-btn { flex: none; font: 600 10px var(--font); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; color: inherit; border: 1px solid currentColor; padding: 1px 8px; }
+.bar a.home-btn:hover { color: #000; text-decoration: none; }
+.bar .wordmark { font-size: 15px; }
+.bar .tagline { color: inherit; overflow: hidden; text-overflow: ellipsis; }
+.bar nav { display: flex; gap: 4px 20px; }
+.bar nav a { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; text-decoration: none; }
+.bar nav a:hover { text-decoration: underline; }
+
+/* The pages: only one shows at a time */
+main.pages { grid-area: pages; max-width: none; margin: 0; padding: 0 24px; min-height: 0; position: relative; }
+main.pages > .page { max-width: none; }
+.page {
+  height: 100%; display: grid; gap: 24px; padding: 24px 0;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+  grid-template-rows: fit-content(40%) minmax(2.5rem, 1fr) fit-content(55%);
+  grid-template-areas: "visual text" "visual archive" "visual legend";
+}
+.page[hidden] { display: none; }
+.page:not([hidden]) { animation: appear .45s ease both; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* Text box, right */
+.text {
+  grid-area: text; border: 1px solid var(--line); padding: 20px 22px; align-self: start;
+  max-height: 100%; overflow-y: auto; background: var(--bg-see); position: relative; z-index: 1;
+  font-size: 12px; line-height: 1.5;
+}
+.text > :first-child { margin-top: 0; }
+.text > :last-child { margin-bottom: 0; }
+.page h2 {
+  font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-transform: none;
+  margin: 0 0 14px; padding: 0; border: 0;
+}
+.kicker { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; color: var(--muted); }
+.todo { color: var(--muted); font-size: 11px; border-left: 1px dashed var(--line); padding-left: 10px; }
+.todo::before { content: "Draft note. "; font-weight: 600; }
+
+/* Archive box under the text box: small photos and clippings, one at a time (from media/media.json) */
+.archive { grid-area: archive; align-self: start; max-height: 100%; overflow-y: auto; border: 1px solid var(--line); padding: 12px 14px; font-size: 13px; line-height: 1.35; }
+.archive.empty { border-style: dashed; }
+.archive-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; color: var(--muted); font-size: 11px; }
+.archive-head span:first-child { color: var(--fg); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: auto; }
+.archive.empty .archive-head span:first-child { color: var(--muted); }
+.archive-head button { font: 14px var(--font); color: var(--fg); background: none; border: 0; padding: 0 2px; cursor: pointer; }
+.archive-head button:hover { text-decoration: underline; }
+.archive img, .archive video { display: block; width: 100%; height: auto; max-height: 12rem; object-fit: contain; object-position: left; margin-bottom: 8px; background: var(--bg); }
+.archive p { margin: 0 0 4px; max-width: none; }
+.archive .hl { font-size: 17px; line-height: 1.2; font-weight: 700; margin: 2px 0 8px; }
+.archive .cr { font-size: 11px; color: var(--muted); }
+.archive-empty { color: var(--muted); }
+
+/* Click an archive image to see it large */
+.archive img { cursor: zoom-in; }
+.viewer { border: 0; padding: 0; background: none; max-width: 94vw; max-height: 94vh; overflow: visible; cursor: zoom-out; }
+.viewer::backdrop { background: rgba(0, 0, 0, .9); }
+.viewer img { display: block; max-width: 94vw; max-height: 88vh; width: auto; height: auto; }
+.viewer p { margin: 6px 0 0; color: var(--muted); font-size: 12px; max-width: none; }
+
+/* Start page: text box on the left, two sizes smaller than the other pages */
+.page.start { grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) !important; grid-template-areas: "text visual"; }
+.start .text { font-size: 14px; line-height: 1.5; }
+.start .text h1 { font-size: 22px; margin-bottom: 10px; }
+.start .text .lede { font-size: 16px; }
+.start .text .small { font-size: 12px; }
+.start .text .kicker { font-size: 11px; }
+
+/* Visual, left */
+.visual { grid-area: visual; position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.vlabel { position: absolute; left: 0; bottom: 0; margin: 0; color: var(--muted); z-index: 1; }
+.visual-text { place-items: start; overflow-y: auto; }
+
+.placeholder {
+  width: min(100%, 44rem); aspect-ratio: 4 / 3; max-height: 100%;
+  border: 1px dashed var(--line); padding: 24px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; text-align: center;
+}
+.ph-kind { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.ph-what { font-size: 19px; max-width: 26rem; }
+.ph-todo { font-size: 14px; color: var(--muted); }
+.placeholder .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 26rem); margin: 6px 0; }
+.placeholder .tiles span {
+  border: 1px solid var(--line); aspect-ratio: 1; display: grid; place-items: center;
+  font-size: 12px; color: var(--muted); transform: rotate(var(--r, 0deg));
+}
+.placeholder .tiles span:nth-child(odd) { --r: -2deg; }
+.placeholder .tiles span:nth-child(3n) { --r: 3deg; }
+.placeholder.layered { box-shadow: 14px -14px 0 -1px var(--bg), 14px -14px 0 0 var(--line); }
+.sources { font-size: 13px; line-height: 1.45; max-width: 52rem; }
+.sources h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 22px 0 6px; }
+.sources ul { margin: 0; padding-left: 1.2em; }
+.sources ul ul { margin-top: 4px; }
+.sources li { margin: 0 0 6px; max-width: none; }
+.sources .src-key { color: var(--muted); margin: 0; max-width: none; }
+
+/* Start page: faint wind behind two cards (Anna-Lena's card images).
+   The wind fills the whole content area, behind the text box too. */
+.start .visual { position: static; }
+.wind { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.start .vlabel { left: auto; right: 24px; bottom: 10px; font-size: 9px; }
+.cards-pair { position: relative; z-index: 1; display: flex; gap: clamp(16px, 4vw, 56px); justify-content: center; }
+.tarot {
+  width: clamp(11rem, 22vw, 21rem); max-height: 100%;
+  display: block; text-decoration: none; transition: transform .25s, filter .25s;
+  /* the cards are black on black: a thin white edge that follows their rounded corners */
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6));
+}
+.tarot img { display: block; width: 100%; height: auto; }
+.tarot:hover, .tarot:focus-visible {
+  transform: translateY(-6px); outline: none;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 10px rgba(255,255,255,.45));
+}
+
+/* A · I: a satellite time-lapse that can be tilted and turned (no zoom) */
+.orbit {
+  width: min(100%, calc(100dvh - 190px)); aspect-ratio: 1;
+  display: grid; place-items: center; perspective: 1400px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.orbit:active { cursor: grabbing; }
+.orbit:focus-visible { outline: 1px dashed var(--line); outline-offset: 4px; }
+.orbit-plane { width: 80%; transform-style: preserve-3d; transform: rotateX(var(--tilt, 0deg)) rotateZ(var(--turn, 0deg)); }
+.orbit-plane img { display: block; width: 100%; height: auto; pointer-events: none; }
+#a1 .vlabel { font-size: 11px; }
+.orbit-reset { font: inherit; color: inherit; background: none; border: 1px solid currentColor; padding: 0 6px; margin-left: 6px; cursor: pointer; }
+.orbit-reset:hover { color: var(--fg); }
+
+/* A · II: the 3D model with simulated clouds (cloud-sim.js). Drag to turn and tilt; no zoom. */
+.model3d { position: absolute; inset: 0; }
+.model3d canvas { display: block; width: 100%; height: 100%; border: 0; cursor: grab; }
+.model3d canvas:active { cursor: grabbing; }
+.model-status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 14px; max-width: none; }
+
+/* A · III: radar time-lapse (radar-player.js). Two square panels side by side, controls below. */
+.radar { width: min(100%, calc(2 * (100dvh - 360px) + 16px)); display: flex; flex-direction: column; gap: 10px; margin-bottom: 44px; font-size: 13px; }
+.radar-days { display: flex; gap: 8px; flex-wrap: wrap; }
+.radar-days button, .radar-play { font: 13px var(--font); color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 3px 10px; cursor: pointer; }
+.radar-days button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.radar-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.radar-panels canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid #333; background: #000; }
+.radar-cell { position: relative; }
+.radar-panels canvas.radar-fx { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); aspect-ratio: auto; border: 0; background: none; pointer-events: none; }
+.radar-controls { display: flex; align-items: center; gap: 12px; }
+.radar-scrub { flex: 1; accent-color: #fff; }
+.radar-time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.radar-stat, .radar-note { margin: 0; max-width: none; }
+.radar-note { color: var(--muted); }
+#a1 .visual, #a3 .visual { display: flex; align-items: stretch; }
+
+/* A · II: Anna-Lena's cloud animation (a square video), plays by itself; click to pause */
+.anim { display: block; width: min(100%, calc(100dvh - 190px)); aspect-ratio: 1; object-fit: contain; background: var(--bg); cursor: pointer; }
+
+/* A · III: the radar map after the QGIS project (radar-map.js). Transparent background, faint grid. */
+.rmap { flex: 1; width: 100%; height: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.rmap-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.rmap-stage canvas { display: block; border: 0; background: none; transform-origin: 50% 85%; }
+.rmap-stage.tilted canvas { transform: perspective(1100px) rotateX(var(--tilt, 0deg)) rotateZ(var(--turn, 0deg)); }
+/* timeline under the map, after sketch 04's (colours inverted) */
+.rmap-bar { display: flex; align-items: flex-start; gap: 14px; flex: none; }
+.rmap-run { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 20px; }
+.rmap-play { white-space: nowrap; }
+.rmap-jump { display: inline-flex; gap: 2px; }
+.rmap-jump button { font: 14px var(--font); color: var(--fg); background: none; border: 0; padding: 0 4px; cursor: pointer; }
+.rmap-jump button:hover { color: var(--muted); }
+.rmap-tl { flex: 1; min-width: 0; height: 56px; display: block; border: 0; cursor: pointer; touch-action: none; }
+.rmap-tl:focus-visible { outline: 1px dashed var(--line); outline-offset: 2px; }
+.rmap-clock { display: flex; flex-direction: column; align-items: flex-end; padding-top: 12px; white-space: nowrap; }
+.rmap-time { font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rmap-date { font-size: 10px; color: var(--muted); }
+.rmap-phase { margin: 0; max-width: none; color: var(--muted); font-size: 12px; min-height: 1.4em; flex: none; }
+.rmap-phase b { color: var(--fg); }
+.rmap-play, .rmap-reset, .rmap-group button, .rmap-stack button { font: 13px var(--font); color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 3px 8px; cursor: pointer; }
+.rmap-group { display: inline-flex; }
+.rmap-group button + button { border-left: 0; }
+.rmap-group button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.rmap-group button { min-width: 28px; }
+/* view buttons: a column beside the legend */
+.rmap-tools { position: absolute; left: 0; bottom: 92px; z-index: 2; display: flex; flex-direction: column; gap: 8px; width: 7.2rem; }
+.rmap-tools .rmap-group { display: flex; }
+.rmap-tools .rmap-group button { flex: 1; min-width: 0; padding: 3px 0; }
+.rmap-stack { display: flex; flex-direction: column; }
+.rmap-stack button + button { border-top: 0; }
+.rmap-stack button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.rmap-tools button { width: 100%; text-align: center; }
+
+/* Legend: on pages that have one, at the bottom of the right column, under the archive box */
+.page-legend { position: absolute; left: 0; top: 0; z-index: 2; width: min(19rem, 46%); max-height: calc(100% - 300px); min-height: 0; overflow-y: auto; background: var(--bg-see); border: 1px solid var(--line); padding: 10px 12px; font-size: 11px; line-height: 1.35; }
+.legend-more { margin-top: 8px; color: var(--muted); }
+.legend-more summary { cursor: pointer; font-size: 11px; }
+.legend-more summary:hover { color: var(--fg); }
+.page-legend p { margin: 0; max-width: none; }
+.legend-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px !important; }
+.legend-list { display: flex; flex-direction: column; gap: 4px; }
+.legend-list span { display: flex; align-items: center; gap: 7px; }
+.legend-list i { display: inline-block; width: 8px; height: 8px; flex: none; }
+.legend-sources { margin-top: 10px !important; color: var(--muted); font-size: 11px; }
+.legend-help { margin-top: 8px !important; color: var(--muted); font-size: 11px; }
+.page-legend sup { font-size: 8px; line-height: 0; vertical-align: 3px; margin-left: 1px; }
+.lg-rain { background: linear-gradient(90deg, #a7d7ff, #5f8eff, #d26eff, #ff74ff); }
+.lg-wind { background: #cfe6ff; }
+.lg-dots { background: #000; border-radius: 50%; box-shadow: 0 0 0 1px #888; width: 5px !important; height: 5px !important; margin: 0 1.5px; }
+.lg-cross { background: linear-gradient(#fff, #fff) center / 8px 2.6px no-repeat, linear-gradient(#fff, #fff) center / 2.6px 8px no-repeat; }
+.lg-ground { background: linear-gradient(135deg, #4d6b3c, #8a8f6a 50%, #3b4a5a); }
+.lg-vane { border: 1px solid #fff; border-radius: 50%; }
+.lg-focus { border: 1px dashed #fff; width: 9px !important; height: 7px !important; }
+.lg-mark { background: linear-gradient(#fff, #fff) center / 3px 8px no-repeat; }
+
+.archive-link img { cursor: pointer; }
+.archive-link:hover img { outline: 1px solid var(--fg); }
+
+/* Contents, left */
+/* Page navigation: the contents, in a pop-up from the footer's Page Navigation button (essay.js) */
+.nav-btn { margin-left: auto; font: 600 10px var(--font); text-transform: uppercase; letter-spacing: .06em; color: inherit; background: none; border: 1px solid currentColor; padding: 1px 8px; cursor: pointer; flex: none; }
+.nav-btn:hover, .nav-btn[aria-expanded="true"] { color: #000; }
+.contents { display: none; position: fixed; right: 24px; bottom: 34px; z-index: 30; width: min(300px, calc(100vw - 32px)); max-height: calc(100dvh - 130px); overflow-y: auto; background: var(--bg); border: 1px solid #fff; padding: 16px 18px; font-size: 14px; }
+.contents.open { display: block; }
+.contents ol { list-style: none; margin: 0; padding: 0; }
+.contents .group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 6px; max-width: none; }
+.contents .group:first-child { margin-top: 0; }
+.contents li { max-width: none; }
+.contents li.end { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+.contents a { display: grid; grid-template-columns: 2.2em 1fr; padding: 3px 0; text-decoration: none; }
+.contents a .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.contents a:hover { text-decoration: underline; }
+.contents a[aria-current="page"] { font-weight: 700; }
+.contents a[aria-current="page"] .n::before { content: "● "; font-size: 9px; vertical-align: 2px; }
+
+/* Footer: arrows and numbered pages, as in sketch 04 (without its timeline) */
+.flip { grid-area: flip; display: flex; align-items: center; gap: 8px 20px; padding: 3px 24px; min-width: 0; }   /* slim: about half the earlier height */
+#steps { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+#steps button {
+  font: 13px/1 var(--font); font-variant-numeric: tabular-nums;
+  width: 24px; height: 24px; padding: 0; text-align: center; cursor: pointer;
+  background: none; color: inherit; border: 0;
+}
+#steps button[aria-current="true"] { background: var(--bar-fg); color: var(--bar-bg); }
+#steps button:disabled { opacity: .35; cursor: default; }
+#steps .arrow { font-size: 16px; opacity: 1; }
+#steps .part { font-size: 13px; line-height: 24px; font-weight: 700; margin: 0 4px 0 12px; padding-left: 12px; border-left: 1px solid currentColor; }
+#steps .part:first-of-type { margin-left: 4px; }
+#where { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Narrow screens: visual on top, then the text and the archive, contents behind a button */
+@media (max-width: 860px) {
+  .rmap-stage .page-legend, .rmap-stage .rmap-tools { position: static; width: 100%; max-height: none; margin-top: 8px; }
+  .rmap-stage { flex-direction: column; overflow: visible; }
+  .essay { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .bar { padding: 8px 16px; }
+  .bar .tagline, .bar nav { display: none; }
+  main.pages { padding: 0 16px; overflow-y: auto; }
+  .contents { right: 16px; bottom: 32px; }
+  .page, .page.start { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "visual" "text" "archive" "legend"; height: auto; padding: 12px 0; align-content: start; }
+  .archive { max-height: none; }
+  .visual { min-height: 42vh; }
+  .start .visual { position: relative; }
+  .text { max-height: none; }
+  .visual { align-content: center; gap: 12px; }
+  .vlabel, .start .vlabel { position: static; }
+  .orbit { width: 100%; }
+  .anim { width: 100%; }
+  .model3d { position: relative; inset: auto; width: 100%; height: 62vh; }
+  .radar { width: 100%; margin-bottom: 0; }
+  .rmap { height: auto; }
+    .rmap-tools { width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .rmap-tools > * { flex: 1; }
+  .rmap-stack { flex-direction: row; }
+  .rmap-stack button + button { border-top: 1px solid var(--line); border-left: 0; }
+  .rmap-time { font-size: 16px; }
+  .radar-panels { gap: 8px; }
+  .tarot { width: clamp(8.5rem, 40vw, 13rem); }
+  .flip { padding: 3px 16px; flex-wrap: wrap; }
+  #where { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page:not([hidden]) { animation: none; }
+  .tarot { transition: none; }
+}
+
+/* Auto-hiding bars (computers with a mouse; essay.js adds .autohide): the pages take the full height, the
+   header and footer lie on top and slide in near the top or bottom edge, or while in use. */
+.essay.autohide { grid-template-rows: minmax(0, 1fr); grid-template-areas: "pages"; }
+.essay.autohide .bar, .essay.autohide .flip { position: fixed; left: 0; right: 0; z-index: 40; transition: transform .25s ease; }
+.essay.autohide .bar { top: 0; transform: translateY(-100%); }
+.essay.autohide .flip { bottom: 0; transform: translateY(100%); }
+.essay.autohide.show-top .bar, .essay.autohide .bar:hover, .essay.autohide .bar:focus-within { transform: none; }
+.essay.autohide.show-bottom .flip, .essay.autohide .flip:hover, .essay.autohide .flip:focus-within { transform: none; }
+@media (prefers-reduced-motion: reduce) { .essay.autohide .bar, .essay.autohide .flip { transition: none; } }
+
+/* Start page (2026-12-14): one centred column, as on a title page: large title, author, the question in smaller
+   type, 'Click on the card to enter', and the card. The wind fills the page behind it. */
+.page.start:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 24px 0; }
+.page.start .wind { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.start-col { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(64rem, 94vw); max-height: 100%; }
+.start-title { font-size: clamp(30px, 4.4vw, 58px); line-height: 1.05; font-weight: 600; letter-spacing: -.015em; margin: 0 0 14px; text-transform: none; }
+.start-author { font-size: 13px; color: var(--muted); margin: 0 0 22px; max-width: none; }
+.start-q { font-size: 14px; line-height: 1.5; margin: 0 0 10px; max-width: 34rem; }
+.start-enter { font-size: 13px; color: var(--muted); margin: 10px 0 16px; letter-spacing: .02em; max-width: none; }
+.page.start .tarot { width: max(10rem, min(22vw, 21rem, calc((100dvh - 440px) * .78))); flex: none; }   /* as large as fits without scrolling */
+
+/* Footer: no arrows, page numbers or page name any more; Page Navigation (right) and the keyboard flip pages */
+#steps, #where { display: none !important; }
+
+@media (max-width: 860px) {
+  .page.start { justify-content: flex-start; min-height: 100%; padding: 28px 0; }
+  .start-title { font-size: 30px; }
+  .page.start .tarot { width: min(16rem, 62vw); }
+  }
+
+/* A · I: the region map (region-map.js), in the same frame as the radar map of A · III */
+.lg-mine { background: rgba(30,32,33,.45); border: 1px solid #fff; }
+.lg-lake { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.75); }
+.lg-river { height: 1.5px !important; width: 12px !important; background: #fff; }
+.lg-town { background: #fff; border-radius: 50%; width: 6px !important; height: 6px !important; margin: 0 1px; }
+.lg-country { height: 0 !important; width: 12px !important; border-top: 1.5px dashed #fff; }
+.lg-state { height: 0 !important; width: 12px !important; border-top: 1px dotted rgba(255,255,255,.7); }
+
+/* A · I (2026-12-15): the map fills the page; the text box lies over its top-left corner, in the pink of the
+   background gradient; the legend is a pink 'Legend' box, bottom left, that opens upwards when clicked. */
+#a1 .rmap-tools { bottom: 44px; width: auto; }
+.map-legend { position: absolute; left: 0; bottom: 0; z-index: 3; max-width: min(24rem, 90%); max-height: calc(100% - 20px); overflow-y: auto; background: var(--bg-middle); border: 1px solid var(--line); font-size: 11px; line-height: 1.35; }
+.map-legend summary { cursor: pointer; padding: 5px 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; list-style: none; }
+.map-legend summary::-webkit-details-marker { display: none; }
+.map-legend summary::after { content: " +"; font-weight: 400; }
+.map-legend[open] summary::after { content: " –"; }
+.map-legend[open] { padding-bottom: 10px; }
+.map-legend > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.map-legend p { max-width: none; margin-top: 10px; margin-bottom: 0; color: var(--muted); }
+.map-legend sup { font-size: 8px; line-height: 0; vertical-align: 3px; margin-left: 1px; }
+.lg-redbox { border: 1.5px solid #e0201c; background: none; }
+@media (max-width: 860px) {
+  .rmap-stage .map-legend { position: static; max-width: none; margin-top: 8px; }
+}
+
+/* Text boxes and the A · I legend in pink (2026-12-15) */
+:root { --pink: rgb(173, 72, 129); }
+.text, .map-legend { background: var(--pink); }
+
+/* A · I: the 3D model over the map (region-model.js), and its pop-up in place of the text box */
+.rmap-stage .rmap-model { position: absolute; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 1; }
+.lg-model { background: #c9c9c4; clip-path: polygon(0 100%, 15% 20%, 35% 20%, 45% 100%, 55% 100%, 65% 20%, 85% 20%, 100% 100%); width: 10px !important; height: 9px !important; }
+.sp-pop { grid-column: visual; grid-row: 1 / -1; justify-self: center; align-self: center; width: min(60rem, 94%); max-height: 94%; overflow-y: auto; position: relative; z-index: 5; background: var(--pink); border: 1px solid var(--line); padding: 20px 22px; font-size: 12px; line-height: 1.5; }
+.sp-pop[hidden] { display: none; }
+.sp-pop h2 { padding-right: 32px; }
+.sp-pop .sp-pop-text { font-size: 13px; max-width: 46rem; }
+.sp-pop .sp-pop-text > :last-child { margin-bottom: 0; }
+.sp-pop video { display: block; width: 100%; height: auto; margin-top: 14px; border: 0; cursor: pointer; background: #000; }
+.sp-pop .label { margin: 6px 0 0; font-size: 10px; color: var(--muted); max-width: none; }
+.sp-pop-close { position: absolute; top: 10px; right: 12px; font: 300 26px/1 var(--font); color: var(--fg); background: none; border: 0; padding: 0 4px; cursor: pointer; }
+.sp-pop-close:hover { color: #000; }
+
+/* Rounded corners for all text boxes and buttons (2026-12-15) */
+:root { --round: 10px; --round-btn: 6px; }
+.text, .archive, .page-legend, .map-legend, .sp-pop, .contents, .placeholder, .legend-pop { border-radius: var(--round); }
+.sp-pop video, .archive img, .archive video { border-radius: calc(var(--round) - 4px); }
+button, .home-btn, .nav-btn, .rmap-reset, .rmap-play { border-radius: var(--round-btn); }
+.rmap-group button { border-radius: 0; }
+.rmap-group button:first-child { border-radius: var(--round-btn) 0 0 var(--round-btn); }
+.rmap-group button:last-child { border-radius: 0 var(--round-btn) var(--round-btn) 0; }
+.rmap-stack button { border-radius: 0; }
+.rmap-stack button:first-child { border-radius: var(--round-btn) var(--round-btn) 0 0; }
+.rmap-stack button:last-child { border-radius: 0 0 var(--round-btn) var(--round-btn); }
+@media (max-width: 860px) {
+  .sp-pop { grid-column: 1; grid-row: auto; grid-area: visual; width: 100%; max-height: none; align-self: start; }
+  .rmap-stack button:first-child { border-radius: var(--round-btn) 0 0 var(--round-btn); }
+  .rmap-stack button:last-child { border-radius: 0 var(--round-btn) var(--round-btn) 0; }
+}
+
+/* the pop-up: text on the left, the (square) animation beside it as large as the space allows */
+.sp-pop:not([hidden]) { display: flex; gap: 22px; align-items: flex-start; }
+.sp-pop .sp-pop-text { flex: 0 1 19rem; min-width: 13rem; padding-top: 14px; }
+.sp-pop-media { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; padding-top: 24px; }
+.sp-pop-media video { margin-top: 0; width: auto; max-width: 100%; height: min(calc(100dvh - 230px), 100%); aspect-ratio: 1; object-fit: contain; }
+.sp-pop { width: auto; max-width: 96%; }
+@media (max-width: 860px) {
+  .sp-pop:not([hidden]) { flex-direction: column; }
+  .sp-pop-media video { width: 100%; height: auto; }
+}
+
+/* the pop-up fills most of the map (2026-12-15): the animation takes all the height it can */
+.sp-pop:not([hidden]) { width: 80%; max-width: none; height: 96%; max-height: 96%; align-items: stretch; overflow: hidden; }
+.sp-pop .sp-pop-text { flex: 0 0 min(20rem, 30%); overflow-y: auto; }
+.sp-pop-media { flex: 1 1 0; min-height: 0; padding-top: 30px; }
+.sp-pop-media video { flex: 1 1 0; min-height: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: contain; background: none; }
+.sp-pop .sp-pop-credit { font-size: 8px; letter-spacing: 0; text-transform: none; align-self: stretch; text-align: center; margin-top: 4px; }
+.sp-pop-close, .sp-pop-close:focus, .sp-pop-close:focus-visible { outline: none; border: 0; box-shadow: none; }
+@media (max-width: 860px) {
+  .sp-pop:not([hidden]) { width: 100%; height: auto; max-height: none; overflow: visible; }
+  .sp-pop .sp-pop-text { flex: none; }
+  .sp-pop-media video { height: auto; }
+}
+
+/* the pop-up's animation as large as its column allows, the credit right under it */
+.sp-pop-media { justify-content: center; }
+.sp-pop-media video { flex: none; width: 100%; height: auto; max-height: calc(100% - 24px); }
+
+/* Only buttons have an outline (2026-12-15): text boxes, the archive, legends and pop-ups have none.
+   The A · I 'Legend +' box keeps its outline while closed, when it works as a button. */
+.text, .archive, .archive.empty, .page-legend, .sp-pop, .contents, .map-legend[open] { border: 0; }
+
+/* A · I as a point-and-click page (discover.js, 2026-12-15) */
+.how { font-size: 12px; }
+.disc-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.disc-thing { position: absolute; width: 54px; height: 54px; transform: translate(-50%, -50%); pointer-events: auto; padding: 0; border: 0; border-radius: 10px; background: #888 center / cover no-repeat; cursor: pointer;
+  box-shadow: 0 0 10px 3px rgba(255,255,255,.45); transition: box-shadow .2s, transform .2s; }
+.disc-thing:hover, .disc-thing:focus-visible { box-shadow: 0 0 16px 6px rgba(255,255,255,.75); transform: translate(-50%, -50%) scale(1.08); outline: none; }
+.disc-thing.found { opacity: .82; }
+.disc-thing.hinted { animation: disc-flash 1s ease-in-out infinite; }
+.rmap-stage .rmap-model.over { filter: drop-shadow(0 0 8px rgba(255,255,255,.9)); }
+.rmap-stage .rmap-model.hinted { animation: disc-flash-model 1s ease-in-out infinite; }
+@keyframes disc-flash { 0%, 100% { box-shadow: 0 0 6px 2px rgba(255,255,255,.35); } 50% { box-shadow: 0 0 24px 10px rgba(255,255,255,.95); } }
+@keyframes disc-flash-model { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255,255,255,.4)); } 50% { filter: drop-shadow(0 0 14px rgba(255,255,255,1)); } }
+.disc-bar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; width: 170px; height: 30px; padding: 0; overflow: hidden; border: 1px solid #fff; border-radius: 999px; background: #fff; color: #111; font: 600 12px var(--font); cursor: default; }
+.disc-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgb(79, 172, 196); transition: width .5s ease; }
+.disc-label { position: relative; letter-spacing: .02em; }
+.disc-bar.hint { cursor: pointer; color: #fff; background: rgb(79, 172, 196); animation: disc-flash 1s ease-in-out infinite; }
+.lg-glow { background: #9aa; border-radius: 2px; box-shadow: 0 0 4px 2px rgba(255,255,255,.6); }
+.sp-pop .hl { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.sp-pop .cr { color: var(--muted); font-size: 11px; }
+.disc-source { color: inherit; }
+.sp-pop-media img { display: block; max-width: 100%; max-height: calc(100% - 24px); object-fit: contain; border-radius: 6px; }
+.disc-media-link { display: contents; }
+@media (prefers-reduced-motion: reduce) { .disc-thing.hinted, .disc-bar.hint, .rmap-stage .rmap-model.hinted { animation: none; box-shadow: 0 0 22px 9px rgba(255,255,255,.9); } }
+@media (max-width: 860px) { .disc-bar { bottom: auto; top: 8px; } }
+
+/* Things that open something (2026-12-15): a pointer over them; the small archive pop-up above a place */
+.rmap-base.over-pick, .rmap-base.over-model { cursor: pointer !important; }
+.disc-small { position: absolute; z-index: 4; width: min(22rem, 70%); transform: translate(-50%, -100%); background: var(--pink); border-radius: var(--round); padding: 12px 14px; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.disc-small[hidden] { display: none; }
+.disc-small .sp-pop-close { top: 6px; right: 8px; font-size: 22px; }
+.disc-small-head { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.disc-small-img img { display: block; width: auto; max-width: 100%; max-height: 14rem; margin: 0 auto; border-radius: 6px; }
+.disc-small p { margin: 8px 0 0; max-width: none; }
+.disc-small .cr { color: var(--muted); font-size: 11px; }
+
+/* A · I: the Archive of what has been found, opened from a button below the text box (2026-12-15) */
+.arch-btn { grid-area: legend; justify-self: end; align-self: end; position: relative; z-index: 3; font: 13px var(--font); color: #111; background: #fff; border: 1px solid #fff; border-radius: 999px; padding: 7px 24px; cursor: pointer; }
+.arch-btn:hover, .arch-btn[aria-expanded="true"] { background: var(--pink); color: #fff; }
+.arch-btn.new { animation: disc-flash 1s ease-in-out 2; }
+.arch-box { grid-row: archive-start / legend-end; align-self: end; margin-bottom: 52px; background: var(--pink); position: relative; z-index: 4; max-height: calc(100% - 52px); }
+.arch-box[hidden] { display: none; }
+@media (max-width: 860px) {
+  .arch-btn { grid-area: auto; justify-self: end; }
+  .arch-box { grid-row: auto; margin-bottom: 0; }
+}
+.arch-box .archive-body img { width: auto; max-width: 100%; margin: 0 auto; background: none; display: block; }
+
+/* archive items in the small pop-up and the Archive box: a picture or a video; two side by side */
+.disc-small.two { width: min(32rem, 86%); }
+.disc-items.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.disc-item video { display: block; width: 100%; height: auto; max-height: 14rem; border-radius: 6px; background: #000; }
+.disc-item p { margin: 8px 0 0; max-width: none; }
+.disc-item .cr a { color: inherit; }
+.arch-box .disc-item img { width: auto; max-width: 100%; max-height: 12rem; margin: 0 auto 4px; display: block; background: none; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { .rmap-stage .rmap-model.hinted { box-shadow: none; filter: drop-shadow(0 0 12px rgba(255,255,255,1)); } }
+
+/* A · I, the end (discover.js): the Weather Machines text at the top left of the map, and a large cloud glowing pink */
+.finale-text { position: absolute; left: 16px; top: 16px; z-index: 4; width: min(30rem, 46%); max-height: calc(100% - 120px); overflow-y: auto; animation: finale-in .8s ease both; }
+.finale-cloud { position: absolute; left: 50%; top: 52%; z-index: 3; width: min(62%, 860px); height: auto; transform: translate(-50%, -50%); cursor: pointer;
+  filter: drop-shadow(0 0 14px rgba(173, 72, 129, .85)) drop-shadow(0 0 30px rgba(173, 72, 129, .55));
+  animation: finale-in 1.2s ease both, finale-hover 7s ease-in-out 1.2s infinite; transition: filter .25s; }
+.finale-cloud.over, .finale-cloud:focus-visible { outline: none; filter: drop-shadow(0 0 18px rgba(173, 72, 129, 1)) drop-shadow(0 0 44px rgba(173, 72, 129, .85)) brightness(1.04); }
+.finale-cloud.reveal { animation: finale-reveal .7s ease-in forwards; }
+@keyframes finale-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes finale-hover { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-48%, -53%); } }
+@keyframes finale-reveal { to { transform: translate(-50%, -50%) scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .finale-cloud { animation: finale-in .3s ease both; } .finale-cloud.reveal { animation: none; } }
+@media (max-width: 860px) { .finale-text { position: static; width: auto; max-height: none; margin-top: 8px; } .finale-cloud { width: 86%; } }
+
+/* A · III: the radar map turns around the middle of the view; the Archive opens from its button, as on A · I */
+#rmap .rmap-stage canvas { transform-origin: 50% 50%; }
+#rmap .rmap-base { cursor: grab; }
+
+/* the end: the cloud bounces around the map (discover.js sets its place); no hovering animation then */
+.finale-cloud.bouncing { transform: none; animation: finale-in 1.2s ease both; width: min(46%, 640px); }
+.finale-cloud.bouncing.reveal { animation: finale-reveal-b .7s ease-in forwards; }
+@keyframes finale-reveal-b { to { transform: scale(2.4); opacity: 0; } }
+
+/* 2026-12-15: the Narrative Map (A · I) fills the page; the text box, Archive and pop-ups lie over it */
+#a1 .visual { grid-column: 1 / -1; grid-row: 1 / -1; }
+@media (max-width: 860px) { #a1 .visual { grid-column: auto; grid-row: auto; } }
+/* the Beginning button is not needed on the beginning page */
+.essay.on-start .home-btn { visibility: hidden; }
+/* Page Navigation in the look of the text boxes: pink, rounded, no outline, no numbers */
+.contents { background: var(--pink); border: 0; border-radius: var(--round); padding: 14px 20px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.contents a { grid-template-columns: 1fr; padding: 4px 0; }
+.contents a .n { display: none; }
+.contents a[aria-current="page"] { font-weight: 600; }
+.contents li.end { border-top-color: rgba(255,255,255,.6); }
+
+/* Sources: small subheadings within a page's sources */
+.sources .src-sub { margin: 12px 0 4px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; max-width: none; }
+
+/* Page Navigation in the grey of the background gradient */
+.contents { background: var(--bg-bottom); }
+/* the 'A cloud factory?' pop-up: larger (over the text box too), text on top, the animation below taking the
+   rest; the Schwarze Pumpe text box hides while it is open */
+#a1 .sp-pop { grid-column: 1 / -1; justify-self: start; }
+.sp-pop:not([hidden]) { width: 86%; height: 96%; max-height: 96%; flex-direction: column; gap: 14px; align-items: stretch; }
+.sp-pop .sp-pop-text { flex: 0 0 auto; max-height: 34%; overflow-y: auto; max-width: none; min-width: 0; padding-top: 0; }
+.sp-pop .sp-pop-text > * { max-width: 62rem; }
+.sp-pop-media { flex: 1 1 0; min-height: 0; padding-top: 0; justify-content: flex-start; }
+.sp-pop-media video { flex: 1 1 0; min-height: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; background: none; }
+#a1.pop-open > .text { visibility: hidden; }
+@media (max-width: 860px) { .sp-pop:not([hidden]) { width: 100%; height: auto; } .sp-pop-media video { height: auto; flex: none; } }
+/* the radar map's phase description: larger and bold, under its part of the timeline */
+.rmap-phase { width: fit-content; max-width: min(40rem, 100%); font-size: 14px; font-weight: 600; color: var(--fg); line-height: 1.35; margin-top: -4px; }
+.rmap-phase b { font-weight: 700; }
+
+/* the 3D model over the radar map (radar-model.js): it has its own perspective, so no CSS transform */
+#rmap .rmap-stage canvas.rmap-model3d { position: absolute; pointer-events: none; transform: none !important; z-index: 1; }
+
+/* the end (2026-12-15): the Weather Machines text instead of the Schwarze Pumpe text, and a sky of small clouds */
+#a1.finale-on > .text { visibility: hidden; }
+.finale-sky { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.finale-small { position: absolute; height: auto; opacity: .95; animation: finale-float 7s ease-in-out infinite, finale-in 1.2s ease both; }
+.finale-grey { position: absolute; height: auto; pointer-events: auto; cursor: pointer; animation: finale-float 8s ease-in-out infinite, finale-in 1.2s ease both; transition: filter .25s; }
+.finale-grey.over, .finale-grey:focus-visible { outline: none; filter: drop-shadow(0 0 10px rgba(173, 72, 129, 1)) drop-shadow(0 0 26px rgba(173, 72, 129, .85)); }
+.finale-grey.reveal { animation: finale-reveal-b .7s ease-in forwards; }
+.finale-tip { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 8px)); background: var(--pink); color: #fff; border: 1px solid #fff; padding: 6px 12px; font: 600 13px var(--font); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.finale-tip.show { opacity: 1; }
+.disc-bar.done { cursor: pointer; }
+@keyframes finale-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -5px); } }
+@media (prefers-reduced-motion: reduce) { .finale-small, .finale-grey { animation: finale-in .3s ease both; } .finale-grey.reveal { animation: none; } }
+
+/* Sources text box: a small line at the end */
+.text .colophon { font-size: 11px; color: var(--muted); margin-top: 14px; }
+
+/* Sources text box: the 'What this project cannot show' heading */
+.text .limits-head { font-size: 13px; font-weight: 600; margin: 18px 0 6px; text-transform: none; letter-spacing: 0; }
+
+/* Text boxes show all their text at once, without scrolling (2026-12-15): no height cap; the row grows to fit */
+.page { grid-template-rows: auto minmax(0, 1fr) auto; }
+.text, #a1 .text, .finale-text { max-height: none; overflow: visible; }
+.sp-pop .sp-pop-text { max-height: none; overflow: visible; }
+
+/* the Narrative Map: 'Weather Station' when pointing at a station (like the end's 'Am I geological?') */
+.map-tip { position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 8px)); background: var(--pink); color: #fff; border: 1px solid #fff; padding: 5px 11px; font: 600 12px var(--font); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.map-tip.show { opacity: 1; }
+.lg-station { border: 1.3px solid #fff; border-radius: 50%; background: radial-gradient(circle, #fff 0 1.4px, rgba(60,66,68,.55) 1.6px); width: 9px !important; height: 9px !important; }
