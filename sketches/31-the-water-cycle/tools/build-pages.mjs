@@ -13,7 +13,7 @@ const NAV_CSS = '.sitenav{display:flex;justify-content:space-between;align-items
   + '.sitenav .home{font-weight:700;letter-spacing:.04em;text-decoration:none;color:#000}'
   + '.sitenav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-family:"IBM Plex Mono",Consolas,monospace;font-size:.82rem}'
   + '.sitenav a{color:#000;display:inline-block;padding:6px 0}.sitenav a[aria-current=page]{font-weight:600;text-decoration-thickness:3px}';
-const nav = current => '<nav class="sitenav" aria-label="Site"><a class="home" href="index.html">TWO WAYS TO TOUCH A CLOUD</a><ul>'
+const nav = current => '<nav class="sitenav" aria-label="Site"><a class="home" href="index.html">TO TOUCH A CLOUD</a><ul>'
   + PAGES.map(([h, t]) => '<li><a href="' + h + '"' + (h === current ? ' aria-current="page"' : '') + '>' + t + '</a></li>').join('') + '</ul></nav>';
 const withNav = (html, current) => html.replace('</style>', NAV_CSS + '\n</style>').replace('<main>', '<main>\n  ' + nav(current));
 const fill = (tpl, map) => Object.entries(map).reduce((t, [k, v]) => t.replace(k, () => v), read(tpl));

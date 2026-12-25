@@ -6,12 +6,12 @@ Two ways people in Puebla, Mexico, have tried to change the weather, set against
 
 ## Run
 
-Online, once published: `https://daniellacamarena.github.io/weather-commons/31-hail-daniella-camarena/`
+Online, once published: `https://daniellacamarena.github.io/weather-commons/31-the-water-cycle/`
 
 On your computer:
 
 ```bash
-cd sketches/31-hail-daniella-camarena
+cd sketches/31-the-water-cycle
 python -m http.server 8000
 ```
 
@@ -20,7 +20,7 @@ Then open http://localhost:8000. The globe needs an internet connection for its 
 To rebuild the drawings and pages after editing anything in `tools/`:
 
 ```bash
-cd sketches/31-hail-daniella-camarena
+cd sketches/31-the-water-cycle
 node tools/build-pages.mjs
 ```
 
